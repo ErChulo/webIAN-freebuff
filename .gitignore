@@ -2,8 +2,8 @@ node_modules/
 .DS_Store
 *.log
 
-# build output
-dist/
+# demo build output (the library bundles in dist/ are committed so jsDelivr can
+# serve them from a git tag)
 demo/dist/
 
 # tooling

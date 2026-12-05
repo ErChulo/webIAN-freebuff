@@ -52,7 +52,6 @@ export function mountPlayground(root) {
             autocapitalize="off"
             autocomplete="off"
             autocorrect="off"
-            wrap="off"
           ></textarea>
           <p class="pane-hint" id="pg-hint" hidden>
             Unknown macros are printed literally. Open the <b>LaTeX cheat sheet</b> for the full list.
@@ -111,15 +110,23 @@ export function mountPlayground(root) {
     const lines = getSource().split('\n');
     let hasUnknown = false;
 
-    preview.innerHTML = lines
-      .map((line) => {
-        const trimmed = line.trim();
-        if (!trimmed) return '<div class="preview-line"></div>';
-        const html = renderTex(trimmed);
-        if (html.includes('\\')) hasUnknown = true;
-        return `<div class="preview-line">${html}</div>`;
-      })
-      .join('');
+    // Each line is rendered through <act-math> so the notation picks up the
+    // library's shadow stylesheet. Injecting renderTex() HTML into the page
+    // would expose the internal class names to the baseline stylesheet.
+    const fragment = document.createDocumentFragment();
+    for (const line of lines) {
+      const row = document.createElement('div');
+      row.className = 'preview-line';
+      const trimmed = line.trim();
+      if (trimmed) {
+        const math = document.createElement('act-math');
+        math.textContent = trimmed;
+        row.append(math);
+        if (renderTex(trimmed).includes('\\')) hasUnknown = true;
+      }
+      fragment.append(row);
+    }
+    preview.replaceChildren(fragment);
 
     hint.hidden = !hasUnknown;
     const used = lines.filter((line) => line.trim()).length;

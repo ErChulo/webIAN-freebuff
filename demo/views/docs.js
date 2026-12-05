@@ -1,4 +1,3 @@
-import { renderTex } from '../../src/actuarial-symbols.js';
 import {
   coreElements,
   cssVariables,
@@ -313,7 +312,7 @@ function macros() {
             <td><code class="ds-syntax">${esc(row.syntax)}</code></td>
             <td>
               <button type="button" class="ds-try" data-open="${index}" title="Open in playground"
-                aria-label="Open ${esc(row.name)} in the playground">${renderTex(row.sample)}</button>
+                aria-label="Open ${esc(row.name)} in the playground"><act-math>${esc(row.sample)}</act-math></button>
             </td>
             <td>${esc(row.description)}</td>
           </tr>`;

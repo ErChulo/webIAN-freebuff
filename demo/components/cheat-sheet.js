@@ -1,4 +1,3 @@
-import { renderTex } from '../../src/actuarial-symbols.js';
 import { macroGroups } from '../lib/macros.js';
 
 const esc = (value) =>
@@ -24,7 +23,7 @@ function rowMarkup(row, index) {
       <span class="cs-name"><code>${esc(row.name)}</code></span>
       <span class="cs-syntax"><code>${esc(row.syntax)}</code></span>
       <span class="cs-desc">${esc(row.description)}</span>
-      <span class="cs-sample">${renderTex(row.sample)}</span>
+      <span class="cs-sample"><act-math>${esc(row.sample)}</act-math></span>
     </button>
   `;
 }
@@ -45,8 +44,8 @@ function build() {
         No MathML, no MathJax, no external math fonts: the notation inherits the page font and colour.
       </p>
 
-      <div class="cs-slots">
-        <p class="cs-slots-title">Reading the slots</p>
+      <details class="cs-slots" open>
+        <summary class="cs-slots-title">Reading the slots</summary>
         <code class="cs-slots-code">\\actsymb[ll][ul][prefix]{sym}{lr}[ur]</code>
         <ul>
           <li><b>ll</b> lower left: deferred period or duration</li>
@@ -57,7 +56,7 @@ function build() {
           <li><b>ur</b> trailing bracket, for example <code>(m)</code></li>
         </ul>
         <p class="cs-tip">Square brackets are optional and always come before the braced argument they belong to.</p>
-      </div>
+      </details>
 
       <label class="cs-search">
         <span class="sr-only">Search macros</span>
@@ -111,6 +110,9 @@ function build() {
 export function openCheatSheet({ insert }) {
   insertHandler = insert ?? (() => {});
   if (!dialog) dialog = build();
+  // On narrow screens the legend starts folded so the macro list gets the room.
+  const slots = dialog.querySelector('.cs-slots');
+  if (slots) slots.open = !window.matchMedia('(max-width: 900px)').matches;
   dialog.querySelector('#cs-search').value = '';
   for (const row of dialog.querySelectorAll('.cs-row')) row.hidden = false;
   dialog.querySelector('#cs-empty').hidden = true;
