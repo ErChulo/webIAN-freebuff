@@ -1,0 +1,166 @@
+import { sheet } from './styles.js';
+import { escapeHtml, renderTex } from './parser.js';
+
+class BaseActuarialElement extends HTMLElement {
+  constructor() {
+    super();
+    this.attachShadow({ mode: 'open' }).adoptedStyleSheets = [sheet];
+  }
+  connectedCallback() { this.render(); }
+  attributeChangedCallback() { this.render(); }
+}
+
+export class ActAngl extends BaseActuarialElement {
+  render() {
+    this.shadowRoot.innerHTML = `<span class="angl"><slot></slot></span>`;
+  }
+}
+
+export class ActRoof extends BaseActuarialElement {
+  render() {
+    this.shadowRoot.innerHTML = `<span class="roof"><slot></slot></span>`;
+  }
+}
+
+export class ActPreced extends BaseActuarialElement {
+  static get observedAttributes() { return ['pos', 'num']; }
+  render() {
+    const pos = this.getAttribute('pos') || 'top';
+    const num = escapeHtml(this.getAttribute('num') || '');
+    const numEl = `<span class="preced-num">${num}</span>`;
+    this.shadowRoot.innerHTML = pos === 'bottom'
+      ? `<span class="preced-wrap"><slot></slot>${numEl}</span>`
+      : `<span class="preced-wrap">${numEl}<slot></slot></span>`;
+  }
+}
+
+export class ActTwoLet extends BaseActuarialElement {
+  static get observedAttributes() { return ['first', 'second', 'accent']; }
+  render() {
+    const first = escapeHtml(this.getAttribute('first') || 'I');
+    const second = escapeHtml(this.getAttribute('second') || 'A');
+    const accent = this.getAttribute('accent') || '';
+    let secondHtml = second;
+    if (accent === 'bar') secondHtml = `<span class="accent-wrap"><span class="accent-bar"></span>${second}</span>`;
+    if (accent === 'due') secondHtml = `<span class="accent-wrap"><span class="accent-mark">&uml;</span>${second}</span>`;
+    this.shadowRoot.innerHTML = `<span class="twolet">(${first}<span class="twolet-second">${secondHtml}</span>)</span>`;
+  }
+}
+
+export class ActSymb extends BaseActuarialElement {
+  static get observedAttributes() {
+    return ['principal', 'ul', 'll', 'ur', 'lr', 'accent', 'prefix'];
+  }
+  getConfig() {
+    return {
+      principal: this.getAttribute('principal') || '',
+      ul: this.getAttribute('ul') || '',
+      ll: this.getAttribute('ll') || '',
+      ur: this.getAttribute('ur') || '',
+      lr: this.getAttribute('lr') || '',
+      accent: this.getAttribute('accent') || '',
+      prefix: this.getAttribute('prefix') || ''
+    };
+  }
+  render() {
+    const { principal, ul, ll, ur, lr, accent, prefix } = this.getConfig();
+    let accentHtml = '';
+    if (accent === 'due') accentHtml = `<span class="accent-mark">&uml;</span>`;
+    else if (accent === 'bar') accentHtml = `<span class="accent-bar"></span>`;
+    else if (accent === 'tilde') accentHtml = `<span class="accent-mark">&tilde;</span>`;
+    else if (accent === 'ring') accentHtml = `<span class="accent-ring">&deg;</span>`;
+
+    const core = `
+      <span class="grid" part="grid">
+        <span class="script ul" part="ul">${renderTex(ul)}</span>
+        <span class="script ll" part="ll">${renderTex(ll)}</span>
+        <span class="principal" part="principal">
+          <span class="accent-wrap">${accentHtml}${renderTex(principal)}</span>
+        </span>
+        <span class="script ur" part="ur">${renderTex(ur)}</span>
+        <span class="script lr" part="lr">${renderTex(lr)}</span>
+      </span>
+    `;
+
+    this.shadowRoot.innerHTML = prefix
+      ? `<span class="prefix-wrap"><span class="prefix-char">${renderTex(prefix)}</span>(${core})</span>`
+      : core;
+  }
+}
+
+function createShorthand(principalChar, defaultAccent = '') {
+  return class extends ActSymb {
+    static get observedAttributes() {
+      return ['x', 'n', 't', 'm', 'top', 'ur', 'due', 'continuous', 'paidup', 'ring', 'prefix'];
+    }
+    getConfig() {
+      const x = this.getAttribute('x') || '';
+      const n = this.getAttribute('n') || '';
+      const t = this.getAttribute('t') || '';
+      const m = this.getAttribute('m') || '';
+      const top = this.getAttribute('top') || '';
+      const ur = this.getAttribute('ur') || '';
+      const prefix = this.getAttribute('prefix') || '';
+
+      let accent = defaultAccent;
+      if (this.hasAttribute('due')) accent = 'due';
+      if (this.hasAttribute('continuous')) accent = 'bar';
+      if (this.hasAttribute('paidup')) accent = 'tilde';
+      if (this.hasAttribute('ring')) accent = 'ring';
+
+      const anglePart = n ? `${x ? ':' : ''}\\angl{${n}}` : '';
+      return {
+        principal: principalChar,
+        ul: top,
+        ll: t || m,
+        ur,
+        lr: `${x}${anglePart}`,
+        accent,
+        prefix
+      };
+    }
+  };
+}
+
+export class ActMath extends BaseActuarialElement {
+  connectedCallback() {
+    this.render();
+    if (!this._observer) {
+      this._observer = new MutationObserver(() => this.render());
+      this._observer.observe(this, { childList: true, characterData: true, subtree: true });
+    }
+  }
+  disconnectedCallback() {
+    this._observer?.disconnect();
+  }
+  render() {
+    this.shadowRoot.innerHTML = renderTex(this.textContent.trim());
+  }
+}
+
+const registry = {
+  'act-angl': ActAngl,
+  'act-roof': ActRoof,
+  'act-preced': ActPreced,
+  'act-twolet': ActTwoLet,
+  'act-symb': ActSymb,
+  'act-ax': createShorthand('A'),
+  'act-annuity': createShorthand('a'),
+  'act-sx': createShorthand('s'),
+  'act-ex': createShorthand('E'),
+  'act-px': createShorthand('p'),
+  'act-qx': createShorthand('q'),
+  'act-lx': createShorthand('l'),
+  'act-dx': createShorthand('d'),
+  'act-vx': createShorthand('V'),
+  'act-wx': createShorthand('W'),
+  'act-math': ActMath
+};
+
+for (const [tag, ctor] of Object.entries(registry)) {
+  if (!customElements.get(tag)) {
+    customElements.define(tag, ctor);
+  }
+}
+
+export { renderTex };

@@ -1,0 +1,46 @@
+{
+  "name": "actuarial-symbols",
+  "version": "1.1.0",
+  "description": "Complete zero-dependency Web Components implementation of actuarialsymbol.dtx and actuarialangle.sty for sans-serif and monospace web fonts.",
+  "type": "module",
+  "main": "./dist/actuarial-symbols.min.js",
+  "module": "./dist/actuarial-symbols.esm.js",
+  "types": "./index.d.ts",
+  "jsdelivr": "./dist/actuarial-symbols.min.js",
+  "unpkg": "./dist/actuarial-symbols.min.js",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./dist/actuarial-symbols.esm.js",
+      "default": "./dist/actuarial-symbols.min.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "index.d.ts"
+  ],
+  "scripts": {
+    "dev": "vite",
+    "build": "node build.mjs",
+    "build:demo": "vite build",
+    "preview": "vite preview"
+  },
+  "keywords": [
+    "actuarial",
+    "actuarialsymbol",
+    "actuarialangle",
+    "math",
+    "notation",
+    "web-components",
+    "latex"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0",
+    "vite": "^5.4.10"
+  }
+}

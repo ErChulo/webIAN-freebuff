@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>actuarial-symbols kitchen sink</title>
+  <script type="module" src="../src/actuarial-symbols.js"></script>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; font-size: 18px; line-height: 2; padding: 2rem; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #f4f4f5; padding: 1rem; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <p>
+    <strong>Insurance &amp; Endowments:</strong>
+    <act-math>\Ax{\termxn}</act-math> +
+    <act-math>\Ax{\pureendowxn}</act-math> =
+    <act-math>\Ax{\endowxn}</act-math> |
+    Continuous: <act-math>\Ax*{\group{xy}:\angln}</act-math>
+  </p>
+
+  <p>
+    <strong>Annuities &amp; Increasing/Decreasing:</strong>
+    <act-math>\ax**{x:\angln}</act-math>,
+    <act-math>\ax*{x:\angln}</act-math>,
+    <act-math>\IA{x:\angln}</act-math>,
+    <act-math>\Ia**{x:\angln}</act-math>,
+    <act-math>\eringx{x}</act-math>
+  </p>
+
+  <p>
+    <strong>Premiums, Reserves &amp; Precedence:</strong>
+    <act-math>\premium[t]{\Ax{\endowxn}}</act-math>,
+    <act-math>\reserve*[t]{\Ax{x}}</act-math>,
+    <act-math>\qx[t]{\firsttop{x}\secondbottom{y}}</act-math>
+  </p>
+
+  <p class="mono">
+    <strong>Monospace Parity:</strong>
+    <act-math>\actsymb[n][2]{A}{\joint{xy}}[(m)]</act-math> |
+    <act-math>\paidup[t]{\Ax{x:\anglk}}</act-math>
+  </p>
+</body>
+</html>

@@ -1,0 +1,884 @@
+================================================================================
+ACTUARIAL-SYMBOLS WEB COMPONENT LIBRARY (v1.1.0)
+Complete Source Archive (actuarialsymbol.dtx & actuarialangle.sty)
+================================================================================
+
+=== FILE: package.json ===
+{
+  "name": "actuarial-symbols",
+  "version": "1.1.0",
+  "description": "Complete zero-dependency Web Components implementation of actuarialsymbol.dtx and actuarialangle.sty for sans-serif and monospace web fonts.",
+  "type": "module",
+  "main": "./dist/actuarial-symbols.min.js",
+  "module": "./dist/actuarial-symbols.esm.js",
+  "types": "./index.d.ts",
+  "jsdelivr": "./dist/actuarial-symbols.min.js",
+  "unpkg": "./dist/actuarial-symbols.min.js",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./dist/actuarial-symbols.esm.js",
+      "default": "./dist/actuarial-symbols.min.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "index.d.ts"
+  ],
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "npx serve ."
+  },
+  "keywords": [
+    "actuarial",
+    "actuarialsymbol",
+    "actuarialangle",
+    "math",
+    "notation",
+    "web-components",
+    "latex"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "esbuild": "^0.24.0"
+  }
+}
+=== END FILE: package.json ===
+
+=== FILE: build.mjs ===
+import * as esbuild from 'esbuild';
+
+await esbuild.build({
+  entryPoints: ['src/actuarial-symbols.js'],
+  bundle: true,
+  minify: true,
+  format: 'esm',
+  outfile: 'dist/actuarial-symbols.esm.js',
+});
+
+await esbuild.build({
+  entryPoints: ['src/actuarial-symbols.js'],
+  bundle: true,
+  minify: true,
+  format: 'iife',
+  globalName: 'ActuarialSymbols',
+  outfile: 'dist/actuarial-symbols.min.js',
+});
+
+console.log('Successfully built dist/actuarial-symbols.esm.js and dist/actuarial-symbols.min.js');
+=== END FILE: build.mjs ===
+
+=== FILE: index.d.ts ===
+export function renderTex(input: string): string;
+
+export class ActAngl extends HTMLElement {}
+export class ActRoof extends HTMLElement {}
+
+export class ActPreced extends HTMLElement {
+  pos: 'top' | 'bottom';
+  num: string;
+}
+
+export class ActTwoLet extends HTMLElement {
+  first: string;
+  second: string;
+  accent: '' | 'bar' | 'due';
+}
+
+export class ActSymb extends HTMLElement {
+  principal: string;
+  ul: string;
+  ll: string;
+  ur: string;
+  lr: string;
+  accent: '' | 'due' | 'bar' | 'tilde' | 'ring';
+  prefix: string;
+}
+
+export class ActShorthand extends ActSymb {
+  x: string;
+  n: string;
+  t: string;
+  m: string;
+  top: string;
+  ur: string;
+  prefix: string;
+  due: boolean;
+  continuous: boolean;
+  paidup: boolean;
+  ring: boolean;
+}
+
+export class ActMath extends HTMLElement {}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'act-angl': ActAngl;
+    'act-roof': ActRoof;
+    'act-preced': ActPreced;
+    'act-twolet': ActTwoLet;
+    'act-symb': ActSymb;
+    'act-ax': ActShorthand;
+    'act-annuity': ActShorthand;
+    'act-sx': ActShorthand;
+    'act-ex': ActShorthand;
+    'act-px': ActShorthand;
+    'act-qx': ActShorthand;
+    'act-lx': ActShorthand;
+    'act-dx': ActShorthand;
+    'act-vx': ActShorthand;
+    'act-wx': ActShorthand;
+    'act-math': ActMath;
+  }
+}
+=== END FILE: index.d.ts ===
+
+=== FILE: src/styles.js ===
+export const sheet = new CSSStyleSheet();
+sheet.replaceSync(`
+  :host {
+    display: inline-flex;
+    align-items: baseline;
+    vertical-align: baseline;
+    font-family: inherit;
+    font-size: inherit;
+    line-height: 1;
+    white-space: nowrap;
+    --act-script-scale: 0.68;
+    --act-script-gap: 0.04em;
+    --act-row-offset: 0.36em;
+    --act-stroke: max(1px, 0.065em);
+    --act-twolet-kern: -0.07em;
+  }
+
+  /* 4-corner script grid (\actsymb) */
+  .grid {
+    display: inline-grid;
+    grid-template-columns: auto auto auto;
+    grid-template-rows: var(--act-row-offset) auto var(--act-row-offset);
+    align-items: baseline;
+  }
+
+  .principal {
+    grid-column: 2;
+    grid-row: 1 / 4;
+    align-self: baseline;
+    padding: 0 var(--act-script-gap);
+  }
+
+  .script {
+    font-size: var(--act-script-scale);
+    line-height: 1;
+  }
+
+  .ul { grid-column: 1; grid-row: 1; text-align: right; align-self: end; }
+  .ll { grid-column: 1; grid-row: 3; text-align: right; align-self: start; }
+  .ur { grid-column: 3; grid-row: 1; text-align: left;  align-self: end; }
+  .lr { grid-column: 3; grid-row: 3; text-align: left;  align-self: start; }
+
+  /* Extended \actsymb prefix for \premium, \reserve, \paidup */
+  .prefix-wrap {
+    display: inline-flex;
+    align-items: baseline;
+  }
+  .prefix-char {
+    margin-right: 0.03em;
+  }
+
+  /* Two-letter symbols \twoletsymb e.g. (IA), (DA) */
+  .twolet {
+    display: inline-flex;
+    align-items: baseline;
+  }
+  .twolet-second {
+    margin-left: var(--act-twolet-kern);
+  }
+
+  /* Actuarial Angle (\angl) */
+  .angl {
+    display: inline-block;
+    border-top: var(--act-stroke) solid currentColor;
+    border-right: var(--act-stroke) solid currentColor;
+    padding: 0.08em 0.14em 0 0.05em;
+    margin-left: 0.04em;
+    line-height: 0.92;
+  }
+
+  /* Joint status roof (\overanglebracket / \group) */
+  .roof {
+    display: inline-block;
+    border-top: var(--act-stroke) solid currentColor;
+    border-left: var(--act-stroke) solid currentColor;
+    border-right: var(--act-stroke) solid currentColor;
+    padding: 0.08em 0.08em 0 0.08em;
+    line-height: 0.92;
+  }
+
+  /* Joint overline (\joint) */
+  .overline {
+    display: inline-block;
+    border-top: var(--act-stroke) solid currentColor;
+    padding-top: 0.06em;
+    line-height: 0.94;
+  }
+
+  /* Precedence Stacking (\nthtop / \nthbottom) */
+  .preced-wrap {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: baseline;
+    line-height: 0.85;
+  }
+  .preced-num {
+    font-size: 0.72em;
+    line-height: 0.9;
+  }
+
+  /* Top accents (due ¨, continuous ¯, paid-up ~, ring °) */
+  .accent-wrap {
+    position: relative;
+    display: inline-block;
+  }
+  .accent-mark {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 0.72em;
+    font-size: 0.85em;
+    line-height: 1;
+    pointer-events: none;
+  }
+  .accent-ring {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 0.74em;
+    font-size: 0.78em;
+    line-height: 1;
+    pointer-events: none;
+  }
+  .accent-bar {
+    position: absolute;
+    left: 0.02em;
+    right: 0.02em;
+    bottom: 0.78em;
+    border-top: var(--act-stroke) solid currentColor;
+    pointer-events: none;
+  }
+`);
+=== END FILE: src/styles.js ===
+
+=== FILE: src/parser.js ===
+export function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+/**
+ * Reads a balanced { ... } argument starting at index `pos`.
+ * Returns { value, nextPos } or null if not at '{'.
+ */
+function readBrace(str, pos) {
+  while (pos < str.length && /\s/.test(str[pos])) pos++;
+  if (str[pos] !== '{') return null;
+  let depth = 0;
+  let start = pos + 1;
+  for (let i = pos; i < str.length; i++) {
+    if (str[i] === '{') depth++;
+    else if (str[i] === '}') {
+      depth--;
+      if (depth === 0) {
+        return { value: str.slice(start, i), nextPos: i + 1 };
+      }
+    }
+  }
+  return { value: str.slice(start), nextPos: str.length };
+}
+
+/**
+ * Reads an optional [ ... ] argument starting at index `pos`.
+ */
+function readBracket(str, pos) {
+  let scan = pos;
+  while (scan < str.length && /\s/.test(str[scan])) scan++;
+  if (str[scan] !== '[') return null;
+  let depth = 0;
+  let start = scan + 1;
+  for (let i = scan; i < str.length; i++) {
+    if (str[i] === '[') depth++;
+    else if (str[i] === ']') {
+      depth--;
+      if (depth === 0) {
+        return { value: str.slice(start, i), nextPos: i + 1 };
+      }
+    }
+  }
+  return null;
+}
+
+/**
+ * Reads star modifiers: '' | '*' | '**'
+ */
+function readStars(str, pos) {
+  if (str.startsWith('**', pos)) return { stars: '**', nextPos: pos + 2 };
+  if (str[pos] === '*') return { stars: '*', nextPos: pos + 1 };
+  return { stars: '', nextPos: pos };
+}
+
+function renderSymbolGrid({ prefix = '', ul = '', ll = '', principal = '', ur = '', lr = '', accent = '' }) {
+  let accentHtml = '';
+  if (accent === 'due') accentHtml = `<span class="accent-mark">&uml;</span>`;
+  else if (accent === 'bar') accentHtml = `<span class="accent-bar"></span>`;
+  else if (accent === 'tilde') accentHtml = `<span class="accent-mark">&tilde;</span>`;
+  else if (accent === 'ring') accentHtml = `<span class="accent-ring">&deg;</span>`;
+
+  const core = `
+    <span class="grid" part="grid">
+      <span class="script ul" part="ul">${renderTex(ul)}</span>
+      <span class="script ll" part="ll">${renderTex(ll)}</span>
+      <span class="principal" part="principal">
+        <span class="accent-wrap">${accentHtml}${principal}</span>
+      </span>
+      <span class="script ur" part="ur">${renderTex(ur)}</span>
+      <span class="script lr" part="lr">${renderTex(lr)}</span>
+    </span>
+  `;
+
+  if (prefix) {
+    return `<span class="prefix-wrap"><span class="prefix-char">${renderTex(prefix)}</span>(${core})</span>`;
+  }
+  return core;
+}
+
+/**
+ * Recursively compiles any actuarialsymbol / actuarialangle TeX string to HTML.
+ */
+export function renderTex(input) {
+  if (!input) return '';
+  let out = '';
+  let i = 0;
+
+  while (i < input.length) {
+    if (input[i] !== '\\') {
+      if (input[i] !== '{' && input[i] !== '}') {
+        out += escapeHtml(input[i]);
+      }
+      i++;
+      continue;
+    }
+
+    // Match macro name
+    const cmdMatch = input.slice(i + 1).match(/^[a-zA-Z]+/);
+    if (!cmdMatch) {
+      out += escapeHtml(input[i]);
+      i++;
+      continue;
+    }
+
+    const cmd = cmdMatch[0];
+    i += 1 + cmd.length;
+
+    // 1. \actsymb[ll][ul][prefix]{symbol}{lr}[ur]
+    if (cmd === 'actsymb') {
+      const opt1 = readBracket(input, i);
+      if (opt1) i = opt1.nextPos;
+      const opt2 = opt1 ? readBracket(input, i) : null;
+      if (opt2) i = opt2.nextPos;
+      const opt3 = opt2 ? readBracket(input, i) : null;
+      if (opt3) i = opt3.nextPos;
+
+      const symArg = readBrace(input, i);
+      const principal = symArg ? renderTex(symArg.value) : '';
+      if (symArg) i = symArg.nextPos;
+
+      const lrArg = readBrace(input, i);
+      const lr = lrArg ? lrArg.value : '';
+      if (lrArg) i = lrArg.nextPos;
+
+      const urOpt = readBracket(input, i);
+      const ur = urOpt ? urOpt.value : '';
+      if (urOpt) i = urOpt.nextPos;
+
+      out += renderSymbolGrid({
+        ll: opt1?.value || '',
+        ul: opt2?.value || '',
+        prefix: opt3?.value || '',
+        principal,
+        lr,
+        ur
+      });
+      continue;
+    }
+
+    // 2. \twoletsymb[kern]{sym1}{sym2}
+    if (cmd === 'twoletsymb') {
+      const kernOpt = readBracket(input, i);
+      if (kernOpt) i = kernOpt.nextPos;
+      const s1 = readBrace(input, i);
+      if (s1) i = s1.nextPos;
+      const s2 = readBrace(input, i);
+      if (s2) i = s2.nextPos;
+      out += `<span class="twolet">(${renderTex(s1?.value || '')}<span class="twolet-second">${renderTex(s2?.value || '')}</span>)</span>`;
+      continue;
+    }
+
+    // 3. Angles: \angl{dur}, \angln, \anglr, \anglk, \actuarialangle{dur}
+    if (cmd === 'angl' || cmd === 'actuarialangle') {
+      const arg = readBrace(input, i);
+      if (arg) i = arg.nextPos;
+      out += `<span class="angl">${renderTex(arg?.value || '')}</span>`;
+      continue;
+    }
+    if (cmd === 'angln' || cmd === 'anglr' || cmd === 'anglk') {
+      out += `<span class="angl">${cmd.slice(-1)}</span>`;
+      continue;
+    }
+
+    // 4. Joint status roof & overline: \overanglebracket{s}, \group{s}, \joint{s}, \overline{s}, \bar{s}
+    if (cmd === 'overanglebracket' || cmd === 'group') {
+      const arg = readBrace(input, i);
+      if (arg) i = arg.nextPos;
+      out += `<span class="roof">${renderTex(arg?.value || '')}</span>`;
+      continue;
+    }
+    if (cmd === 'joint' || cmd === 'overline' || cmd === 'bar') {
+      const arg = readBrace(input, i);
+      if (arg) i = arg.nextPos;
+      out += `<span class="overline">${renderTex(arg?.value || '')}</span>`;
+      continue;
+    }
+
+    // 5. Precedence numbers: \nthtop[len]{num}{status}, \nthbottom[len]{num}{status}
+    if (cmd === 'nthtop' || cmd === 'nthbottom') {
+      const lenOpt = readBracket(input, i);
+      if (lenOpt) i = lenOpt.nextPos;
+      const numArg = readBrace(input, i);
+      if (numArg) i = numArg.nextPos;
+      const stArg = readBrace(input, i);
+      if (stArg) i = stArg.nextPos;
+      const numHtml = `<span class="preced-num">${renderTex(numArg?.value || '')}</span>`;
+      const stHtml = `<span>${renderTex(stArg?.value || '')}</span>`;
+      out += cmd === 'nthtop'
+        ? `<span class="preced-wrap">${numHtml}${stHtml}</span>`
+        : `<span class="preced-wrap">${stHtml}${numHtml}</span>`;
+      continue;
+    }
+
+    // Precedence shortcuts: \firsttop, \secondtop, \thirdtop, \firstbottom, \secondbottom, \thirdbottom
+    const ordMap = { first: '1', second: '2', third: '3' };
+    const ordMatch = cmd.match(/^(first|second|third)(top|bottom)$/);
+    if (ordMatch) {
+      const stArg = readBrace(input, i);
+      if (stArg) i = stArg.nextPos;
+      const numHtml = `<span class="preced-num">${ordMap[ordMatch[1]]}</span>`;
+      const stHtml = `<span>${renderTex(stArg?.value || '')}</span>`;
+      out += ordMatch[2] === 'top'
+        ? `<span class="preced-wrap">${numHtml}${stHtml}</span>`
+        : `<span class="preced-wrap">${stHtml}${numHtml}</span>`;
+      continue;
+    }
+
+    // 6. Status composition helpers: \term{x}{n}, \termxn, \pureendow{x}{n}, \pureendowxn, \endow{x}{n}, \endowxn
+    if (cmd === 'term' || cmd === 'pureendow' || cmd === 'endow') {
+      const a1 = readBrace(input, i);
+      if (a1) i = a1.nextPos;
+      const a2 = readBrace(input, i);
+      if (a2) i = a2.nextPos;
+      const x = renderTex(a1?.value || '');
+      const n = renderTex(a2?.value || '');
+      if (cmd === 'term') out += `<span class="preced-wrap"><span class="preced-num">1</span><span>${x}</span></span>:<span class="angl">${n}</span>`;
+      if (cmd === 'pureendow') out += `${x}:<span class="preced-wrap"><span class="preced-num">1</span><span class="angl">${n}</span></span>`;
+      if (cmd === 'endow') out += `${x}:<span class="angl">${n}</span>`;
+      continue;
+    }
+    if (cmd === 'termxn') {
+      out += `<span class="preced-wrap"><span class="preced-num">1</span><span>x</span></span>:<span class="angl">n</span>`;
+      continue;
+    }
+    if (cmd === 'pureendowxn') {
+      out += `x:<span class="preced-wrap"><span class="preced-num">1</span><span class="angl">n</span></span>`;
+      continue;
+    }
+    if (cmd === 'endowxn') {
+      out += `x:<span class="angl">n</span>`;
+      continue;
+    }
+
+    // 7. Standard life-table, insurance, annuity, and reserve shortcuts:
+    // \lx, \Lx, \dx, \Dx, \px, \qx, \Ax, \Ex, \ax, \sx, \aringx, \eringx, \Px, \Vx, \Wx
+    const standardShortcuts = {
+      lx: { sym: 'l', type: 'other' },
+      Lx: { sym: 'L', type: 'other' },
+      dx: { sym: 'd', type: 'other' },
+      Dx: { sym: 'D', type: 'other' },
+      px: { sym: 'p', type: 'other' },
+      qx: { sym: 'q', type: 'other' },
+      Ax: { sym: 'A', type: 'ins' },
+      Ex: { sym: 'E', type: 'ins' },
+      ax: { sym: 'a', type: 'ann' },
+      sx: { sym: 's', type: 'ann' },
+      aringx: { sym: 'a', accent: 'ring', type: 'other' },
+      eringx: { sym: 'e', accent: 'ring', type: 'other' },
+      Px: { sym: 'P', type: 'other' },
+      Vx: { sym: 'V', type: 'other' },
+      Wx: { sym: 'W', type: 'other' }
+    };
+
+    if (standardShortcuts[cmd]) {
+      const spec = standardShortcuts[cmd];
+      const { stars, nextPos } = readStars(input, i);
+      i = nextPos;
+
+      let accent = spec.accent || '';
+      if (spec.type === 'ins' && stars === '*') accent = 'bar';
+      if (spec.type === 'ann') {
+        if (stars === '*') accent = 'bar';
+        if (stars === '**') accent = 'due';
+      }
+
+      const opt1 = readBracket(input, i);
+      if (opt1) i = opt1.nextPos;
+      const opt2 = opt1 ? readBracket(input, i) : null;
+      if (opt2) i = opt2.nextPos;
+
+      const lrArg = readBrace(input, i);
+      if (lrArg) i = lrArg.nextPos;
+      const urOpt = readBracket(input, i);
+      if (urOpt) i = urOpt.nextPos;
+
+      out += renderSymbolGrid({
+        ll: opt1?.value || '',
+        ul: opt2?.value || '',
+        principal: spec.sym,
+        lr: lrArg?.value || '',
+        ur: urOpt?.value || '',
+        accent
+      });
+      continue;
+    }
+
+    // 8. Two-letter increasing/decreasing shortcuts: \IA, \DA, \Ia, \Is, \Da, \Ds
+    const twoLetShortcuts = {
+      IA: { first: 'I', second: 'A', type: 'ins' },
+      DA: { first: 'D', second: 'A', type: 'ins' },
+      Ia: { first: 'I', second: 'a', type: 'ann' },
+      Is: { first: 'I', second: 's', type: 'ann' },
+      Da: { first: 'D', second: 'a', type: 'ann' },
+      Ds: { first: 'D', second: 's', type: 'ann' }
+    };
+
+    if (twoLetShortcuts[cmd]) {
+      const spec = twoLetShortcuts[cmd];
+      const { stars, nextPos } = readStars(input, i);
+      i = nextPos;
+
+      let accent = '';
+      if (spec.type === 'ins' && stars === '*') accent = 'bar';
+      if (spec.type === 'ann') {
+        if (stars === '*') accent = 'bar';
+        if (stars === '**') accent = 'due';
+      }
+
+      const opt1 = readBracket(input, i);
+      if (opt1) i = opt1.nextPos;
+      const opt2 = opt1 ? readBracket(input, i) : null;
+      if (opt2) i = opt2.nextPos;
+
+      const lrArg = readBrace(input, i);
+      if (lrArg) i = lrArg.nextPos;
+      const urOpt = readBracket(input, i);
+      if (urOpt) i = urOpt.nextPos;
+
+      let secondHtml = spec.second;
+      if (accent === 'bar') secondHtml = `<span class="accent-wrap"><span class="accent-bar"></span>${spec.second}</span>`;
+      if (accent === 'due') secondHtml = `<span class="accent-wrap"><span class="accent-mark">&uml;</span>${spec.second}</span>`;
+
+      const twoLetHtml = `<span class="twolet">(${spec.first}<span class="twolet-second">${secondHtml}</span>)</span>`;
+      out += renderSymbolGrid({
+        ll: opt1?.value || '',
+        ul: opt2?.value || '',
+        principal: twoLetHtml,
+        lr: lrArg?.value || '',
+        ur: urOpt?.value || ''
+      });
+      continue;
+    }
+
+    // 9. Premium, Reserve, Paid-Up extended shortcuts: \premium, \reserve, \paidup
+    const premResMap = { premium: 'P', reserve: 'V', paidup: 'W' };
+    if (premResMap[cmd]) {
+      const prefixChar = premResMap[cmd];
+      const { stars, nextPos } = readStars(input, i);
+      i = nextPos;
+      const accent = stars === '*' ? 'bar' : '';
+
+      const opt1 = readBracket(input, i);
+      if (opt1) i = opt1.nextPos;
+      const opt2 = opt1 ? readBracket(input, i) : null;
+      if (opt2) i = opt2.nextPos;
+
+      const symArg = readBrace(input, i);
+      if (symArg) i = symArg.nextPos;
+      const urOpt = readBracket(input, i);
+      if (urOpt) i = urOpt.nextPos;
+
+      out += renderSymbolGrid({
+        prefix: prefixChar,
+        ll: opt1?.value || '',
+        ul: opt2?.value || '',
+        principal: renderTex(symArg?.value || ''),
+        lr: '',
+        ur: urOpt?.value || '',
+        accent
+      });
+      continue;
+    }
+
+    // Fallback for unknown macros (e.g., \infty -> ∞)
+    if (cmd === 'infty') {
+      out += '&infin;';
+      continue;
+    }
+    out += escapeHtml('\\' + cmd);
+  }
+
+  return out;
+}
+=== END FILE: src/parser.js ===
+
+=== FILE: src/actuarial-symbols.js ===
+import { sheet } from './styles.js';
+import { escapeHtml, renderTex } from './parser.js';
+
+class BaseActuarialElement extends HTMLElement {
+  constructor() {
+    super();
+    this.attachShadow({ mode: 'open' }).adoptedStyleSheets = [sheet];
+  }
+  connectedCallback() { this.render(); }
+  attributeChangedCallback() { this.render(); }
+}
+
+/**
+ * <act-angl>n</act-angl>
+ */
+export class ActAngl extends BaseActuarialElement {
+  render() {
+    this.shadowRoot.innerHTML = `<span class="angl"><slot></slot></span>`;
+  }
+}
+
+/**
+ * <act-roof>xy</act-roof> (\overanglebracket / \group)
+ */
+export class ActRoof extends BaseActuarialElement {
+  render() {
+    this.shadowRoot.innerHTML = `<span class="roof"><slot></slot></span>`;
+  }
+}
+
+/**
+ * <act-preced pos="top|bottom" num="1">x</act-preced>
+ */
+export class ActPreced extends BaseActuarialElement {
+  static get observedAttributes() { return ['pos', 'num']; }
+  render() {
+    const pos = this.getAttribute('pos') || 'top';
+    const num = escapeHtml(this.getAttribute('num') || '');
+    const numEl = `<span class="preced-num">${num}</span>`;
+    this.shadowRoot.innerHTML = pos === 'bottom'
+      ? `<span class="preced-wrap"><slot></slot>${numEl}</span>`
+      : `<span class="preced-wrap">${numEl}<slot></slot></span>`;
+  }
+}
+
+/**
+ * <act-twolet first="I" second="A" accent="bar|due"></act-twolet>
+ */
+export class ActTwoLet extends BaseActuarialElement {
+  static get observedAttributes() { return ['first', 'second', 'accent']; }
+  render() {
+    const first = escapeHtml(this.getAttribute('first') || 'I');
+    const second = escapeHtml(this.getAttribute('second') || 'A');
+    const accent = this.getAttribute('accent') || '';
+    let secondHtml = second;
+    if (accent === 'bar') secondHtml = `<span class="accent-wrap"><span class="accent-bar"></span>${second}</span>`;
+    if (accent === 'due') secondHtml = `<span class="accent-wrap"><span class="accent-mark">&uml;</span>${second}</span>`;
+    this.shadowRoot.innerHTML = `<span class="twolet">(${first}<span class="twolet-second">${secondHtml}</span>)</span>`;
+  }
+}
+
+/**
+ * <act-symb principal="A" ul="1" ll="x" ur="(m)" lr="\angln" accent="due|bar|tilde|ring" prefix="P"></act-symb>
+ */
+export class ActSymb extends BaseActuarialElement {
+  static get observedAttributes() {
+    return ['principal', 'ul', 'll', 'ur', 'lr', 'accent', 'prefix'];
+  }
+  getConfig() {
+    return {
+      principal: this.getAttribute('principal') || '',
+      ul: this.getAttribute('ul') || '',
+      ll: this.getAttribute('ll') || '',
+      ur: this.getAttribute('ur') || '',
+      lr: this.getAttribute('lr') || '',
+      accent: this.getAttribute('accent') || '',
+      prefix: this.getAttribute('prefix') || ''
+    };
+  }
+  render() {
+    const { principal, ul, ll, ur, lr, accent, prefix } = this.getConfig();
+    let accentHtml = '';
+    if (accent === 'due') accentHtml = `<span class="accent-mark">&uml;</span>`;
+    else if (accent === 'bar') accentHtml = `<span class="accent-bar"></span>`;
+    else if (accent === 'tilde') accentHtml = `<span class="accent-mark">&tilde;</span>`;
+    else if (accent === 'ring') accentHtml = `<span class="accent-ring">&deg;</span>`;
+
+    const core = `
+      <span class="grid" part="grid">
+        <span class="script ul" part="ul">${renderTex(ul)}</span>
+        <span class="script ll" part="ll">${renderTex(ll)}</span>
+        <span class="principal" part="principal">
+          <span class="accent-wrap">${accentHtml}${renderTex(principal)}</span>
+        </span>
+        <span class="script ur" part="ur">${renderTex(ur)}</span>
+        <span class="script lr" part="lr">${renderTex(lr)}</span>
+      </span>
+    `;
+
+    this.shadowRoot.innerHTML = prefix
+      ? `<span class="prefix-wrap"><span class="prefix-char">${renderTex(prefix)}</span>(${core})</span>`
+      : core;
+  }
+}
+
+function createShorthand(principalChar, defaultAccent = '') {
+  return class extends ActSymb {
+    static get observedAttributes() {
+      return ['x', 'n', 't', 'm', 'top', 'ur', 'due', 'continuous', 'paidup', 'ring', 'prefix'];
+    }
+    getConfig() {
+      const x = this.getAttribute('x') || '';
+      const n = this.getAttribute('n') || '';
+      const t = this.getAttribute('t') || '';
+      const m = this.getAttribute('m') || '';
+      const top = this.getAttribute('top') || '';
+      const ur = this.getAttribute('ur') || '';
+      const prefix = this.getAttribute('prefix') || '';
+
+      let accent = defaultAccent;
+      if (this.hasAttribute('due')) accent = 'due';
+      if (this.hasAttribute('continuous')) accent = 'bar';
+      if (this.hasAttribute('paidup')) accent = 'tilde';
+      if (this.hasAttribute('ring')) accent = 'ring';
+
+      const anglePart = n ? `${x ? ':' : ''}\\angl{${n}}` : '';
+      return {
+        principal: principalChar,
+        ul: top,
+        ll: t || m,
+        ur,
+        lr: `${x}${anglePart}`,
+        accent,
+        prefix
+      };
+    }
+  };
+}
+
+/**
+ * <act-math>\Ax*{x:\angln} + \premium[t]{A_{x:\angln}}</act-math>
+ */
+export class ActMath extends BaseActuarialElement {
+  connectedCallback() {
+    this.render();
+    if (!this._observer) {
+      this._observer = new MutationObserver(() => this.render());
+      this._observer.observe(this, { childList: true, characterData: true, subtree: true });
+    }
+  }
+  disconnectedCallback() {
+    this._observer?.disconnect();
+  }
+  render() {
+    this.shadowRoot.innerHTML = renderTex(this.textContent.trim());
+  }
+}
+
+const registry = {
+  'act-angl': ActAngl,
+  'act-roof': ActRoof,
+  'act-preced': ActPreced,
+  'act-twolet': ActTwoLet,
+  'act-symb': ActSymb,
+  'act-ax': createShorthand('A'),
+  'act-annuity': createShorthand('a'),
+  'act-sx': createShorthand('s'),
+  'act-ex': createShorthand('E'),
+  'act-px': createShorthand('p'),
+  'act-qx': createShorthand('q'),
+  'act-lx': createShorthand('l'),
+  'act-dx': createShorthand('d'),
+  'act-vx': createShorthand('V'),
+  'act-wx': createShorthand('W'),
+  'act-math': ActMath
+};
+
+for (const [tag, ctor] of Object.entries(registry)) {
+  if (!customElements.get(tag)) {
+    customElements.define(tag, ctor);
+  }
+}
+
+export { renderTex };
+=== END FILE: src/actuarial-symbols.js ===
+
+=== FILE: index.html ===
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>actuarial-symbols Complete Test Suite</title>
+  <script type="module" src="./src/actuarial-symbols.js"></script>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; font-size: 18px; line-height: 2; padding: 2rem; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #f4f4f5; padding: 1rem; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <p>
+    <strong>Insurance &amp; Endowments:</strong>
+    <act-math>\Ax{\termxn}</act-math> +
+    <act-math>\Ax{\pureendowxn}</act-math> =
+    <act-math>\Ax{\endowxn}</act-math> |
+    Continuous: <act-math>\Ax*{\group{xy}:\angln}</act-math>
+  </p>
+
+  <p>
+    <strong>Annuities &amp; Increasing/Decreasing:</strong>
+    <act-math>\ax**{x:\angln}</act-math>,
+    <act-math>\ax*{x:\angln}</act-math>,
+    <act-math>\IA{x:\angln}</act-math>,
+    <act-math>\Ia**{x:\angln}</act-math>,
+    <act-math>\eringx{x}</act-math>
+  </p>
+
+  <p>
+    <strong>Premiums, Reserves &amp; Precedence:</strong>
+    <act-math>\premium[t]{\Ax{\endowxn}}</act-math>,
+    <act-math>\reserve*[t]{\Ax{x}}</act-math>,
+    <act-math>\qx[t]{\firsttop{x}\secondbottom{y}}</act-math>
+  </p>
+
+  <p class="mono">
+    <strong>Monospace Parity:</strong>
+    <act-math>\actsymb[n][2]{A}{\joint{xy}}[(m)]</act-math> |
+    <act-math>\paidup[t]{\Ax{x:\anglk}}</act-math>
+  </p>
+</body>
+</html>
+=== END FILE: index.html ===

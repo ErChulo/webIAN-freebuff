@@ -1,0 +1,351 @@
+export function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function readBrace(str, pos) {
+  while (pos < str.length && /\s/.test(str[pos])) pos++;
+  if (str[pos] !== '{') return null;
+  let depth = 0;
+  let start = pos + 1;
+  for (let i = pos; i < str.length; i++) {
+    if (str[i] === '{') depth++;
+    else if (str[i] === '}') {
+      depth--;
+      if (depth === 0) {
+        return { value: str.slice(start, i), nextPos: i + 1 };
+      }
+    }
+  }
+  return { value: str.slice(start), nextPos: str.length };
+}
+
+function readBracket(str, pos) {
+  let scan = pos;
+  while (scan < str.length && /\s/.test(str[scan])) scan++;
+  if (str[scan] !== '[') return null;
+  let depth = 0;
+  let start = scan + 1;
+  for (let i = scan; i < str.length; i++) {
+    if (str[i] === '[') depth++;
+    else if (str[i] === ']') {
+      depth--;
+      if (depth === 0) {
+        return { value: str.slice(start, i), nextPos: i + 1 };
+      }
+    }
+  }
+  return null;
+}
+
+function readStars(str, pos) {
+  if (str.startsWith('**', pos)) return { stars: '**', nextPos: pos + 2 };
+  if (str[pos] === '*') return { stars: '*', nextPos: pos + 1 };
+  return { stars: '', nextPos: pos };
+}
+
+function renderSymbolGrid({ prefix = '', ul = '', ll = '', principal = '', ur = '', lr = '', accent = '' }) {
+  let accentHtml = '';
+  if (accent === 'due') accentHtml = `<span class="accent-mark">&uml;</span>`;
+  else if (accent === 'bar') accentHtml = `<span class="accent-bar"></span>`;
+  else if (accent === 'tilde') accentHtml = `<span class="accent-mark">&tilde;</span>`;
+  else if (accent === 'ring') accentHtml = `<span class="accent-ring">&deg;</span>`;
+
+  const core = `
+    <span class="grid" part="grid">
+      <span class="script ul" part="ul">${renderTex(ul)}</span>
+      <span class="script ll" part="ll">${renderTex(ll)}</span>
+      <span class="principal" part="principal">
+        <span class="accent-wrap">${accentHtml}${principal}</span>
+      </span>
+      <span class="script ur" part="ur">${renderTex(ur)}</span>
+      <span class="script lr" part="lr">${renderTex(lr)}</span>
+    </span>
+  `;
+
+  if (prefix) {
+    return `<span class="prefix-wrap"><span class="prefix-char">${renderTex(prefix)}</span>(${core})</span>`;
+  }
+  return core;
+}
+
+export function renderTex(input) {
+  if (!input) return '';
+  let out = '';
+  let i = 0;
+
+  while (i < input.length) {
+    if (input[i] !== '\\') {
+      if (input[i] !== '{' && input[i] !== '}') {
+        out += escapeHtml(input[i]);
+      }
+      i++;
+      continue;
+    }
+
+    const cmdMatch = input.slice(i + 1).match(/^[a-zA-Z]+/);
+    if (!cmdMatch) {
+      out += escapeHtml(input[i]);
+      i++;
+      continue;
+    }
+
+    const cmd = cmdMatch[0];
+    i += 1 + cmd.length;
+
+    if (cmd === 'actsymb') {
+      const opt1 = readBracket(input, i);
+      if (opt1) i = opt1.nextPos;
+      const opt2 = opt1 ? readBracket(input, i) : null;
+      if (opt2) i = opt2.nextPos;
+      const opt3 = opt2 ? readBracket(input, i) : null;
+      if (opt3) i = opt3.nextPos;
+
+      const symArg = readBrace(input, i);
+      const principal = symArg ? renderTex(symArg.value) : '';
+      if (symArg) i = symArg.nextPos;
+
+      const lrArg = readBrace(input, i);
+      const lr = lrArg ? lrArg.value : '';
+      if (lrArg) i = lrArg.nextPos;
+
+      const urOpt = readBracket(input, i);
+      const ur = urOpt ? urOpt.value : '';
+      if (urOpt) i = urOpt.nextPos;
+
+      out += renderSymbolGrid({
+        ll: opt1?.value || '',
+        ul: opt2?.value || '',
+        prefix: opt3?.value || '',
+        principal,
+        lr,
+        ur
+      });
+      continue;
+    }
+
+    if (cmd === 'twoletsymb') {
+      const kernOpt = readBracket(input, i);
+      if (kernOpt) i = kernOpt.nextPos;
+      const s1 = readBrace(input, i);
+      if (s1) i = s1.nextPos;
+      const s2 = readBrace(input, i);
+      if (s2) i = s2.nextPos;
+      out += `<span class="twolet">(${renderTex(s1?.value || '')}<span class="twolet-second">${renderTex(s2?.value || '')}</span>)</span>`;
+      continue;
+    }
+
+    if (cmd === 'angl' || cmd === 'actuarialangle') {
+      const arg = readBrace(input, i);
+      if (arg) i = arg.nextPos;
+      out += `<span class="angl">${renderTex(arg?.value || '')}</span>`;
+      continue;
+    }
+    if (cmd === 'angln' || cmd === 'anglr' || cmd === 'anglk') {
+      out += `<span class="angl">${cmd.slice(-1)}</span>`;
+      continue;
+    }
+
+    if (cmd === 'overanglebracket' || cmd === 'group') {
+      const arg = readBrace(input, i);
+      if (arg) i = arg.nextPos;
+      out += `<span class="roof">${renderTex(arg?.value || '')}</span>`;
+      continue;
+    }
+    if (cmd === 'joint' || cmd === 'overline' || cmd === 'bar') {
+      const arg = readBrace(input, i);
+      if (arg) i = arg.nextPos;
+      out += `<span class="overline">${renderTex(arg?.value || '')}</span>`;
+      continue;
+    }
+
+    if (cmd === 'nthtop' || cmd === 'nthbottom') {
+      const lenOpt = readBracket(input, i);
+      if (lenOpt) i = lenOpt.nextPos;
+      const numArg = readBrace(input, i);
+      if (numArg) i = numArg.nextPos;
+      const stArg = readBrace(input, i);
+      if (stArg) i = stArg.nextPos;
+      const numHtml = `<span class="preced-num">${renderTex(numArg?.value || '')}</span>`;
+      const stHtml = `<span>${renderTex(stArg?.value || '')}</span>`;
+      out += cmd === 'nthtop'
+        ? `<span class="preced-wrap">${numHtml}${stHtml}</span>`
+        : `<span class="preced-wrap">${stHtml}${numHtml}</span>`;
+      continue;
+    }
+
+    const ordMap = { first: '1', second: '2', third: '3' };
+    const ordMatch = cmd.match(/^(first|second|third)(top|bottom)$/);
+    if (ordMatch) {
+      const stArg = readBrace(input, i);
+      if (stArg) i = stArg.nextPos;
+      const numHtml = `<span class="preced-num">${ordMap[ordMatch[1]]}</span>`;
+      const stHtml = `<span>${renderTex(stArg?.value || '')}</span>`;
+      out += ordMatch[2] === 'top'
+        ? `<span class="preced-wrap">${numHtml}${stHtml}</span>`
+        : `<span class="preced-wrap">${stHtml}${numHtml}</span>`;
+      continue;
+    }
+
+    if (cmd === 'term' || cmd === 'pureendow' || cmd === 'endow') {
+      const a1 = readBrace(input, i);
+      if (a1) i = a1.nextPos;
+      const a2 = readBrace(input, i);
+      if (a2) i = a2.nextPos;
+      const x = renderTex(a1?.value || '');
+      const n = renderTex(a2?.value || '');
+      if (cmd === 'term') out += `<span class="preced-wrap"><span class="preced-num">1</span><span>${x}</span></span>:<span class="angl">${n}</span>`;
+      if (cmd === 'pureendow') out += `${x}:<span class="preced-wrap"><span class="preced-num">1</span><span class="angl">${n}</span></span>`;
+      if (cmd === 'endow') out += `${x}:<span class="angl">${n}</span>`;
+      continue;
+    }
+    if (cmd === 'termxn') {
+      out += `<span class="preced-wrap"><span class="preced-num">1</span><span>x</span></span>:<span class="angl">n</span>`;
+      continue;
+    }
+    if (cmd === 'pureendowxn') {
+      out += `x:<span class="preced-wrap"><span class="preced-num">1</span><span class="angl">n</span></span>`;
+      continue;
+    }
+    if (cmd === 'endowxn') {
+      out += `x:<span class="angl">n</span>`;
+      continue;
+    }
+
+    const standardShortcuts = {
+      lx: { sym: 'l', type: 'other' },
+      Lx: { sym: 'L', type: 'other' },
+      dx: { sym: 'd', type: 'other' },
+      Dx: { sym: 'D', type: 'other' },
+      px: { sym: 'p', type: 'other' },
+      qx: { sym: 'q', type: 'other' },
+      Ax: { sym: 'A', type: 'ins' },
+      Ex: { sym: 'E', type: 'ins' },
+      ax: { sym: 'a', type: 'ann' },
+      sx: { sym: 's', type: 'ann' },
+      aringx: { sym: 'a', accent: 'ring', type: 'other' },
+      eringx: { sym: 'e', accent: 'ring', type: 'other' },
+      Px: { sym: 'P', type: 'other' },
+      Vx: { sym: 'V', type: 'other' },
+      Wx: { sym: 'W', type: 'other' }
+    };
+
+    if (standardShortcuts[cmd]) {
+      const spec = standardShortcuts[cmd];
+      const { stars, nextPos } = readStars(input, i);
+      i = nextPos;
+
+      let accent = spec.accent || '';
+      if (spec.type === 'ins' && stars === '*') accent = 'bar';
+      if (spec.type === 'ann') {
+        if (stars === '*') accent = 'bar';
+        if (stars === '**') accent = 'due';
+      }
+
+      const opt1 = readBracket(input, i);
+      if (opt1) i = opt1.nextPos;
+      const opt2 = opt1 ? readBracket(input, i) : null;
+      if (opt2) i = opt2.nextPos;
+
+      const lrArg = readBrace(input, i);
+      if (lrArg) i = lrArg.nextPos;
+      const urOpt = readBracket(input, i);
+      if (urOpt) i = urOpt.nextPos;
+
+      out += renderSymbolGrid({
+        ll: opt1?.value || '',
+        ul: opt2?.value || '',
+        principal: spec.sym,
+        lr: lrArg?.value || '',
+        ur: urOpt?.value || '',
+        accent
+      });
+      continue;
+    }
+
+    const twoLetShortcuts = {
+      IA: { first: 'I', second: 'A', type: 'ins' },
+      DA: { first: 'D', second: 'A', type: 'ins' },
+      Ia: { first: 'I', second: 'a', type: 'ann' },
+      Is: { first: 'I', second: 's', type: 'ann' },
+      Da: { first: 'D', second: 'a', type: 'ann' },
+      Ds: { first: 'D', second: 's', type: 'ann' }
+    };
+
+    if (twoLetShortcuts[cmd]) {
+      const spec = twoLetShortcuts[cmd];
+      const { stars, nextPos } = readStars(input, i);
+      i = nextPos;
+
+      let accent = '';
+      if (spec.type === 'ins' && stars === '*') accent = 'bar';
+      if (spec.type === 'ann') {
+        if (stars === '*') accent = 'bar';
+        if (stars === '**') accent = 'due';
+      }
+
+      const opt1 = readBracket(input, i);
+      if (opt1) i = opt1.nextPos;
+      const opt2 = opt1 ? readBracket(input, i) : null;
+      if (opt2) i = opt2.nextPos;
+
+      const lrArg = readBrace(input, i);
+      if (lrArg) i = lrArg.nextPos;
+      const urOpt = readBracket(input, i);
+      if (urOpt) i = urOpt.nextPos;
+
+      let secondHtml = spec.second;
+      if (accent === 'bar') secondHtml = `<span class="accent-wrap"><span class="accent-bar"></span>${spec.second}</span>`;
+      if (accent === 'due') secondHtml = `<span class="accent-wrap"><span class="accent-mark">&uml;</span>${spec.second}</span>`;
+
+      const twoLetHtml = `<span class="twolet">(${spec.first}<span class="twolet-second">${secondHtml}</span>)</span>`;
+      out += renderSymbolGrid({
+        ll: opt1?.value || '',
+        ul: opt2?.value || '',
+        principal: twoLetHtml,
+        lr: lrArg?.value || '',
+        ur: urOpt?.value || ''
+      });
+      continue;
+    }
+
+    const premResMap = { premium: 'P', reserve: 'V', paidup: 'W' };
+    if (premResMap[cmd]) {
+      const prefixChar = premResMap[cmd];
+      const { stars, nextPos } = readStars(input, i);
+      i = nextPos;
+      const accent = stars === '*' ? 'bar' : '';
+
+      const opt1 = readBracket(input, i);
+      if (opt1) i = opt1.nextPos;
+      const opt2 = opt1 ? readBracket(input, i) : null;
+      if (opt2) i = opt2.nextPos;
+
+      const symArg = readBrace(input, i);
+      if (symArg) i = symArg.nextPos;
+      const urOpt = readBracket(input, i);
+      if (urOpt) i = urOpt.nextPos;
+
+      out += renderSymbolGrid({
+        prefix: prefixChar,
+        ll: opt1?.value || '',
+        ul: opt2?.value || '',
+        principal: renderTex(symArg?.value || ''),
+        lr: '',
+        ur: urOpt?.value || '',
+        accent
+      });
+      continue;
+    }
+
+    if (cmd === 'infty') {
+      out += '&infin;';
+      continue;
+    }
+    out += escapeHtml('\\' + cmd);
+  }
+
+  return out;
+}
