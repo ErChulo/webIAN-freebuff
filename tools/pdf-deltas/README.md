@@ -18,10 +18,17 @@ npm run build                                # the harness serves dist/, so it m
 python3 -m http.server 5599 --bind 127.0.0.1 &
 node tools/pdf-deltas/capture.mjs             # the same constructs at 200px em
 python3 tools/pdf-deltas/analyze.py           # metrics.json + compare.png
+python3 tools/pdf-deltas/regen-tables.py      # rewrite the tables from metrics.json
 python3 tools/pdf-deltas/audit-table.py       # every measured cell in refs/render-deltas.md
 ```
 
 `compare.png` is committed at 0.62 scale as `test/visual/screenshots/pdf-deltas.png`.
+
+`regen-tables.py` is the writer to the audit's reader: it rewrites the numeric cells of both tables
+from `metrics.json` and rebuilds the over-0.05 membership, keeping each listed row's cause and status
+verbatim. A display that has just crossed 0.05 em is written with an `**open**` status and an empty
+cause for a person to fill in — it never invents a classification. `--check` writes nothing and exits
+1 if a cell would change, so a regeneration can be gated like the audit.
 
 `audit-table.py` reads `$PDF_DELTAS_DIR/metrics.json` and checks every measured cell of both tables
 in `refs/render-deltas.md` — PDF top, browser top, Δtop and Δbottom, plus the row membership and the
