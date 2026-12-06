@@ -2,6 +2,15 @@
   "name": "actuarial-symbols",
   "version": "1.1.1-rc.1",
   "description": "Complete zero-dependency Web Components implementation of actuarialsymbol.dtx and actuarialangle.sty for sans-serif and monospace web fonts.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ErChulo/webIAN-freebuff.git"
+  },
+  "homepage": "https://erchulo.github.io/webIAN-freebuff/",
+  "bugs": {
+    "url": "https://github.com/ErChulo/webIAN-freebuff/issues"
+  },
+  "author": "Herick Lopez <herickleninlopezcardona@gmail.com>",
   "type": "module",
   "main": "./dist/actuarial-symbols.min.js",
   "module": "./dist/actuarial-symbols.esm.js",
