@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/logo.png" width="112" height="112" alt="actuarial-symbols mark" />
+</p>
+
 # actuarial-symbols
 
 A zero-dependency, pixel-perfect Web Components library implementing the complete **`actuarialsymbol.dtx`** and **`actuarialangle.sty`** LaTeX specification for sans-serif and monospace web fonts.
@@ -9,6 +13,7 @@ Designed for direct CDN delivery via ESM or `<script>` tags—no server calls, n
 ## Table of Contents
 
 - [Installation & CDN Usage](#installation--cdn-usage)
+- [Use the Web Components](#use-the-web-components)
 - [Quick Start](#quick-start)
 - [Custom Elements & Attributes](#custom-elements--attributes)
   - [`<act-math>`](#act-math)
@@ -32,19 +37,24 @@ Designed for direct CDN delivery via ESM or `<script>` tags—no server calls, n
 
 ## Installation & CDN Usage
 
-### Via jsDelivr CDN (ES Module)
+### jsDelivr CDN — ES module
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/gh/ErChulo/webIAN-freebuff@v1.1.1-rc.1/dist/actuarial-symbols.esm.js"></script>
+<script type="module"
+  src="https://cdn.jsdelivr.net/gh/ErChulo/webIAN-freebuff@main/dist/actuarial-symbols.esm.js"></script>
 ```
 
-### Via jsDelivr CDN (Classic IIFE Script)
+### jsDelivr CDN — classic script
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/ErChulo/webIAN-freebuff@v1.1.1-rc.1/dist/actuarial-symbols.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/ErChulo/webIAN-freebuff@main/dist/actuarial-symbols.min.js"></script>
 ```
 
-### Via npm / Local Build
+Both URLs serve the `dist/` committed to `main`, so they pick up every merged fix as soon as it lands. To
+freeze a version, swap `@main` for a tag — `@v1.1.1-rc.1`, for example. A tag only carries the fixes cut into
+that release, so it can lag `main`.
+
+### npm
 
 ```bash
 npm install actuarial-symbols
@@ -55,6 +65,75 @@ import 'actuarial-symbols';
 ```
 
 > `actuarial-symbols` has not been published to the npm registry yet: `npm install` works only after the first publish from a release tag. Until then, use one of the jsDelivr bundles above.
+
+### Live demo
+
+The playground and the documentation are published straight from this repository with GitHub Pages:
+<https://erchulo.github.io/webIAN-freebuff/>.
+
+---
+
+## Use the Web Components
+
+Either bundle registers `<act-math>`, `<act-symb>`, the shorthand elements (`<act-ax>`, `<act-annuity>`,
+…), `<act-angl>`, `<act-roof>`, `<act-preced>` and `<act-twolet>`. Notation is written as macro strings with
+`<act-math>`, or as elements whose attributes you set.
+
+### 1. Macro strings
+
+`<act-math>` compiles the macros you would have typed in LaTeX, and recompiles whenever its text changes:
+
+```html
+<script type="module"
+  src="https://cdn.jsdelivr.net/gh/ErChulo/webIAN-freebuff@main/dist/actuarial-symbols.esm.js"></script>
+
+<p>Reserve: <act-math>\reserve*[t]{\Ax{x:\angln}}</act-math></p>
+<p>Endowment identity: <act-math>\Ax{\termxn} + \Ax{\pureendowxn} = \Ax{\endowxn}</act-math></p>
+```
+
+### 2. Elements and attributes
+
+Every attribute is observed, so notation that comes from data re-renders in place:
+
+```html
+<act-ax x="x" n="n" continuous></act-ax>
+<act-annuity x="xy" n="n" due ur="(12)"></act-annuity>
+<act-symb principal="A" ll="t" lr="x:\angln" ur="(m)" accent="bar"></act-symb>
+```
+
+```javascript
+const ax = document.createElement('act-ax');
+ax.setAttribute('x', 'x');
+ax.setAttribute('n', 'n'); // rendered by the time the next frame paints
+document.querySelector('#notation').append(ax);
+```
+
+The shorthand tags map `x`, `n`, `t`, `m`, `top`, `ur` and `prefix` into the four-corner grid, with `due`,
+`continuous`, `paidup` and `ring` as booleans. `<act-symb>` exposes the grid directly through `principal`,
+`ul`, `ll`, `ur`, `lr`, `accent` and `prefix`.
+
+### 3. Theming with CSS variables
+
+Nothing is positioned in absolute units, so the metrics that differ between typefaces are plain custom
+properties you can set on `:root` or on a single paragraph:
+
+```css
+:root {
+  --act-script-scale: 0.72;   /* corner script size */
+  --act-row-offset: 0.4em;    /* clearance above and below */
+  --act-stroke: max(1px, 0.07em); /* angle, roof and bar thickness */
+}
+
+aside.summary act-math {
+  --act-script-scale: 0.8;    /* one section only */
+}
+```
+
+```html
+<act-math style="--act-stroke: 2px">\ax{x:\angln}</act-math>
+```
+
+Colours are inherited: every stroke is drawn with `currentColor`, so a dark theme needs no second stylesheet.
 
 ---
 

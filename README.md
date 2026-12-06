@@ -13,25 +13,28 @@ The exhaustive API reference also lives in [`README2.md`](README2.md).
 
 ## Live demo
 
-The demo is a static single-page app in `demo/`, built with Vite and ready for Vercel. It is not published yet; to put it online once:
+The demo is a static single-page app in `demo/`, built with Vite and published with GitHub Pages on every
+push to `main`:
 
-1. Open <https://vercel.com/new> and import `ErChulo/webIAN-freebuff`.
-2. Press **Deploy**. `vercel.json` already sets the framework (Vite), the build command (`npm run build:demo`) and the output directory (`demo/dist`), so there is nothing to configure.
+**<https://erchulo.github.io/webIAN-freebuff/>** — playground on `#/playground`, documentation on `#/docs`.
 
-Once that project exists, every push to `main` redeploys it automatically. The demo then lives at the project URL Vercel assigns, for example `https://webian-freebuff.vercel.app`, with the playground on `#/playground` and the documentation on `#/docs`.
+`.github/workflows/pages.yml` runs `npm run build:demo` and uploads `demo/dist`. `vercel.json` is kept as a
+zero-config alternative: importing the repository at <https://vercel.com/new> and pressing **Deploy** works
+the same way.
 
 ## Install
 
 ### From jsDelivr (available today)
 
-`dist/` is committed, so the CDN serves the bundles from a git tag and needs no registry publish. `v1.1.1-rc.1` is the current release candidate; swap in the tag you want, or `@main` while working from the repository:
+`dist/` is committed, so the CDN serves the bundles from the repository and needs no registry publish. `@main`
+tracks every merged fix; swap it for a tag such as `@v1.1.1-rc.1` to freeze a release:
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/gh/ErChulo/webIAN-freebuff@v1.1.1-rc.1/dist/actuarial-symbols.esm.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/gh/ErChulo/webIAN-freebuff@main/dist/actuarial-symbols.esm.js"></script>
 ```
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/ErChulo/webIAN-freebuff@v1.1.1-rc.1/dist/actuarial-symbols.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/ErChulo/webIAN-freebuff@main/dist/actuarial-symbols.min.js"></script>
 ```
 
 ### From npm (after the first publish)
@@ -68,9 +71,11 @@ Both forms compile to the same four-corner grid. Use the macro form for notation
 .
 ├─ src/                        library source (parser, elements, shared stylesheet)
 ├─ dist/                       built bundles, committed so jsDelivr can serve a tag
-├─ demo/                       the SPA published to Vercel
+├─ assets/                     logo and favicon used by the READMEs
+├─ demo/                       the SPA published to GitHub Pages
 │  ├─ index.html               shell: header, theme bootstrap, mount point
 │  ├─ main.js                  boot: theme, router, the two views
+│  ├─ public/brand/            logo, icon and favicon copied into the build as-is
 │  ├─ styles/app.css           application layout on top of Sumi.css
 │  ├─ vendor/sumi.min.css      vendored baseline stylesheet (MIT)
 │  ├─ lib/                     theme, router, persisted state, examples, reference data
@@ -81,8 +86,11 @@ Both forms compile to the same four-corner grid. Use the macro form for notation
 ├─ build.mjs                   esbuild bundling for the library
 ├─ index.d.ts                  TypeScript declarations
 ├─ vite.config.js              demo dev server and static build
-├─ vercel.json                 zero-config Vercel project
-└─ .github/workflows/release.yml   tag → build → GitHub release → npm
+├─ vercel.json                 zero-config Vercel project (alternative host)
+└─ .github/workflows/
+   ├─ ci.yml                   tests, library build, dist/ freshness, demo build
+   ├─ pages.yml                demo → GitHub Pages
+   └─ release.yml              tag → build → GitHub release → npm
 ```
 
 ## Development
@@ -102,7 +110,7 @@ The demo imports the library straight from `src/`, so the site always exercises 
 
 ## Releasing
 
-Every push and pull request on `main` runs `.github/workflows/ci.yml`: tests, library build, a `dist/` freshness check and the demo build.
+Every push and pull request on `main` runs `.github/workflows/ci.yml`: tests, library build, a `dist/` freshness check and the demo build. A push to `main` also deploys the demo through `.github/workflows/pages.yml`.
 
 To release, push a `v*.*.*` tag. `.github/workflows/release.yml` installs with `npm ci`, fails if the tag and `package.json` disagree, runs the tests, builds both bundles and attaches them to a GitHub release. It publishes to npm only when an `NPM_TOKEN` secret is configured; a tag containing a hyphen (`v1.1.1-rc.1`) becomes a GitHub pre-release and goes to the npm `next` tag instead of `latest`.
 

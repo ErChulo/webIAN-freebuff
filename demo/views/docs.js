@@ -17,6 +17,7 @@ const esc = (value) =>
 const SECTIONS = [
   { id: 'overview', label: 'Overview' },
   { id: 'install', label: 'Install' },
+  { id: 'usage', label: 'Using the components' },
   { id: 'quick-start', label: 'Quick start' },
   { id: 'authoring', label: 'Authoring guide' },
   { id: 'elements', label: 'Elements' },
@@ -97,38 +98,95 @@ function overview() {
   `;
 }
 
+const CDN = 'https://cdn.jsdelivr.net/gh/ErChulo/webIAN-freebuff@main/dist';
+
 function install() {
   return raw`
     <section id="install" class="ds-section">
       <h2>Install</h2>
       <p>Three ways in. All of them register the same custom elements; pick whichever matches your build.</p>
 
+      <h3>ES module from a CDN</h3>
+      ${codeBlock(`<script type="module"\n  src="${CDN}/actuarial-symbols.esm.js"></script>`)}
+      <p class="ds-muted">
+        <code>@main</code> serves the <code>dist/</code> committed to the repository, so the link carries every
+        merged fix. Pin a release instead by swapping <code>@main</code> for a tag such as
+        <code>@v1.1.1-rc.1</code>; a tag only carries the fixes cut into that release. The workflow in
+        <code>.github/workflows/release.yml</code> rebuilds <code>dist/</code> on every <code>v*</code> tag and
+        attaches both bundles to the GitHub release.
+      </p>
+
+      <h3>Classic script</h3>
+      ${codeBlock(`<script src="${CDN}/actuarial-symbols.min.js"></script>`)}
+      <p>
+        Both bundles expose the same elements. The classic build also publishes
+        <code>window.ActuarialSymbols</code> with <code>renderTex()</code>.
+      </p>
+
       <h3>npm</h3>
       ${codeBlock('npm install actuarial-symbols')}
       ${codeBlock("import 'actuarial-symbols';")}
       <p class="ds-muted">
         Not on the registry yet: <code>npm install actuarial-symbols</code> works only after the
-        first npm publish from a release tag. Until then use one of the CDN bundles below.
+        first npm publish from a release tag. Until then use one of the CDN bundles above.
       </p>
 
-      <h3>ES module from a CDN</h3>
-      ${codeBlock(
-        '<script type="module"\n  src="https://cdn.jsdelivr.net/gh/ErChulo/webIAN-freebuff@v1.1.1-rc.1/dist/actuarial-symbols.esm.js"></script>',
-      )}
-      <p class="ds-muted">
-        Swap <code>v1.1.1-rc.1</code> for the tag you released. The workflow in
-        <code>.github/workflows/release.yml</code> rebuilds <code>dist/</code> on every <code>v*</code> tag
-        and attaches both bundles to the GitHub release; while working from the repository you can point at
-        <code>@main</code> instead.
-      </p>
-
-      <h3>Classic script</h3>
-      ${codeBlock(
-        '<script src="https://cdn.jsdelivr.net/gh/ErChulo/webIAN-freebuff@v1.1.1-rc.1/dist/actuarial-symbols.min.js"></script>',
-      )}
+      <h3>This site</h3>
       <p>
-        Both bundles expose the same elements. The classic build also publishes
-        <code>window.ActuarialSymbols</code> with <code>renderTex()</code>.
+        The playground and this documentation are published straight from the repository with GitHub Pages:
+        <a href="https://erchulo.github.io/webIAN-freebuff/">erchulo.github.io/webIAN-freebuff</a>.
+      </p>
+    </section>
+  `;
+}
+
+function usage() {
+  const reserve = raw`\reserve*[t]{\Ax{x:\angln}}`;
+  const elementMarkup = raw`<act-ax x="x" n="n" continuous></act-ax>
+<act-annuity x="xy" n="n" due ur="(12)"></act-annuity>
+<act-symb principal="A" ll="t" lr="x:\angln" ur="(m)" accent="bar"></act-symb>`;
+
+  return raw`
+    <section id="usage" class="ds-section">
+      <h2>Using the components</h2>
+      <p class="ds-lead">
+        One script tag registers every element. After that, notation is either a macro string or an element
+        whose attributes you set.
+      </p>
+
+      <h3>1. Macro strings with &lt;act-math&gt;</h3>
+      ${codeBlock(`<act-math>${reserve}</act-math>`, { open: true })}
+      <div class="ds-live"><act-math>${reserve}</act-math></div>
+      <p>
+        The element compiles its text content, and recompiles it through a <code>MutationObserver</code>, so a
+        string that comes from a template or from data needs no extra call.
+      </p>
+
+      <h3>2. Elements and attributes</h3>
+      ${codeBlock(elementMarkup)}
+      <div class="ds-live">
+        <act-ax x="x" n="n" continuous></act-ax>
+        <act-annuity x="xy" n="n" due ur="(12)"></act-annuity>
+        <act-symb principal="A" ll="t" lr="x:\angln" ur="(m)" accent="bar"></act-symb>
+      </div>
+      <p>
+        Shorthand elements map semantic attributes into the four-corner grid, and every attribute is observed:
+        set <code>x</code>, <code>n</code>, <code>t</code> or a boolean such as <code>due</code> and the symbol
+        re-renders in place. <code>&lt;act-symb&gt;</code> is the same grid without the shorthand, with
+        <code>principal</code>, <code>ul</code>, <code>ll</code>, <code>ur</code>, <code>lr</code>,
+        <code>accent</code> and <code>prefix</code>.
+      </p>
+
+      <h3>3. Theme it with CSS variables</h3>
+      ${codeBlock(':root {\n  --act-script-scale: 0.72;\n  --act-row-offset: 0.4em;\n  --act-stroke: max(1px, 0.07em);\n}')}
+      <div class="ds-live">
+        <act-math style="--act-script-scale: 0.8">\ax**{x:\angln}</act-math>
+        <act-math style="--act-stroke: 2px">\ax{x:\angln}</act-math>
+        <act-math style="--act-status-drop: 0.3">\Ax{\termxn}</act-math>
+      </div>
+      <p class="ds-muted">
+        The three symbols above set the variables on themselves; a rule on <code>:root</code> or on a container
+        applies to every symbol inside it. The <a href="#/docs/styling">styling section</a> lists all of them.
       </p>
     </section>
   `;
@@ -472,9 +530,10 @@ function troubleshooting() {
 
       <h3>Accents collide with the glyph</h3>
       <p>
-        The annuity-due dots are placed from the font's x-height, so they stay attached at any size.
-        The continuous bar, the paid-up tilde and the ring still use font-tuned offsets and are due
-        for the same treatment. Nudge <code>--act-row-offset</code> first, then
+        The annuity-due dots, the continuous bar and the paid-up tilde are anchored to the font's
+        x-height (or cap height) instead of the line box, so their clearance survives a size or font change.
+        The ring of <code>\aringx</code> and <code>\eringx</code> is a raised glyph with a font-tuned offset,
+        so it can sit a little high in an unusual face. Nudge <code>--act-row-offset</code> first, then
         <code>--act-script-gap</code> if the corners crowd the principal symbol.
       </p>
 
@@ -508,6 +567,7 @@ export function mountDocs(root) {
       <article class="docs-body">
         ${overview()}
         ${install()}
+        ${usage()}
         ${quickStart()}
         ${authoring()}
         ${elements()}

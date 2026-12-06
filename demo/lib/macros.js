@@ -67,7 +67,7 @@ export const macroGroups = [
         name: raw`\overanglebracket`,
         syntax: raw`\overanglebracket{status}`,
         sample: raw`\overanglebracket{xy}`,
-        description: 'Top-and-sides square roof over a joint status.',
+        description: 'Rule with splayed legs over a joint status.',
       },
       {
         name: raw`\group`,
@@ -370,7 +370,7 @@ export const coreElements = [
   },
   {
     tag: 'act-roof',
-    summary: 'Square roof over a joint-life status.',
+    summary: 'Splayed roof over a joint-life status.',
     attributes: [],
     demoKind: 'html',
     demo: '<act-roof>xy</act-roof>',
