@@ -70,8 +70,10 @@ const SCRIPT_LETTERS = ['\u2113', '\u2112', '\u{1D49F}'];
 const scriptClass = (principal) =>
   (SCRIPT_LETTERS.includes(principal) ? ' life-script' : '');
 
-/** A \\bar over a capital clears the cap height, not the x-height. */
-const barClass = (glyph) => (/^[A-Z]$/.test(glyph) ? ' cap' : '');
+/** A \\bar over a letter with an ascender clears that ascender, not the
+ *  x-height: k, b and d reach as high as a capital, so the mark takes the cap
+ *  height too. */
+const barClass = (glyph) => (/^[A-Zb-df-hklt]$/.test(glyph) ? ' cap' : '');
 
 /** A rule over a status that holds a capital clears the cap height too.
  *  Only the head of the argument is inspected: a nested \\group{ carries the
@@ -85,21 +87,30 @@ function renderSymbolGrid({ prefix = '', ul = '', ll = '', principal = '', ur = 
   if (accent === 'due') accentHtml = `<span class="accent-due"></span>`;
   else if (accent === 'bar') accentHtml = `<span class="accent-bar${accentCap ? ' cap' : ''}"></span>`;
   else if (accent === 'tilde') accentHtml = `<span class="accent-tilde${accentCap ? ' cap' : ''}"></span>`;
-  else if (accent === 'ring') accentHtml = `<span class="accent-ring">&deg;</span>`;
+  else if (accent === 'ring') accentHtml = `<span class="accent-ring"></span>`;
 
-  // No whitespace between the three inline-level cells: a text node there
-  // would be laid out as a space and push the corners off the principal.
-  const core = `<span class="grid" part="grid"><span class="scripts left"><span class="script ul" part="ul">${render(ul, depth + 1)}</span><span class="script ll" part="ll">${render(ll, depth + 1)}</span></span><span class="principal${scriptClass(principal)}" part="principal"><span class="accent-wrap">${prefix ? '' : accentHtml}${principal}</span></span><span class="scripts right"><span class="script ur" part="ur">${render(ur, depth + 1)}</span><span class="script lr" part="lr">${render(lr, depth + 1)}</span></span></span>`;
+  // No whitespace between the inline-level cells: a text node there would be
+  // laid out as a space and push the corners off the principal.
+  // TeX lifts a superscript clear of the subscript set under it (TeXbook
+  // appendix G, rule 18), so a stacked corner rises higher than a lone one.
+  const stacked = lr.trim() && ur.trim() ? ' stacked' : '';
+  const left = `<span class="scripts left"><span class="script ul" part="ul">${render(ul, depth + 1)}</span><span class="script ll" part="ll">${render(ll, depth + 1)}</span></span>`;
+  const principalCell = `<span class="principal${scriptClass(principal)}" part="principal"><span class="accent-wrap">${prefix ? '' : accentHtml}${principal}</span></span>`;
 
   if (prefix) {
-    // A star on a prefixed symbol accents the prefix letter (P̄, V̄, W̄), not the
-    // benefit it wraps.
+    // \\@actsymbol puts the left scripts and the upper-right script on the
+    // premium/reserve/paid-up letter and keeps the benefit's own lower-right
+    // script inside the parentheses: `#3\\sp{…}\\sb{…}(#4\\sb{…})`. Attaching
+    // the left subscript to the principal instead would set it inside the
+    // parenthesis, as in P(t A x) rather than t P(A x).
     const prefixChar = accentHtml
       ? `<span class="accent-wrap">${accentHtml}${render(prefix, depth + 1)}</span>`
       : render(prefix, depth + 1);
-    return `<span class="prefix-wrap"><span class="prefix-char">${prefixChar}</span>(${core})</span>`;
+    const urCell = `<span class="scripts right"><span class="script ur" part="ur">${render(ur, depth + 1)}</span><span class="script lr"></span></span>`;
+    const lrCell = `<span class="scripts right"><span class="script ur"></span><span class="script lr" part="lr">${render(lr, depth + 1)}</span></span>`;
+    return `<span class="prefix-wrap"><span class="grid prefix-cell${ur.trim() ? ' stacked' : ''}">${left}<span class="principal" part="principal">${prefixChar}</span>${urCell}</span>(<span class="grid">${principalCell}${lrCell}</span>)</span>`;
   }
-  return core;
+  return `<span class="grid${stacked}" part="grid">${left}${principalCell}<span class="scripts right"><span class="script ur" part="ur">${render(ur, depth + 1)}</span><span class="script lr" part="lr">${render(lr, depth + 1)}</span></span></span>`;
 }
 
 function render(input, depth) {
@@ -172,7 +183,9 @@ function render(input, depth) {
     if (cmd === 'angl' || cmd === 'actuarialangle') {
       const arg = readBrace(input, i);
       if (arg) i = arg.nextPos;
-      out += `<span class="angl">${render(arg?.value || '', depth + 1)}</span>`;
+      // actuarialangle builds the bracket around the height of the enclosed
+      // box, so a capital lifts the rule from the x-height to the cap height.
+      out += `<span class="angl${ruleCapClass(arg?.value || '')}">${render(arg?.value || '', depth + 1)}</span>`;
       continue;
     }
     if (cmd === 'angln' || cmd === 'anglr' || cmd === 'anglk') {
@@ -186,7 +199,31 @@ function render(input, depth) {
       out += `<span class="roof${ruleCapClass(arg?.value || '')}"><span class="roof-leg roof-leg-l"></span><span class="roof-leg roof-leg-r"></span>${render(arg?.value || '', depth + 1)}</span>`;
       continue;
     }
-    if (cmd === 'joint' || cmd === 'overline' || cmd === 'bar') {
+    // \\bar and \\tilde are TeX math accents: a fixed-width mark centred on the
+    // nucleus, not a rule spanning the whole argument. \\joint and \\overline
+    // are the joint-status rules and do span what they cover.
+    if (cmd === 'bar') {
+      const arg = readBrace(input, i);
+      if (arg) i = arg.nextPos;
+      const value = arg?.value || '';
+      const bare = value.replace(/[{}]/g, '').trim();
+      if (bare.length === 1) {
+        out += `<span class="accent-wrap"><span class="accent-bar${barClass(bare)}"></span>${render(value, depth + 1)}</span>`;
+      } else {
+        out += `<span class="overline${ruleCapClass(value)}">${render(value, depth + 1)}</span>`;
+      }
+      continue;
+    }
+    if (cmd === 'tilde') {
+      const arg = readBrace(input, i);
+      if (arg) i = arg.nextPos;
+      const value = arg?.value || '';
+      const bare = value.replace(/[{}]/g, '').trim();
+      out += `<span class="accent-wrap"><span class="accent-tilde${barClass(bare)}"></span>${render(value, depth + 1)}</span>`;
+      continue;
+    }
+
+    if (cmd === 'joint' || cmd === 'overline') {
       const arg = readBrace(input, i);
       if (arg) i = arg.nextPos;
       out += `<span class="overline${ruleCapClass(arg?.value || '')}">${render(arg?.value || '', depth + 1)}</span>`;
@@ -405,6 +442,15 @@ function render(input, depth) {
         // \\premium*, \\reserve* and \\paidup* bar the capital prefix.
         accentCap: true
       }, depth);
+      continue;
+    }
+
+    // \\pkg{h...i} sets a package name in a sans face (actuarialsymbol.dtx:
+    // \\textsf{#1}).
+    if (cmd === 'pkg') {
+      const arg = readBrace(input, i);
+      if (arg) i = arg.nextPos;
+      out += `<span class="pkg">${render(arg?.value || '', depth + 1)}</span>`;
       continue;
     }
 

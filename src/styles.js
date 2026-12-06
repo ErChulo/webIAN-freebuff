@@ -64,6 +64,16 @@ export const css = `
     );
   }
 
+  /* A superscript with a subscript set under it clears that subscript, as TeX
+     does (appendix G, rule 18): measured 0.54em from the actuarialsymbol PDF,
+     against 0.36em for a superscript that stands alone. */
+  .grid.stacked .script.ul,
+  .grid.stacked .script.ur {
+    margin-bottom: calc(
+      (0.54 + var(--act-status-drop)) / var(--act-script-scale) * 1em - 1em
+    );
+  }
+
   .principal {
     display: inline-block;
     vertical-align: baseline;
@@ -74,6 +84,9 @@ export const css = `
   .prefix-wrap {
     display: inline-flex;
     align-items: baseline;
+  }
+  .prefix-cell {
+    margin-right: 0.02em;
   }
   .prefix-char {
     margin-right: 0.03em;
@@ -92,9 +105,15 @@ export const css = `
     margin-left: calc(var(--act-twolet-kern) * 0.5);
   }
   /* The (m) index of \\ImA and \\DmA rides above the first letter. */
+  /* \\ImA and \\DmA raise an (m) index over the first letter. The pair is a
+     flex row, where vertical-align does not apply, so the index is lifted with
+     a relative offset instead. The rise is stated in em of the principal; the
+     span's own em is the script size, so the two are converted first. */
   .twolet-sup {
+    position: relative;
+    top: calc(-1 * var(--act-script-rise) / var(--act-script-scale) * 1em);
     font-size: calc(var(--act-script-scale) * 1em);
-    vertical-align: calc(var(--act-script-rise) * 1em);
+    line-height: 1;
   }
 
   /* Actuarial Angle (\\angl). actuarialangle hangs the rule one \overbarkern
@@ -129,15 +148,24 @@ export const css = `
     height: 0;
     vertical-align: calc(var(--act-xh) + 0.12em + var(--act-stroke));
   }
-  /* The right stroke hangs from the rule down to 0.155em below the enclosed
-     baseline, as actuarialangle's vrule does; the box ends on that baseline. */
+  /* actuarialangle reads the height of the enclosed box, so a capital lifts the
+     rule to the cap height instead of letting it cut through the letter. */
+  .angl.cap {
+    height: calc(var(--act-cap) + 0.12em + var(--act-stroke));
+  }
+  .angl.cap::before {
+    vertical-align: calc(var(--act-cap) + 0.12em + var(--act-stroke));
+  }
+  /* The right stroke hangs from the rule down past the enclosed baseline, as
+     actuarialangle's vrule does: the PDF puts its foot 0.34em below the
+     baseline in every row we measured. The box itself ends on the baseline. */
   .angl::after {
     content: "";
     position: absolute;
     top: 0;
     right: 0;
     width: var(--act-stroke);
-    height: calc(100% + 0.155em);
+    height: calc(100% + 0.235em);
     background: currentColor;
     pointer-events: none;
   }
@@ -228,11 +256,13 @@ export const css = `
     vertical-align: baseline;
     line-height: 1;
   }
+  /* TeX sets a precedence number in the same \scriptstyle as the status it
+     sits on, so it inherits the script size instead of shrinking again. */
   .preced-num {
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
-    font-size: 0.72em;
+    font-size: 1em;
     line-height: 1;
     white-space: nowrap;
   }
@@ -240,13 +270,13 @@ export const css = `
      of that box is a full font ascent above the cap, so the number floats well
      clear of the letter. Tuck it back down until its baseline sits just above
      the status x-height, where actuarialsymbol sets \\firsttop. */
-  .preced-wrap > .preced-num:first-child { bottom: calc(100% - 0.34em); }
+  .preced-wrap > .preced-num:first-child { bottom: calc(100% - 0.19em); }
   .preced-wrap > .preced-num:last-child { top: 100%; }
   /* Over an actuarial angle the index clears the bracket's top rule instead
      of resting on it. The rule now hangs off the x-height, a \overbarkern
      higher than the box top used to be, so the number is lowered by the same
      amount to keep its clearance. */
-  .preced-wrap:has(.angl) > .preced-num:first-child { bottom: calc(100% - 0.22em); }
+  .preced-wrap:has(.angl) > .preced-num:first-child { bottom: calc(100% - 0.07em); }
 
   /* Top accents (continuous bar, paid-up tilde, ring). Each glyph has its own
      ink height, so each one is offset to land just above the cap line. */
@@ -268,7 +298,7 @@ export const css = `
     vertical-align: calc(var(--act-xh) + 0.145em);
     pointer-events: none;
   }
-  .accent-tilde.cap { vertical-align: calc(var(--act-cap) + 0.125em); }
+  .accent-tilde.cap { vertical-align: calc(var(--act-cap) + 0.075em); }
   .accent-tilde::before {
     content: "~";
     position: absolute;
@@ -278,14 +308,29 @@ export const css = `
     line-height: 1;
     transform: translateX(-50%);
   }
+  /* \\mathring: a small circle centred on the letter, drawn rather than taken
+     from the degree sign, whose ink sits high in its em box and off centre in
+     every face we tested. The zero-size marker is raised by the x-height plus
+     the gap; the circle hangs from its bottom edge. */
   .accent-ring {
-    position: absolute;
+    position: relative;
+    display: inline-block;
+    width: 0;
+    height: 0;
     left: 50%;
-    transform: translateX(-50%);
-    bottom: 0.28em;
-    font-size: 0.78em;
-    line-height: 1;
+    vertical-align: calc(var(--act-xh) + 0.07em);
     pointer-events: none;
+  }
+  .accent-ring::before {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0.15em;
+    height: 0.15em;
+    transform: translateX(-50%);
+    border: max(1px, 0.05em) solid currentColor;
+    border-radius: 50%;
   }
   /* \\bar (continuous, premium, reserve, paid-up) is a fixed-length rule, not
      a letter-width one: 0.36em of rule whose bottom clears the x-height by
@@ -301,7 +346,7 @@ export const css = `
     vertical-align: calc(var(--act-xh) + 0.115em);
     pointer-events: none;
   }
-  .accent-bar.cap { vertical-align: calc(var(--act-cap) + 0.095em); }
+  .accent-bar.cap { vertical-align: calc(var(--act-cap) + 0.055em); }
   .accent-bar::before {
     content: "";
     position: absolute;
@@ -349,6 +394,11 @@ export const css = `
     color: #c9504a;
     text-decoration: underline dotted;
     text-underline-offset: 2px;
+  }
+  /* \\pkg{hnamei} is \\textsf{hnamei} in the dtx: a package name in a sans face. */
+  .pkg {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    font-style: normal;
   }
   .life-script {
     font-family: "Latin Modern Math", "STIX Two Math", "Cambria Math",

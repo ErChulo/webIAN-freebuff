@@ -137,7 +137,7 @@ export class ActSymb extends BaseActuarialElement {
     else if (accent === 'tilde') {
       accentHtml = `<span class="accent-tilde${barClass(prefix || principal)}"></span>`;
     }
-    else if (accent === 'ring') accentHtml = `<span class="accent-ring">&deg;</span>`;
+    else if (accent === 'ring') accentHtml = `<span class="accent-ring"></span>`;
 
     const core = `<span class="grid" part="grid"><span class="scripts left"><span class="script ul" part="ul">${renderTex(ul)}</span><span class="script ll" part="ll">${renderTex(ll)}</span></span><span class="principal${scriptClass(principal)}" part="principal"><span class="accent-wrap">${prefix ? '' : accentHtml}${renderTex(principal)}</span></span><span class="scripts right"><span class="script ur" part="ur">${renderTex(ur)}</span><span class="script lr" part="lr">${renderTex(lr)}</span></span></span>`;
 

@@ -81,7 +81,7 @@ test('angle: the rule rides the x-height and the stroke runs past the baseline',
   const stroke = css.match(/\.angl::after\s*\{([^}]*)\}/);
   assert.ok(stroke, '.angl::after rule missing');
   assert.match(stroke[1], /width:\s*var\(--act-stroke\)/);
-  assert.match(stroke[1], /height:\s*calc\(100% \+ 0\.155em\)/, 'the tail must reach past the enclosed baseline');
+  assert.match(stroke[1], /height:\s*calc\(100% \+ 0\.235em\)/, 'the tail must reach past the enclosed baseline');
 });
 
 test('roof: the legs start under the rule, so no corner pokes above it', () => {
@@ -107,7 +107,7 @@ test('accents: the paid-up tilde is anchored to the x-height like the bar', () =
   assert.ok(tilde, '.accent-tilde rule missing');
   assert.match(tilde, /vertical-align:\s*calc\(var\(--act-xh\) \+ 0\.145em\)/);
   assert.equal(/bottom:\s*0\.245em/.test(css), false, 'the fixed offset from the line box is gone');
-  assert.match(rule('.accent-tilde.cap'), /vertical-align:\s*calc\(var\(--act-cap\) \+ 0\.125em\)/);
+  assert.match(rule('.accent-tilde.cap'), /vertical-align:\s*calc\(var\(--act-cap\) \+ 0\.075em\)/);
   const glyph = css.match(/\.accent-tilde::before\s*\{([^}]*)\}/);
   assert.ok(glyph, '.accent-tilde::before rule missing');
   assert.match(glyph[1], /content:\s*"~"/);
@@ -116,13 +116,13 @@ test('accents: the paid-up tilde is anchored to the x-height like the bar', () =
 test('precedence: an index over an actuarial angle clears the top rule', () => {
   const over = css.match(/\.preced-wrap:has\(\.angl\) > \.preced-num:first-child\s*\{([^}]*)\}/);
   assert.ok(over, 'index-over-angle rule missing');
-  assert.match(over[1], /bottom:\s*calc\(100% - 0\.22em\)/);
+  assert.match(over[1], /bottom:\s*calc\(100% - 0\.07em\)/);
 });
 
 test('precedence: the stacked number is tucked toward the status letter', () => {
   const top = css.match(/\.preced-wrap > \.preced-num:first-child\s*\{([^}]*)\}/);
   assert.ok(top, 'stacked-above precedence rule missing');
-  assert.match(top[1], /bottom:\s*calc\(100% - 0\.34em\)/, 'the number hangs a full ascent above the letter');
+  assert.match(top[1], /bottom:\s*calc\(100% - 0\.19em\)/, 'the number hangs a full ascent above the letter');
   const below = css.match(/\.preced-wrap > \.preced-num:last-child\s*\{([^}]*)\}/);
   assert.ok(below, 'stacked-below precedence rule missing');
   assert.match(below[1], /top:\s*100%/);
@@ -156,7 +156,7 @@ test('accents: the continuous/premium/paid-up rule follows the glyph, not the li
   assert.ok(bar, '.accent-bar rule missing');
   assert.match(bar, /vertical-align:\s*calc\(var\(--act-xh\) \+ 0\.115em\)/);
   assert.equal(/bottom:\s*0\.89em/.test(css), false, 'the fixed cap-height offset is gone');
-  assert.match(rule('.accent-bar.cap'), /vertical-align:\s*calc\(var\(--act-cap\) \+ 0\.095em\)/);
+  assert.match(rule('.accent-bar.cap'), /vertical-align:\s*calc\(var\(--act-cap\) \+ 0\.055em\)/);
   const ruleBefore = css.match(/\.accent-bar::before\s*\{([^}]*)\}/);
   assert.ok(ruleBefore, '.accent-bar::before rule missing');
   assert.match(ruleBefore[1], /width:\s*0\.36em/, '\\bar is a fixed-length rule');
