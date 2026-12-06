@@ -51,6 +51,15 @@ function readStars(str, pos) {
   return { stars: '', nextPos: pos };
 }
 
+/** \\ell and the calligraphic \\mathcal letters of actuarialsymbol.dtx, as the
+ *  Unicode script characters: a sans or mono text face rarely carries them, so
+ *  the stylesheet gives the principal cell a math face for these glyphs. */
+// U+2113, U+2112 and U+1D49F. The script D is outside the basic plane, so it
+// is spelled with a code point escape and compared as a whole string.
+const SCRIPT_LETTERS = ['\u2113', '\u2112', '\u{1D49F}'];
+const scriptClass = (principal) =>
+  (SCRIPT_LETTERS.includes(principal) ? ' life-script' : '');
+
 function renderSymbolGrid({ prefix = '', ul = '', ll = '', principal = '', ur = '', lr = '', accent = '' }, depth) {
   let accentHtml = '';
   if (accent === 'due') accentHtml = `<span class="accent-due"></span>`;
@@ -60,7 +69,7 @@ function renderSymbolGrid({ prefix = '', ul = '', ll = '', principal = '', ur = 
 
   // No whitespace between the three inline-level cells: a text node there
   // would be laid out as a space and push the corners off the principal.
-  const core = `<span class="grid" part="grid"><span class="scripts left"><span class="script ul" part="ul">${render(ul, depth + 1)}</span><span class="script ll" part="ll">${render(ll, depth + 1)}</span></span><span class="principal" part="principal"><span class="accent-wrap">${prefix ? '' : accentHtml}${principal}</span></span><span class="scripts right"><span class="script ur" part="ur">${render(ur, depth + 1)}</span><span class="script lr" part="lr">${render(lr, depth + 1)}</span></span></span>`;
+  const core = `<span class="grid" part="grid"><span class="scripts left"><span class="script ul" part="ul">${render(ul, depth + 1)}</span><span class="script ll" part="ll">${render(ll, depth + 1)}</span></span><span class="principal${scriptClass(principal)}" part="principal"><span class="accent-wrap">${prefix ? '' : accentHtml}${principal}</span></span><span class="scripts right"><span class="script ur" part="ur">${render(ur, depth + 1)}</span><span class="script lr" part="lr">${render(lr, depth + 1)}</span></span></span>`;
 
   if (prefix) {
     // A star on a prefixed symbol accents the prefix letter (P̄, V̄, W̄), not the
@@ -218,10 +227,10 @@ function render(input, depth) {
     }
 
     const standardShortcuts = {
-      lx: { sym: 'l', type: 'other' },
-      Lx: { sym: 'L', type: 'other' },
+      lx: { sym: '\u2113', type: 'other' },
+      Lx: { sym: '\u2112', type: 'other' },
       dx: { sym: 'd', type: 'other' },
-      Dx: { sym: 'D', type: 'other' },
+      Dx: { sym: '\u{1D49F}', type: 'other' },
       px: { sym: 'p', type: 'other' },
       qx: { sym: 'q', type: 'other' },
       Ax: { sym: 'A', type: 'ins' },

@@ -183,3 +183,14 @@ test('depth: 3000 nested levels stop at the guard instead of overflowing', () =>
   assert.ok(html.includes('\\Ax{'), 'the remainder is kept as escaped text');
   assertOnlySpanTags(html);
 });
+
+test('glyphs: the life table uses the script ell and the calligraphic letters', () => {
+  const ell = renderTex('\\lx{x}');
+  assert.match(ell, /<span class="principal life-script" part="principal">/);
+  assert.ok(ell.includes('\u2113'), '\\lx renders the script ell (U+2113)');
+  assert.ok(renderTex('\\Lx{x}').includes('\u2112'), '\\Lx renders the script L (U+2112)');
+  assert.ok(renderTex('\\Dx{x}').includes('\u{1D49F}'), '\\Dx renders the script D (U+1D49F)');
+  const romanD = renderTex('\\dx{x}');
+  assert.ok(romanD.includes('>d<'), '\\dx keeps the roman d');
+  assert.equal(romanD.includes('life-script'), false, '\\dx is not a script letter');
+});

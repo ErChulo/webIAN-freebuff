@@ -47,6 +47,12 @@ export class ActTwoLet extends BaseActuarialElement {
   }
 }
 
+// U+2113 / U+2112 / U+1D49F (see parser.js): the principal cell takes a math
+// face for the script and calligraphic life-table letters.
+const SCRIPT_LETTERS = ['\u2113', '\u2112', '\u{1D49F}'];
+const scriptClass = (principal) =>
+  (SCRIPT_LETTERS.includes(principal) ? ' life-script' : '');
+
 export class ActSymb extends BaseActuarialElement {
   static get observedAttributes() {
     return ['principal', 'ul', 'll', 'ur', 'lr', 'accent', 'prefix'];
@@ -70,7 +76,7 @@ export class ActSymb extends BaseActuarialElement {
     else if (accent === 'tilde') accentHtml = `<span class="accent-mark accent-tilde">&tilde;</span>`;
     else if (accent === 'ring') accentHtml = `<span class="accent-ring">&deg;</span>`;
 
-    const core = `<span class="grid" part="grid"><span class="scripts left"><span class="script ul" part="ul">${renderTex(ul)}</span><span class="script ll" part="ll">${renderTex(ll)}</span></span><span class="principal" part="principal"><span class="accent-wrap">${prefix ? '' : accentHtml}${renderTex(principal)}</span></span><span class="scripts right"><span class="script ur" part="ur">${renderTex(ur)}</span><span class="script lr" part="lr">${renderTex(lr)}</span></span></span>`;
+    const core = `<span class="grid" part="grid"><span class="scripts left"><span class="script ul" part="ul">${renderTex(ul)}</span><span class="script ll" part="ll">${renderTex(ll)}</span></span><span class="principal${scriptClass(principal)}" part="principal"><span class="accent-wrap">${prefix ? '' : accentHtml}${renderTex(principal)}</span></span><span class="scripts right"><span class="script ur" part="ur">${renderTex(ur)}</span><span class="script lr" part="lr">${renderTex(lr)}</span></span></span>`;
 
     // A star on a prefixed symbol accents the prefix letter, not the benefit.
     const prefixChar = accent
@@ -144,7 +150,7 @@ const registry = {
   'act-ex': createShorthand('E'),
   'act-px': createShorthand('p'),
   'act-qx': createShorthand('q'),
-  'act-lx': createShorthand('l'),
+  'act-lx': createShorthand('\u2113'),
   'act-dx': createShorthand('d'),
   'act-vx': createShorthand('V'),
   'act-wx': createShorthand('W'),

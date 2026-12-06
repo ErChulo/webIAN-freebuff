@@ -256,8 +256,8 @@ All standard shortcuts accept `[ll][ul]{lr}[ur]`.
 
 | LaTeX Macro | Star Variants | Description |
 | :--- | :--- | :--- |
-| `\lx`, `\Lx` | — | Life table survivorship functions `l` and `L`. |
-| `\dx`, `\Dx` | — | Life table decrement `d` and commutation function `D`. |
+| `\lx`, `\Lx` | — | Life table survivorship functions: ℓ (script ell, U+2113) and the calligraphic L (U+2112). |
+| `\dx`, `\Dx` | — | Life table decrement d and the calligraphic commutation D (U+1D49F). |
 | `\px`, `\qx` | — | Survival probability `p` and mortality probability `q`. |
 | `\Ax` | `\Ax*` (`Ā`) | Life insurance present value (`*` = continuous). |
 | `\Ex` | `\Ex*` (`Ē`) | Pure endowment factor (`*` = continuous). |

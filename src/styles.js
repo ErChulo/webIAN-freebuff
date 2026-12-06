@@ -202,4 +202,13 @@ sheet.replaceSync(`
   }
   .accent-due::before { right: 50%; margin-right: 0.05em; }
   .accent-due::after { left: 50%; margin-left: 0.05em; }
+  /* Life-table letters: \ell for \lx and the calligraphic \mathcal letters for
+     \Lx and \Dx. Sans and mono text faces rarely carry the script characters,
+     so the principal cell borrows the math face the platform ships, in the
+     order that matches the LaTeX shapes most closely. */
+  .life-script {
+    font-family: "Latin Modern Math", "STIX Two Math", "Cambria Math",
+      "DejaVu Math TeX Gyre", "Noto Sans Symbols 2", "DejaVu Sans", serif;
+    font-style: normal;
+  }
 `);
