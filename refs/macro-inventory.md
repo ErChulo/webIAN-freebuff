@@ -14,20 +14,29 @@ package makes is listed below, with the definition it is given and whether
 | `\angl`, `\angln`, `\anglk`, `\anglr` | `.angl` (rule + right stroke) |
 | `\overanglebracket`, `\group` | `.roof` + two `.roof-leg` |
 | `\joint` (= `\overline`) | `.overline` |
-| `\bar`, `\tilde`, `\ddot`, `\mathring` | `.accent-bar`, `.accent-tilde`, `.accent-due`, `.accent-ring` |
+| `\bar{…}`, `\tilde{…}` | `.accent-bar`, `.accent-tilde` — math accents, centred on the nucleus; only `\joint`/`\overline` span their argument |
+| `\bar` (star variants), `\ddot`, `\mathring` | `.accent-bar`, `.accent-due`, `.accent-ring` |
+| `\pkg{…}` | `.pkg` (sans face) |
 | `\ell`, `\mathcal{L}`, `\mathcal{D}` | U+2113, U+2112, U+1D49F in a `.life-script` cell |
 
 ## Geometry, measured against the PDF
 
 The package's rules hang one `\overbarkern` above the enclosed ink and the angle's
-`vrule` runs about `0.155em` below the enclosed baseline. The browser matches that by
-measuring the host face's x-height and cap height (`--act-xh`, `--act-cap`) instead of
-trusting the CSS `ex` unit, which several text faces report from a fallback:
+`vrule` runs past the enclosed baseline. The browser matches that by measuring the host
+face's x-height and cap height (`--act-xh`, `--act-cap`) instead of trusting the CSS `ex`
+unit, which several text faces report from a fallback. All values below were measured on
+the PDF at equal em (see [`render-deltas.md`](render-deltas.md)):
 
-- angle rule clearance: 0.123 em (reference 0.12), stroke tail 0.153 em (reference 0.155);
+- angle rule clearance: 0.123 em (reference 0.12); stroke foot 0.34 em below the baseline;
+  the rule follows the enclosed box, so a capital takes the `cap` variant;
 - roof rule: 0.104 em above the enclosed ink, legs mitered under the rule ends;
-- `\bar`: 0.115 em above the x-height (0.095 em above a capital);
-- `\tilde`: 0.145 em above the x-height (0.125 em above a capital).
+- `\bar`: 0.115 em above the x-height, 0.055 em above a capital or an ascender letter;
+- `\tilde`: 0.145 em above the x-height, 0.075 em above a capital;
+- corner scripts: scale 0.68 (TeX 0.7), subscript baseline 0.15 em below the principal's,
+  superscript 0.36 em above it, and **0.54 em** when a superscript is stacked over a
+  subscript (TeXbook appendix G, rule 18);
+- precedence number: same `\scriptstyle` as its status, baseline 0.39 em above the
+  principal's.
 
 ## Definitions
 
@@ -58,7 +67,7 @@ trusting the CSS `ex` unit, which several text faces report from a fallback:
 | `\nthbottom` | 0 | `\@ifstar\@varnthbottom\@nthbottom` | implemented |
 | `\nthtop` | 0 | `\@ifstar\@varnthtop\@nthtop` | implemented |
 | `\paidup` | 0 | `\@actpremres W` | implemented |
-| `\pkg` | 1 | `\textsf{#1}` | missing |
+| `\pkg` | 1 | `\textsf{#1}` | implemented |
 | `\premium` | 0 | `\@actpremres{P}` | implemented |
 | `\pureendow` | 2 | `#1{:}\itop{\angl{#2}}` | implemented |
 | `\pureendowxn` | 0 | `{x{:}\itop{\angln}}` | implemented |
@@ -74,6 +83,10 @@ trusting the CSS `ex` unit, which several text faces report from a fallback:
 | `\Wx` | 0 | `\@actothersc W` | implemented |
 
 ## Notes and known deltas
+
+Every definition above was also compared against its typeset form in `actuarialsymbol.pdf` at
+equal em; the measured deltas and the defects they exposed are recorded in
+[`render-deltas.md`](render-deltas.md).
 
 - `\term`, `\pureendow` and `\endow` are *status* composers: they take the age and the
   duration and produce `x:n`-style status text with a precedence number. The principal
