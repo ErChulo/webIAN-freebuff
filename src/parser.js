@@ -85,7 +85,9 @@ const barClass = (glyph) => (/^[A-Zbdfhklt]$/.test(glyph) ? ' cap' : '');
 // letter is what actuarialangle's box height does for free.
 const ASCENDER = /^[bdfhklt]$/;
 const ruleRiseClass = (tex) => {
-  const bare = tex.replace(/\\[a-zA-Z]+/g, '').replace(/[{}^_\s]/g, '');
+  // Only the first glyphs decide the height; a bounded slice keeps deeply
+  // nested input linear instead of rescanning the whole remainder per level.
+  const bare = tex.slice(0, 120).replace(/\\[a-zA-Z]+/g, '').replace(/[{}^_\s]/g, '');
   if (/[A-Z]/.test(bare)) return ' cap';
   return ASCENDER.test(bare[0] || '') ? ' asc' : '';
 };
