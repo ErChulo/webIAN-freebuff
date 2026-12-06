@@ -13,10 +13,23 @@ python3 -m http.server 5599 --bind 127.0.0.1   # from the repository root
 The dotted rules in the screenshots are zero-height inline blocks, which sit exactly on the
 text baseline: every symbol in a row has to share one.
 
-`screenshots/` holds the sheets captured in Chromium 159 and WebKit 27.2 at 16 px, 24 px and 48 px in
-sans-serif and monospace, next to the same notation typeset by the CTAN `actuarialsymbol` and
-`actuarialangle` packages. `pdf-deltas.png` covers every definition in the package: each construct's
-browser render beside its crop from `refs/actuarialsymbol.pdf` at the same em, with the baseline
-across both; [`refs/render-deltas.md`](../../refs/render-deltas.md) records the measured deltas. `angle-tail-roof-corner.png` zooms the two details that are decided by a
-fraction of a pixel: the angle's right leg and the roof's corner. Playwright is deliberately not a dependency of this package, so the
-capture scripts stay out of the repository.
+`screenshots/` holds the sheets captured in Chromium 159 and WebKit 27.2 next to the same notation
+typeset by the CTAN `actuarialsymbol` and `actuarialangle` packages, so a reader can check a
+rendering against the manual rather than against a description of it.
+
+Four-column sheets put the typeset form first, then the build **before** the fix, then the deployed
+build in Chromium and in WebKit, all seated on one baseline:
+
+- `bar-accents.png` — the bar and tilde accents and the prefixed symbols, at a shared 90.9 px em
+  (the PDF's own em, so the LaTeX column is not resampled);
+- `angle-tail-roof-corner.png` — the angle's right leg and the roof's corner, at 150 px, with the
+  typeset column at 2x (182 px) so the stroke ends can be compared;
+- `pdf-deltas.png` — every definition in the package, browser beside PDF crop, baseline across both;
+  [`refs/render-deltas.md`](../../refs/render-deltas.md) records the measured deltas.
+
+The remaining sheets (`angle-bracket.png`, `due-dots-before-after.png`, `roof-overline.png`,
+`status-baseline.png`, `life-table-glyphs.png`, `harness-page-before-after.png`) are the earlier
+passes at 16 px, 24 px and 48 px in sans-serif and monospace.
+
+Playwright is deliberately not a dependency of this package, so the capture scripts stay out of the
+repository.

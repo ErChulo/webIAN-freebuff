@@ -18,7 +18,9 @@ the constructs whose rendering differed visibly were fixed.
 - **Measurement.** Ink is thresholded and reported relative to the baseline in em, restricted to a
   1.6 em band around the baseline so a neighbouring row can never be counted as part of the symbol.
 
-The layout was laid out side by side at equal em in `test/visual/screenshots/pdf-deltas.png`.
+The side-by-side layout is in `test/visual/screenshots/pdf-deltas.png`; `bar-accents.png` and
+`angle-tail-roof-corner.png` are the same comparison for the accents and the angle stroke, with the
+pre-fix build as a third column.
 
 ## Deltas that were defects
 
@@ -31,6 +33,7 @@ The layout was laid out side by side at equal em in `test/visual/screenshots/pdf
 | upper-right script stacked on a lower-right script | the superscript is lifted clear of the subscript (TeXbook appendix G, rule 18): `(m)`'s baseline sits **0.54 em** above the principal's, measured on pp. 5 and 14 | every superscript used 0.36 em, so `(m)` overlapped the status and sat 0.18 em too low | `.grid.stacked` raises the upper scripts of a stacked corner to 0.54 em |
 | precedence numbers (`\nthtop`, `\itop`, `\firsttop`, `\term`, `\pureendow`) | the number is set in the same `\scriptstyle` as the status, and its baseline is 0.39 em above the principal's | the number was shrunk again to 0.72 of the script size and hung too low over the status | `.preced-num` inherits the script size; the top offset was retuned (0.19 em below the wrap top) |
 | `\ImA`, `\DmA` `(m)` index | raised above the first letter, `(I(m)Ā)` | the index sat on the baseline at nearly full size: the pair is a flex row, where `vertical-align` has no effect | `.twolet-sup` is lifted with `position: relative; top:` |
+| `\paidup*[k][h]{…}` | `h` above `k` on the prefix letter: `_k^h W(Ā x)` | the two left scripts shared one corner, so only `k` was visible: the prefix cell took its `stacked` class from the *upper-right* script, which a prefix never has | the prefix cell is stacked when it carries both left scripts |
 | right stroke of the angle | its foot is **0.34 em** below the enclosed baseline (measured on six rows) | stopped at 0.26 em | `.angl::after` height `100% + 0.235em` |
 | `\pkg{…}` | `\textsf{…}` | unsupported, printed in red | `\pkg` renders in a sans face |
 | ring accent (`\aringx`, `\eringx`) | a small circle centred over the letter | the `°` glyph, whose ink sits high and off-centre in the face | the ring is drawn (bordered circle) and anchored like the other accents |

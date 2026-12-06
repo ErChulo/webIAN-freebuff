@@ -34,7 +34,8 @@ the PDF at equal em (see [`render-deltas.md`](render-deltas.md)):
 - `\tilde`: 0.145 em above the x-height, 0.075 em above a capital;
 - corner scripts: scale 0.68 (TeX 0.7), subscript baseline 0.15 em below the principal's,
   superscript 0.36 em above it, and **0.54 em** when a superscript is stacked over a
-  subscript (TeXbook appendix G, rule 18);
+  subscript (TeXbook appendix G, rule 18) — on the principal, and on the prefix letter
+  when `\premium`/`\reserve`/`\paidup` put both left scripts there (`\paidup*[k][h]`);
 - precedence number: same `\scriptstyle` as its status, baseline 0.39 em above the
   principal's.
 
