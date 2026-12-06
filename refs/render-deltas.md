@@ -114,6 +114,11 @@ defining a shortcut), so it has no crop; it is `\@actinssc{B}`, the same macro a
   layer instead: the superscript rise is 0.54 em (pp. 5 and 14), the precedence baseline 0.39 em
   above the principal (p. 12), and the stroke foot 0.34 em below the baseline (six rows) — all of
   which the browser now matches.
+- **The ascender angle has no PDF pair.** Every angle the manual sets encloses a capital
+  (`\angl{K}`, `\angl{T}`, `\angl{K + 1}`), and `actuarialangle` measures the box it is handed, so
+  no crop in the sheet shows the rule over an ascender. That case is checked against the face's own
+  ink instead: `--act-asc` is the rendered height of `k`, and the rule's underside clears the `k` by
+  0.12 em without the crop being involved.
 - **`\Dx`, `\Lx`.** Their glyph widths differ from Palladio's calligraphic letters (`\Lx` 0.11 em
   narrower, `\Dx` 0.10 em wider, now that the row's footnote dagger is cropped away); the layout —
   scripts, status, bar — matches, and their tops now agree to 0.03 em.
@@ -126,8 +131,10 @@ defining a shortcut), so it has no crop; it is `\@actinssc{B}`, the same macro a
   measured x-height, which is the point of `--act-xh`, so the absolute height legitimately differs
   while the clearance stays the same.
 - **Widths** are not compared as deltas: the reference is Palladio Italic and the browser is
-  whatever sans the page uses. The one width that was a defect (`\twoletsymb`'s merged bar) is
-  fixed.
+  whatever sans the page uses. Two width defects were fixed and read in the sheet: `\twoletsymb`'s
+  two bars no longer merge into one rule, and `\group`'s roof no longer overhangs its letters. After
+  the trim that row is 2.56 em wide against the PDF's 2.71 (Δw −0.15, from −0.04); what remains is
+  the sans `x` and `y`, which are wider than Palladio's italic.
 
 ## Reproducing
 
@@ -139,5 +146,6 @@ and Playwright:
 mutool draw -F stext -o /tmp/actest/p6/f%d.xml refs/actuarialsymbol.pdf 1-37
 python3 extract.py      # crop each construct at its em, record its baseline
 npm run build && node capture.mjs   # browser render at 200px em, same constructs
-python3 analyze.py      # metrics.json + the side-by-side sheet
+python3 analyze.py      # metrics.json + compare.png
+                        # committed as test/visual/screenshots/pdf-deltas.png, scaled to 0.62
 ```
