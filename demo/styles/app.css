@@ -249,6 +249,10 @@ html[data-theme='dark'] .icon-moon {
 .pg-example select,
 .pane-actions select {
   width: auto;
+  /* A long example name gives the select a min-content width wider than a
+     phone: let it shrink inside the toolbar instead of pushing past the edge. */
+  min-width: 0;
+  max-width: 100%;
   margin: 0;
   padding: 0.25rem 0.5rem;
   font-size: 0.84rem;
@@ -932,6 +936,52 @@ html[data-theme='dark'] .icon-moon {
 @media (max-width: 440px) {
   .brand-version {
     display: none;
+  }
+
+  .pg-example,
+  .pane-actions label {
+    max-width: 100%;
+  }
+}
+
+/* At 320px the brand and the two actions together are a few pixels wider than
+   the viewport, which wraps the actions onto a third row. Tighten the gutter
+   and the wordmark until they share one. */
+@media (max-width: 380px) {
+  .app-header {
+    gap: 0.5rem 0.75rem;
+    padding-inline: 0.7rem;
+  }
+
+  .brand {
+    gap: 0.35rem;
+  }
+
+  .brand-mark {
+    width: 22px;
+    height: 22px;
+  }
+
+  .brand-name {
+    font-size: 0.9rem;
+  }
+
+  .app-actions {
+    gap: 0.25rem;
+  }
+
+  .ghost-link {
+    padding: 0.3rem 0.25rem;
+    font-size: 0.82rem;
+  }
+
+  .icon-button {
+    width: 1.95rem;
+    height: 1.95rem;
+  }
+
+  .app-footer {
+    padding-inline: 0.7rem;
   }
 }
 
