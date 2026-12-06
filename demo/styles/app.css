@@ -995,86 +995,60 @@ html[data-theme='dark'] .icon-moon {
   }
 }
 
-/* The version pill no longer fits beside the brand and the actions on a phone,
-   where it would push the actions onto a row of their own. */
-@media (max-width: 440px) {
-  .brand-version {
-    display: none;
-  }
-
-  .pg-example,
-  .pane-actions label {
-    max-width: 100%;
-  }
-}
-
-/* A 320px screen still holds the brand, the two sections and the theme switch
-   on one row once the version pill and the GitHub word are gone: the footer
-   already links the source, and the switch keeps its 31px target. This is what
-   stops the sections dropping to a row of their own under the brand. */
+/* Everything the phone header needs, in one place. Below 420px the version pill
+   and the GitHub word are gone (the footer links the source) and the row is
+   tightened until brand, sections and switch fit at 320px with room to spare.
+   If a wider font or a zoomed page still overruns it, the sections are what give
+   way — they wrap inside their own column — so the switch never drops to a line
+   of its own. */
 @media (max-width: 420px) {
   .app-header {
-    gap: 0.4rem;
+    flex-wrap: nowrap;
+    gap: 0.2rem;
+    padding-inline: 0.5rem;
+  }
+
+  .brand {
+    gap: 0.25rem;
+  }
+
+  .brand-mark {
+    width: 20px;
+    height: 20px;
+  }
+
+  .brand-name {
+    font-size: 0.84rem;
+  }
+
+  .brand-version {
+    display: none;
   }
 
   .app-nav {
     order: 0;
     width: auto;
+    min-width: 0;
+    flex-shrink: 1;
+    flex-wrap: wrap;
+    justify-content: flex-end;
     margin-left: auto;
     gap: 0.1rem;
   }
 
   .app-nav a {
-    padding: 0.32rem 0.45rem;
+    flex: 0 0 auto;
+    padding: 0.32rem 0.3rem;
     font-size: 0.72rem;
-  }
-
-  .brand-name {
-    font-size: 0.86rem;
   }
 
   .app-actions {
     margin-left: 0;
-  }
-
-  .ghost-link {
-    display: none;
-  }
-}
-
-/* At 320px the brand and the two actions together are a few pixels wider than
-   the viewport, which wraps the actions onto a third row. Tighten the gutter
-   and the wordmark until they share one. */
-@media (max-width: 380px) {
-  .app-header {
-    gap: 0.3rem;
-    padding-inline: 0.6rem;
-  }
-
-  .app-nav a {
-    padding: 0.32rem 0.35rem;
-  }
-
-  .brand {
-    gap: 0.35rem;
-  }
-
-  .brand-mark {
-    width: 22px;
-    height: 22px;
-  }
-
-  .brand-name {
-    font-size: 0.86rem;
-  }
-
-  .app-actions {
     gap: 0.25rem;
   }
 
   .ghost-link {
-    padding: 0.3rem 0.25rem;
-    font-size: 0.82rem;
+    display: none;
   }
 
   .icon-button {
@@ -1085,18 +1059,10 @@ html[data-theme='dark'] .icon-moon {
   .app-footer {
     padding-inline: 0.7rem;
   }
-}
 
-/* At 320 the scrollbar takes 15px off the row, and the three pieces then miss
-   by about two pixels, which pushes the theme switch onto a line of its own.
-   Trim the gutter and the pill padding so they keep one row. */
-@media (max-width: 340px) {
-  .app-header {
-    padding-inline: 0.5rem;
-  }
-
-  .app-nav a {
-    padding-inline: 0.3rem;
+  .pg-example,
+  .pane-actions label {
+    max-width: 100%;
   }
 }
 
