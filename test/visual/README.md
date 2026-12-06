@@ -28,11 +28,12 @@ build in Chromium and in WebKit, all seated on one baseline:
   baseline drawn across the row (90.9 px em);
 - `harness-page-before-after.png` — the harness's five reference cases in sans-serif and in
   monospace, so both faces are checked (72 px em);
+- `angle-bracket.png` — bracket height, the leg's overshoot and an index over the bracket;
+- `due-dots-before-after.png` — the due dots in sans and in monospace;
+- `roof-overline.png` — the joint-status roof against a rule over a whole symbol;
+- `life-table-glyphs.png` — `\lx`, `\Lx`, `\Dx` and `\dx`, where the typeface shows most;
 - `pdf-deltas.png` — every definition in the package, browser beside PDF crop, baseline across both;
   [`refs/render-deltas.md`](../../refs/render-deltas.md) records the measured deltas.
-
-The remaining sheets (`angle-bracket.png`, `due-dots-before-after.png`, `roof-overline.png`,
-`life-table-glyphs.png`) are the earlier passes at 16 px, 24 px and 48 px.
 
 Playwright is deliberately not a dependency of this package, so the capture scripts stay out of the
 repository.
