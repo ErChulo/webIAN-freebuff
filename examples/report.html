@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Northgate Mutual Life — 2026 Valuation Report (sample)</title>
+  <script type="module" src="../dist/actuarial-symbols.esm.js"></script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --ink: #1c1c1e;
+      --muted: #5f6368;
+      --rule: #d8d8dc;
+      --paper: #fff;
+      --wash: #f6f6f8;
+      --accent: #7a1f2b;
+      --serif: Georgia, "Iowan Old Style", "Times New Roman", serif;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, "DejaVu Sans Mono", monospace;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --ink: #e8e8ea;
+        --muted: #a0a0a8;
+        --rule: #3a3a40;
+        --paper: #17171a;
+        --wash: #1f1f23;
+        --accent: #e39aa4;
+      }
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--paper); }
+    body {
+      margin: 0 auto;
+      padding: 3.5rem 1.5rem 6rem;
+      max-width: 46rem;
+      font-family: var(--serif);
+      font-size: 18px;
+      line-height: 1.65;
+      color: var(--ink);
+    }
+    header.masthead {
+      border-bottom: 2px solid var(--rule);
+      padding-bottom: 1.6rem;
+      margin-bottom: 2.4rem;
+    }
+    .kicker {
+      font-family: var(--sans);
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 0 0 0.7rem;
+    }
+    h1 {
+      font-size: 2.15rem;
+      line-height: 1.15;
+      margin: 0 0 0.6rem;
+      letter-spacing: -0.01em;
+    }
+    .standfirst { font-size: 1.05rem; color: var(--muted); margin: 0; }
+    .byline {
+      font-family: var(--sans);
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 1.1rem;
+    }
+    h2 {
+      font-size: 1.3rem;
+      margin: 3rem 0 0.8rem;
+      padding-top: 1.4rem;
+      border-top: 1px solid var(--rule);
+    }
+    h3 {
+      font-family: var(--sans);
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 2.2rem 0 0.6rem;
+    }
+    p { margin: 0 0 1.05rem; }
+    act-math { white-space: nowrap; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--sans);
+      font-size: 0.86rem;
+      margin: 1.2rem 0 1.6rem;
+    }
+    caption {
+      caption-side: top;
+      text-align: left;
+      font-family: var(--sans);
+      font-size: 0.78rem;
+      color: var(--muted);
+      padding-bottom: 0.5rem;
+    }
+    th, td { text-align: right; padding: 0.45rem 0.5rem; border-bottom: 1px solid var(--rule); }
+    th:first-child, td:first-child { text-align: left; }
+    thead th { font-weight: 600; color: var(--muted); }
+    tbody act-math { font-size: 1rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr));
+      gap: 0.9rem;
+      margin: 1.2rem 0 1.6rem;
+    }
+    .case {
+      background: var(--wash);
+      border-radius: 7px;
+      padding: 0.85rem 0.9rem 0.7rem;
+    }
+    .case .sym { display: block; font-size: 1.45rem; line-height: 1.5; margin-bottom: 0.35rem; }
+    .case .src {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .inline-src {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      background: var(--wash);
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+    }
+    figure { margin: 0 0 1.6rem; }
+    .card .src {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--muted);
+      margin-top: 0.5rem;
+    }
+    figcaption {
+      font-family: var(--sans);
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 0.5rem;
+    }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.9rem; margin: 1rem 0 1.6rem; }
+    .card { border: 1px solid var(--rule); border-radius: 8px; padding: 1rem; }
+    .card h4 { margin: 0 0 0.6rem; font-family: var(--sans); font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+    .case .sym { overflow-x: auto; }
+    .row { font-size: 1.35rem; line-height: 1.9; }
+    .serif { font-family: var(--serif); }
+    .sans { font-family: var(--sans); }
+    .mono { font-family: var(--mono); }
+    .s16 { font-size: 16px; }
+    .s22 { font-size: 22px; }
+    .s32 { font-size: 32px; }
+    .dark {
+      background: #14141a;
+      color: #f2f2f5;
+      border-color: #2a2a33;
+    }
+    .dark h4 { color: #9a9aa8; }
+    .tuned { --act-stroke: 2px; --act-script-scale: 0.75; }
+    .note {
+      font-family: var(--sans);
+      font-size: 0.82rem;
+      color: var(--muted);
+      border-left: 3px solid var(--rule);
+      padding-left: 0.9rem;
+      margin: 1.4rem 0;
+    }
+    footer {
+      margin-top: 3.5rem;
+      padding-top: 1.2rem;
+      border-top: 2px solid var(--rule);
+      font-family: var(--sans);
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+    #check {
+      position: fixed;
+      right: 1rem;
+      bottom: 1rem;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      background: var(--wash);
+      color: var(--ink);
+      border: 1px solid var(--rule);
+      border-radius: 999px;
+      padding: 0.4rem 0.8rem;
+      box-shadow: 0 2px 10px rgb(0 0 0 / 0.12);
+      z-index: 10;
+    }
+    #check[data-state="bad"] { border-color: #c9504a; color: #c9504a; }
+  </style>
+</head>
+<body>
+
+<header class="masthead">
+  <p class="kicker">Sample composition · actuarial-symbols</p>
+  <h1>Northgate Mutual Life<br />2026 Valuation Report</h1>
+  <p class="standfirst">
+    A fictional insurer, a fictional balance sheet, and every construct the library supports —
+    set as prose, so each symbol has to survive a real sentence.
+  </p>
+  <p class="byline">Prepared by the Appointed Actuary · 31 December 2026 · all figures invented</p>
+</header>
+
+<h2>1. Valuation summary</h2>
+
+<p>
+  The gross premium reserve for the closed block is <act-math>\Ax{\termxn}</act-math> plus the
+  deferred annuity <act-math>\ax**{x:\angln}</act-math>, funded by
+  <act-math>\premium[t]{\Ax{\endowxn}}</act-math> collected over the deferral period. On the
+  statutory basis the reserve is <act-math>\reserve*[t]{\ax**{x}}</act-math>, and the
+  paid-up alternative is <act-math>\paidup[k]{\Ax*{x}}</act-math>.
+</p>
+
+<p>
+  Mortality follows the table in section 2, where <act-math>\qx{x}</act-math> is the one-year
+  rate, <act-math>\px{x}</act-math> its complement and <act-math>\lx{x}</act-math> the survivors
+  to age <act-math>x</act-math>. Discounting is at <act-math>\Vx[k]{t}</act-math> with
+  <act-math>\infty</act-math> as the limiting term.
+</p>
+
+<figure>
+  <div class="grid">
+    <div class="case"><span class="sym"><act-math>\Ax{\termxn}</act-math></span><span class="src">\Ax{\termxn}</span></div>
+    <div class="case"><span class="sym"><act-math>\ax**{x:\angln}</act-math></span><span class="src">\ax**{x:\angln}</span></div>
+    <div class="case"><span class="sym"><act-math>\premium[t]{\Ax{\endowxn}}</act-math></span><span class="src">\premium[t]{\Ax{\endowxn}}</span></div>
+    <div class="case"><span class="sym"><act-math>\reserve*[t]{\ax**{x}}</act-math></span><span class="src">\reserve*[t]{\ax**{x}}</span></div>
+    <div class="case"><span class="sym"><act-math>\paidup[k]{\Ax*{x}}</act-math></span><span class="src">\paidup[k]{\Ax*{x}}</span></div>
+  </div>
+  <figcaption>The five figures the board discussed, each set as the macro an author would type.</figcaption>
+</figure>
+
+<h2>2. Mortality experience</h2>
+
+<p>
+  The experience investigation covered ages 55 to 59. With <act-math>\qx{x}</act-math> between
+  0.6% and 0.9%, the table implies <act-math>\dx{x}</act-math> deaths a year and
+  <act-math>\lx{x}</act-math> survivors, against a calligraphic commutation
+  <act-math>\Dx{x}</act-math> and survivorship <act-math>\Lx{x}</act-math>. The pure endowment
+  factor <act-math>\Ex{x}</act-math> and the complete expectation
+  <act-math>\eringx{x}</act-math> both moved with it; the complete annuity
+  <act-math>\aringx{x}</act-math> did not.
+</p>
+
+<table>
+  <caption>Table 1 — Central death rates and survivors, ages 55–59 (invented).</caption>
+  <thead>
+    <tr><th>Age</th><th><act-math>\qx{x}</act-math></th><th><act-math>\px{x}</act-math></th><th><act-math>\dx{x}</act-math></th><th><act-math>\lx{x}</act-math></th></tr>
+  </thead>
+  <tbody>
+    <tr><td>55</td><td>0.0061</td><td>0.9939</td><td>1 826</td><td>299 412</td></tr>
+    <tr><td>56</td><td>0.0067</td><td>0.9933</td><td>1 994</td><td>297 586</td></tr>
+    <tr><td>57</td><td>0.0074</td><td>0.9926</td><td>2 187</td><td>295 592</td></tr>
+    <tr><td>58</td><td>0.0081</td><td>0.9919</td><td>2 377</td><td>293 405</td></tr>
+    <tr><td>59</td><td>0.0089</td><td>0.9911</td><td>2 586</td><td>291 028</td></tr>
+  </tbody>
+</table>
+
+<h3>Life-table and commutation forms</h3>
+<div class="grid">
+  <div class="case"><span class="sym"><act-math>\lx{x}</act-math></span><span class="src">\lx{x}  ·  script ell</span></div>
+  <div class="case"><span class="sym"><act-math>\Lx{x}</act-math></span><span class="src">\Lx{x}  ·  calligraphic L</span></div>
+  <div class="case"><span class="sym"><act-math>\Dx{x}</act-math></span><span class="src">\Dx{x}  ·  calligraphic D</span></div>
+  <div class="case"><span class="sym"><act-math>\dx{x}</act-math></span><span class="src">\dx{x}  ·  roman d</span></div>
+  <div class="case"><span class="sym"><act-math>\Ex[n]{x}</act-math></span><span class="src">\Ex[n]{x}</span></div>
+  <div class="case"><span class="sym"><act-math>\Px[h]{x}</act-math></span><span class="src">\Px[h]{x}</span></div>
+  <div class="case"><span class="sym"><act-math>\Vx[k]{x}</act-math></span><span class="src">\Vx[k]{x}</span></div>
+  <div class="case"><span class="sym"><act-math>\Wx[k]{x}</act-math></span><span class="src">\Wx[k]{x}</span></div>
+  <div class="case"><span class="sym"><act-math>\aringx{x}</act-math></span><span class="src">\aringx{x}</span></div>
+  <div class="case"><span class="sym"><act-math>\eringx{x}</act-math></span><span class="src">\eringx{x}</span></div>
+</div>
+
+<h2>3. Insurance and annuity benefits</h2>
+
+<p>
+  Term cover is <act-math>\Ax{x:\angln}</act-math>, written on a single life
+  <act-math>\Ax{x}</act-math> or on a joint status <act-math>\Ax{\joint{xy}}</act-math>, with the
+  continuous variant <act-math>\Ax*{\joint{xy}z}</act-math>. The corresponding annuity is
+  <act-math>\ax{x}</act-math> payable yearly, <act-math>\ax**{x}</act-math> if due, and
+  <act-math>\sx{x}</act-math> accumulated. Three lives are written
+  <act-math>\Ax*{\joint{x_1 x_2 x_3}}</act-math>.
+</p>
+
+<h3>Increasing and decreasing</h3>
+<div class="grid">
+  <div class="case"><span class="sym"><act-math>\Ax{x}</act-math></span><span class="src">\Ax{x}</span></div>
+  <div class="case"><span class="sym"><act-math>\Bx{x}</act-math></span><span class="src">\Bx{x}</span></div>
+  <div class="case"><span class="sym"><act-math>\Ex{x}</act-math></span><span class="src">\Ex{x}</span></div>
+  <div class="case"><span class="sym"><act-math>\ax{x}</act-math></span><span class="src">\ax{x}</span></div>
+  <div class="case"><span class="sym"><act-math>\sx{x}</act-math></span><span class="src">\sx{x}</span></div>
+  <div class="case"><span class="sym"><act-math>\Ax*{x}</act-math></span><span class="src">\Ax*{x}  ·  continuous</span></div>
+  <div class="case"><span class="sym"><act-math>\ax**{x}</act-math></span><span class="src">\ax**{x}  ·  due</span></div>
+  <div class="case"><span class="sym"><act-math>\ax**{x}[(m)]</act-math></span><span class="src">\ax**{x}[(m)]</span></div>
+  <div class="case"><span class="sym"><act-math>\IA{x}</act-math></span><span class="src">\IA{x}</span></div>
+  <div class="case"><span class="sym"><act-math>\IbA{x}</act-math></span><span class="src">\IbA{x}</span></div>
+  <div class="case"><span class="sym"><act-math>\ImA{x}</act-math></span><span class="src">\ImA{x}</span></div>
+  <div class="case"><span class="sym"><act-math>\DA{x}</act-math></span><span class="src">\DA{x}</span></div>
+  <div class="case"><span class="sym"><act-math>\DbA{x}</act-math></span><span class="src">\DbA{x}</span></div>
+  <div class="case"><span class="sym"><act-math>\DmA{x}</act-math></span><span class="src">\DmA{x}</span></div>
+  <div class="case"><span class="sym"><act-math>\Ia{x}</act-math></span><span class="src">\Ia{x}</span></div>
+  <div class="case"><span class="sym"><act-math>\Is{x}</act-math></span><span class="src">\Is{x}</span></div>
+  <div class="case"><span class="sym"><act-math>\Da{x}</act-math></span><span class="src">\Da{x}</span></div>
+  <div class="case"><span class="sym"><act-math>\Ds{x}</act-math></span><span class="src">\Ds{x}</span></div>
+  <div class="case"><span class="sym"><act-math>\twoletsymb{\bar{D}}{\bar{A}}</act-math></span><span class="src">\twoletsymb{\bar{D}}{\bar{A}}</span></div>
+  <div class="case"><span class="sym"><act-math>\twoletsymb[0.5]{I}{a}</act-math></span><span class="src">\twoletsymb[0.5]{I}{a}  ·  kern</span></div>
+</div>
+
+<h2>4. Endowments, terms and precedence</h2>
+
+<p>
+  A term assurance with a pure endowment is the endowment itself:
+  <act-math>\Ax{\term{x}{n}} + \Ax{\pureendow{x}{n}} = \ax**{\endow{x}{n}}</act-math>. The
+  shorthand spellings <act-math>\termxn</act-math>, <act-math>\pureendowxn</act-math> and
+  <act-math>\endowxn</act-math> set the same statuses without the braces.
+</p>
+
+<p>
+  Where two lives are sold together the contract is written
+  <act-math>\firsttop{x}\secondbottom{y}</act-math>, and the third life is
+  <act-math>\thirdtop{z}</act-math>. The manual's own spellings
+  <act-math>\itop{x}</act-math>, <act-math>\iitop{y}</act-math> and
+  <act-math>\iiitop{z}</act-math> are equivalent.
+</p>
+
+<div class="grid">
+  <div class="case"><span class="sym"><act-math>\Ax{\term{x}{n}}</act-math></span><span class="src">\Ax{\term{x}{n}}</span></div>
+  <div class="case"><span class="sym"><act-math>\Ax{\termxn}</act-math></span><span class="src">\Ax{\termxn}</span></div>
+  <div class="case"><span class="sym"><act-math>\Ax{\pureendow{x}{n}}</act-math></span><span class="src">\Ax{\pureendow{x}{n}}</span></div>
+  <div class="case"><span class="sym"><act-math>\Ax{\pureendowxn}</act-math></span><span class="src">\Ax{\pureendowxn}</span></div>
+  <div class="case"><span class="sym"><act-math>\ax**{\endow{x}{n}}</act-math></span><span class="src">\ax**{\endow{x}{n}}</span></div>
+  <div class="case"><span class="sym"><act-math>\ax**{\endowxn}</act-math></span><span class="src">\ax**{\endowxn}</span></div>
+  <div class="case"><span class="sym"><act-math>\firsttop{x}</act-math></span><span class="src">\firsttop{x}</span></div>
+  <div class="case"><span class="sym"><act-math>\secondtop{x}</act-math></span><span class="src">\secondtop{x}</span></div>
+  <div class="case"><span class="sym"><act-math>\thirdtop{x}</act-math></span><span class="src">\thirdtop{x}</span></div>
+  <div class="case"><span class="sym"><act-math>\firstbottom{y}</act-math></span><span class="src">\firstbottom{y}</span></div>
+  <div class="case"><span class="sym"><act-math>\secondbottom{y}</act-math></span><span class="src">\secondbottom{y}</span></div>
+  <div class="case"><span class="sym"><act-math>\thirdbottom{y}</act-math></span><span class="src">\thirdbottom{y}</span></div>
+  <div class="case"><span class="sym"><act-math>\itop{x}</act-math></span><span class="src">\itop{x}</span></div>
+  <div class="case"><span class="sym"><act-math>\iitop{y}</act-math></span><span class="src">\iitop{y}</span></div>
+  <div class="case"><span class="sym"><act-math>\iiitop{z}</act-math></span><span class="src">\iiitop{z}</span></div>
+  <div class="case"><span class="sym"><act-math>\nthtop{2}{x}</act-math></span><span class="src">\nthtop{2}{x}</span></div>
+  <div class="case"><span class="sym"><act-math>\nthbottom{1}{y}</act-math></span><span class="src">\nthbottom{1}{y}</span></div>
+  <div class="case"><span class="sym"><act-math>\nthtop*[2]{3}{x}</act-math></span><span class="src">\nthtop*[2]{3}{x}  ·  starred</span></div>
+  <div class="case"><span class="sym"><act-math>\nthbottom*{2}{y}</act-math></span><span class="src">\nthbottom*{2}{y}  ·  starred</span></div>
+  <div class="case"><span class="sym"><act-math>\actsymb{A}{\nthtop{3}{x}\nthbottom{1}{y}\nthbottom{2}{z}}</act-math></span><span class="src">\actsymb{A}{\nthtop{3}{x}\nthbottom{1}{y}\nthbottom{2}{z}}</span></div>
+</div>
+
+<h2>5. Premiums, reserves and paid-up benefits</h2>
+
+<p>
+  The office premium <act-math>\premium[t]{\Ax*{x}}</act-math> is collected in advance; the
+  reserve <act-math>\reserve*[t]{\ax**{x}}</act-math> is held on the statutory basis and the
+  paid-up benefit <act-math>\paidup*[k][h]{\Ax*{x}}</act-math> carries both the duration and the
+  number of premiums paid. The general grid
+  <act-math>\actsymb[1][t]{q}{\firsttop{x}\secondbottom{y}}</act-math> writes the same fields
+  without a shortcut.
+</p>
+
+<div class="grid">
+  <div class="case"><span class="sym"><act-math>\premium[t]{\Ax*{x}}</act-math></span><span class="src">\premium[t]{\Ax*{x}}</span></div>
+  <div class="case"><span class="sym"><act-math>\premium{\Ax{x:\angln}}</act-math></span><span class="src">\premium{\Ax{x:\angln}}</span></div>
+  <div class="case"><span class="sym"><act-math>\reserve[t]{\ax**{x}}</act-math></span><span class="src">\reserve[t]{\ax**{x}}</span></div>
+  <div class="case"><span class="sym"><act-math>\reserve*[t]{\ax**{x:\angln}}</act-math></span><span class="src">\reserve*[t]{\ax**{x:\angln}}</span></div>
+  <div class="case"><span class="sym"><act-math>\paidup[k]{\Ax*{x}}</act-math></span><span class="src">\paidup[k]{\Ax*{x}}</span></div>
+  <div class="case"><span class="sym"><act-math>\paidup*[k][h]{\Ax*{x}}</act-math></span><span class="src">\paidup*[k][h]{\Ax*{x}}</span></div>
+  <div class="case"><span class="sym"><act-math>\actsymb[1][t]{q}{\firsttop{x}\secondbottom{y}}</act-math></span><span class="src">\actsymb[1][t]{q}{\firsttop{x}\secondbottom{y}}</span></div>
+  <div class="case"><span class="sym"><act-math>\actsymb[n][2]{A}{x}[(m)]</act-math></span><span class="src">\actsymb[n][2]{A}{x}[(m)]</span></div>
+  <div class="case"><span class="sym"><act-math>\actsymb[k][h]{W}{x}[(m)]</act-math></span><span class="src">\actsymb[k][h]{W}{x}[(m)]  ·  prefix</span></div>
+</div>
+
+<h2>6. The actuarial angle</h2>
+
+<p>
+  Every duration is drawn with the angle of <code class="inline-src">actuarialangle.sty</code>:
+  <act-math>\angl{n}</act-math> from the long spelling, <act-math>\angln</act-math> from the
+  shorthand, <act-math>\angl{K}</act-math> over a capital and <act-math>\anglr</act-math> for the
+  retirement age. An ascender keeps its own letter — <act-math>\anglk</act-math> — and a status
+  mixes the two: <act-math>\ax{x:\angln}</act-math> against <act-math>\ax{x:\anglk}</act-math>.
+</p>
+
+<div class="grid">
+  <div class="case"><span class="sym"><act-math>\angl{n}</act-math></span><span class="src">\angl{n}</span></div>
+  <div class="case"><span class="sym"><act-math>\actuarialangle{n}</act-math></span><span class="src">\actuarialangle{n}</span></div>
+  <div class="case"><span class="sym"><act-math>\angln</act-math></span><span class="src">\angln</span></div>
+  <div class="case"><span class="sym"><act-math>\anglr</act-math></span><span class="src">\anglr</span></div>
+  <div class="case"><span class="sym"><act-math>\angl{K}</act-math></span><span class="src">\angl{K}  ·  capital</span></div>
+  <div class="case"><span class="sym"><act-math>\anglk</act-math></span><span class="src">\anglk  ·  ascender</span></div>
+  <div class="case"><span class="sym"><act-math>\ax{x:\angln}</act-math></span><span class="src">\ax{x:\angln}  ·  status</span></div>
+  <div class="case"><span class="sym"><act-math>\ax{x:\anglk}</act-math></span><span class="src">\ax{x:\anglk}  ·  status, ascender</span></div>
+</div>
+
+<h2>7. Roofs, joint bars and accents</h2>
+
+<p>
+  Joint statuses carry a roof <act-math>\group{xy}</act-math>, spelled
+  <act-math>\overanglebracket{xy}</act-math> in the manual, or a plain overline
+  <act-math>\overline{xy}</act-math> / <act-math>\joint{xy}</act-math>. The benefit that follows is
+  <act-math>\Ax{\group{xy}:\angln}</act-math>.
+</p>
+
+<p>
+  Accents are maths accents over one symbol: <act-math>\bar{A}</act-math>,
+  <act-math>\tilde{A}</act-math>, the annuity-due dots <act-math>\ddot{a}</act-math> and the
+  complete-annuity ring <act-math>\mathring{a}</act-math>. Over a capital the marks rise to the
+  cap height: <act-math>\ddot{A}</act-math>, <act-math>\mathring{E}</act-math>.
+</p>
+
+<div class="grid">
+  <div class="case"><span class="sym"><act-math>\group{xy}</act-math></span><span class="src">\group{xy}</span></div>
+  <div class="case"><span class="sym"><act-math>\overanglebracket{xy}</act-math></span><span class="src">\overanglebracket{xy}</span></div>
+  <div class="case"><span class="sym"><act-math>\overline{xy}</act-math></span><span class="src">\overline{xy}</span></div>
+  <div class="case"><span class="sym"><act-math>\joint{xy}</act-math></span><span class="src">\joint{xy}</span></div>
+  <div class="case"><span class="sym"><act-math>\Ax{\group{xy}:\angln}</act-math></span><span class="src">\Ax{\group{xy}:\angln}</span></div>
+  <div class="case"><span class="sym"><act-math>\bar{k}</act-math></span><span class="src">\bar{k}  ·  ascender lifts</span></div>
+  <div class="case"><span class="sym"><act-math>\tilde{A}</act-math></span><span class="src">\tilde{A}</span></div>
+  <div class="case"><span class="sym"><act-math>\ddot{a}</act-math></span><span class="src">\ddot{a}  ·  dots</span></div>
+  <div class="case"><span class="sym"><act-math>\mathring{a}</act-math></span><span class="src">\mathring{a}  ·  ring</span></div>
+  <div class="case"><span class="sym"><act-math>\ddot{A}</act-math></span><span class="src">\ddot{A}  ·  dots over a capital</span></div>
+  <div class="case"><span class="sym"><act-math>\mathring{E}</act-math></span><span class="src">\mathring{E}  ·  ring over a capital</span></div>
+  <div class="case"><span class="sym"><act-math>\pkg{SP1}</act-math></span><span class="src">\pkg{SP1}  ·  package name</span></div>
+  <div class="case"><span class="sym"><act-math>\pkg{IFRS17}</act-math></span><span class="src">\pkg{IFRS17}</span></div>
+  <div class="case"><span class="sym"><act-math>\infty</act-math></span><span class="src">\infty</span></div>
+</div>
+
+<h2>Appendix A — the elements themselves</h2>
+
+<p>
+  The same notation can be written as an element with attributes instead of a macro string. Each
+  case below sits beside the macro that compiles to it.
+</p>
+
+<h3><code>&lt;act-symb&gt;</code> — the four-corner grid</h3>
+<div class="grid">
+  <div class="case"><span class="sym"><act-symb principal="A" ll="t" lr="x:\angln" ur="(m)" accent="bar"></act-symb></span><span class="src">principal, ll, lr, ur, accent="bar"</span></div>
+  <div class="case"><span class="sym"><act-math>\actsymb[t]{A}{x:\angln}[(m)]</act-math></span><span class="src">\actsymb[t]{A}{x:\angln}[(m)]</span></div>
+  <div class="case"><span class="sym"><act-symb principal="A" ll="k" ul="h" prefix="W" lr="x"></act-symb></span><span class="src">prefix="W", ul, ll, lr</span></div>
+  <div class="case"><span class="sym"><act-math>\actsymb[k][h]{W}{x}</act-math></span><span class="src">\actsymb[k][h]{W}{x}</span></div>
+  <div class="case"><span class="sym"><act-symb principal="a" accent="due"></act-symb></span><span class="src">accent="due"</span></div>
+  <div class="case"><span class="sym"><act-symb principal="A" accent="bar"></act-symb></span><span class="src">accent="bar"</span></div>
+  <div class="case"><span class="sym"><act-symb principal="A" accent="tilde"></act-symb></span><span class="src">accent="tilde"</span></div>
+  <div class="case"><span class="sym"><act-symb principal="a" accent="ring"></act-symb></span><span class="src">accent="ring"</span></div>
+</div>
+
+<h3>Shorthand elements</h3>
+<div class="grid">
+  <div class="case"><span class="sym"><act-ax x="x" n="n"></act-ax></span><span class="src">&lt;act-ax x="x" n="n"&gt;</span></div>
+  <div class="case"><span class="sym"><act-annuity x="x" n="n" due ur="(12)"></act-annuity></span><span class="src">&lt;act-annuity x n due ur="(12)"&gt;</span></div>
+  <div class="case"><span class="sym"><act-sx x="x" t="t"></act-sx></span><span class="src">&lt;act-sx x="x" t="t"&gt;</span></div>
+  <div class="case"><span class="sym"><act-ex x="x" n="n"></act-ex></span><span class="src">&lt;act-ex x="x" n="n"&gt;</span></div>
+  <div class="case"><span class="sym"><act-px x="x" t="t"></act-px></span><span class="src">&lt;act-px x="x" t="t"&gt;</span></div>
+  <div class="case"><span class="sym"><act-qx x="x" n="n"></act-qx></span><span class="src">&lt;act-qx x="x" n="n"&gt;</span></div>
+  <div class="case"><span class="sym"><act-lx x="x"></act-lx></span><span class="src">&lt;act-lx x="x"&gt;</span></div>
+  <div class="case"><span class="sym"><act-dx x="x"></act-dx></span><span class="src">&lt;act-dx x="x"&gt;</span></div>
+  <div class="case"><span class="sym"><act-vx x="x" t="t"></act-vx></span><span class="src">&lt;act-vx x="x" t="t"&gt;</span></div>
+  <div class="case"><span class="sym"><act-wx x="x" continuous></act-wx></span><span class="src">&lt;act-wx x="x" continuous&gt;</span></div>
+  <div class="case"><span class="sym"><act-ax x="x" n="n" paidup></act-ax></span><span class="src">&lt;act-ax x n paidup&gt;</span></div>
+  <div class="case"><span class="sym"><act-px x="x" ring></act-px></span><span class="src">&lt;act-px x="x" ring&gt;</span></div>
+  <div class="case"><span class="sym"><act-annuity x="x" m="m" top="2" prefix="P"></act-annuity></span><span class="src">m, top, prefix</span></div>
+</div>
+
+<h3>Angle, roof, precedence and two-letter elements</h3>
+<div class="grid">
+  <div class="case"><span class="sym"><act-angl>n</act-angl></span><span class="src">&lt;act-angl&gt;n&lt;/act-angl&gt;</span></div>
+  <div class="case"><span class="sym"><act-angl>K</act-angl></span><span class="src">&lt;act-angl&gt;K&lt;/act-angl&gt;</span></div>
+  <div class="case"><span class="sym"><act-roof>xy</act-roof></span><span class="src">&lt;act-roof&gt;xy&lt;/act-roof&gt;</span></div>
+  <div class="case"><span class="sym"><act-preced pos="top" num="1">x</act-preced></span><span class="src">pos="top" num="1"</span></div>
+  <div class="case"><span class="sym"><act-preced pos="bottom" num="2">y</act-preced></span><span class="src">pos="bottom" num="2"</span></div>
+  <div class="case"><span class="sym"><act-twolet first="I" second="a"></act-twolet></span><span class="src">first="I" second="a"</span></div>
+  <div class="case"><span class="sym"><act-twolet first="I" second="A" accent="bar"></act-twolet></span><span class="src">accent="bar"</span></div>
+  <div class="case"><span class="sym"><act-twolet first="D" second="a" accent="due"></act-twolet></span><span class="src">accent="due"</span></div>
+</div>
+
+<h2>Appendix B — the same symbols in three faces</h2>
+
+<p>
+  The notation inherits the host font: one element, three typefaces, and the angle, the roof and
+  the accents are re-measured from whichever face is in use.
+</p>
+
+<div class="cards">
+  <div class="card">
+    <h4>Serif · 16 px</h4>
+    <div class="row serif s16"><act-math>\ax**{x:\angln}</act-math> <act-math>\Ax{\termxn}</act-math></div>
+  </div>
+  <div class="card">
+    <h4>Sans · 22 px</h4>
+    <div class="row sans s22"><act-math>\ax**{x:\angln}</act-math> <act-math>\Ax{\termxn}</act-math></div>
+  </div>
+  <div class="card">
+    <h4>Mono · 22 px</h4>
+    <div class="row mono s22"><act-math>\ax**{x:\angln}</act-math> <act-math>\Ax{\termxn}</act-math></div>
+  </div>
+  <div class="card dark">
+    <h4>Dark · 22 px</h4>
+    <div class="row sans s22"><act-math>\ax**{x:\angln}</act-math> <act-math>\Ax{\termxn}</act-math></div>
+  </div>
+  <div class="card">
+    <h4>Large · 32 px</h4>
+    <div class="row serif s32"><act-math>\Ax{\joint{xy}:\angln}</act-math></div>
+  </div>
+  <div class="card tuned">
+    <h4>Tuned</h4>
+    <div class="row sans s22"><act-math>\ax**{x:\angln}</act-math> <act-math>\Ax*{x}</act-math></div>
+    <span class="src">--act-stroke: 2px · --act-script-scale: 0.75</span>
+  </div>
+</div>
+
+<p class="note">
+  The tuned card sets <code class="inline-src">--act-stroke</code> and
+  <code class="inline-src">--act-script-scale</code> on its own host, which is how a report can
+  make the rules heavier or the corners smaller without touching the library.
+</p>
+
+<footer>
+  Northgate Mutual Life is invented, as are every figure, date and name on this page. It exists to
+  show the library's construct coverage in a real layout, not to state an actuarial result.
+  The badge below counts symbols whose macro the parser could not resolve.
+</footer>
+
+<div id="check" role="status" aria-live="polite">measuring…</div>
+
+<script type="module">
+  // The page's own acceptance check: an unsupported macro is emitted as a
+  // .err span inside the element's shadow root, so a silent typo would still
+  // look like a symbol. Count them after the elements have rendered.
+  const TAGS = [
+    'act-math', 'act-symb', 'act-angl', 'act-roof', 'act-preced', 'act-twolet',
+    'act-ax', 'act-annuity', 'act-sx', 'act-ex', 'act-px', 'act-qx',
+    'act-lx', 'act-dx', 'act-vx', 'act-wx',
+  ];
+
+  const count = () => {
+    const hosts = document.querySelectorAll(TAGS.join(','));
+    const unresolved = [];
+    for (const host of hosts) {
+      const root = host.shadowRoot;
+      if (!root) continue;
+      for (const err of root.querySelectorAll('.err')) {
+        unresolved.push(err.textContent.trim() || '(empty)');
+      }
+    }
+    const badge = document.getElementById('check');
+    badge.textContent =
+      `${unresolved.length} unresolved · ${hosts.length} symbols · ${TAGS.length} element types`;
+    badge.dataset.state = unresolved.length ? 'bad' : 'good';
+    if (unresolved.length) {
+      console.error('Unresolved macros on the report page:', unresolved);
+    } else {
+      console.info('report.html: every macro resolved (' + hosts.length + ' symbols)');
+    }
+  };
+
+  await Promise.all(TAGS.map((tag) => customElements.whenDefined(tag).catch(() => {})));
+  requestAnimationFrame(() => requestAnimationFrame(count));
+  window.reportCheck = count;
+</script>
+
+</body>
+</html>
