@@ -43,7 +43,7 @@ const GOLDEN = [
     family: "increasing/decreasing",
     label: "two-letter symbols",
     input: "\\IA{x:\\angln} \\Ia**{x}",
-    expected: `${GRID_OPEN}<span class="script ul" part="ul"></span><span class="script ll" part="ll"></span></span><span class="principal" part="principal"><span class="accent-wrap"><span class="twolet">(I<span class="twolet-second">A</span>)</span></span></span><span class="scripts right"><span class="script ur" part="ur"></span><span class="script lr" part="lr">x:<span class="angl">n</span></span></span></span> ${GRID_OPEN}<span class="script ul" part="ul"></span><span class="script ll" part="ll"></span></span><span class="principal" part="principal"><span class="accent-wrap"><span class="twolet">(I<span class="twolet-second"><span class="accent-wrap"><span class="accent-due"></span>a</span></span>)</span></span></span><span class="scripts right"><span class="script ur" part="ur"></span><span class="script lr" part="lr">x</span></span></span>`,
+    expected: `${GRID_OPEN}<span class="script ul" part="ul"></span><span class="script ll" part="ll"></span></span><span class="principal" part="principal"><span class="accent-wrap"><span class="twolet">(I<span class="twolet-second">A</span>)</span></span></span><span class="scripts right"><span class="script ur" part="ur"></span><span class="script lr" part="lr">x:<span class="angl">n</span></span></span></span> ${GRID_OPEN}<span class="script ul" part="ul"></span><span class="script ll" part="ll"></span></span><span class="principal" part="principal"><span class="accent-wrap"><span class="twolet">(I<span class="twolet-second tight"><span class="accent-wrap"><span class="accent-due"></span>a</span></span>)</span></span></span><span class="scripts right"><span class="script ur" part="ur"></span><span class="script lr" part="lr">x</span></span></span>`,
   },
   {
     family: "premium/reserve/paid-up",
@@ -179,8 +179,9 @@ test('depth: 3000 nested levels stop at the guard instead of overflowing', () =>
   assert.doesNotThrow(() => {
     html = renderTex('\\Ax{'.repeat(3000));
   });
-  assert.equal((html.match(/part="grid"/g) ?? []).length, 201);
+  assert.equal((html.match(/part="grid"/g) ?? []).length, 101);
   assert.ok(html.includes('\\Ax{'), 'the remainder is kept as escaped text');
+  assert.ok(html.includes('Nesting too deep'), 'the guard explains itself in a tooltip');
   assertOnlySpanTags(html);
 });
 

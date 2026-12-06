@@ -121,7 +121,9 @@ properties you can set on `:root` or on a single paragraph:
 :root {
   --act-script-scale: 0.72;   /* corner script size */
   --act-row-offset: 0.4em;    /* clearance above and below */
-  --act-stroke: max(1px, 0.07em); /* angle, roof and bar thickness */
+  --act-stroke: max(1px, 0.065em); /* angle, roof and bar thickness */
+  --act-xh: 1ex;      /* x-height, measured from the host font */
+  --act-cap: 0.72em;  /* cap height, measured from the host font */
 }
 
 aside.summary act-math {
@@ -387,6 +389,8 @@ All components inherit `font-family`, `font-size`, and `color` from their surrou
 | `--act-status-drop` | `0.15` | Baseline of the lower scripts, in em below the principal's baseline. |
 | `--act-row-offset` | `0.36em` | Vertical clearance kept above and below the symbol so the corner scripts never collide with surrounding lines. |
 | `--act-stroke` | `max(1px, 0.065em)` | Line thickness for actuarial angles, roofs, overlines, and continuous bars. |
+| `--act-xh` | `1ex` | x-height of the host face; the element measures it from the font actually used and rewrites this, so angle rules, roofs, tildes, bars and annuity dots clear the letters in any typeface. |
+| `--act-cap` | `0.72em` | Cap height of the host face, measured the same way, for bars and roofs over a capital. |
 | `--act-twolet-kern` | `-0.07em` | Horizontal kerning between letters inside `\twoletsymb` (e.g., `(IA)`). |
 
 Corner scripts sit inside the symbol's own box, so a symbol is taller than a line of text: with

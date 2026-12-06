@@ -54,7 +54,7 @@ test('status: the upper script baseline is set from the rise, not from a fixed r
 test('accents: the annuity-due dots are drawn and anchored to the x-height', () => {
   assert.equal(css.includes('uml'), false, 'no spacing diaeresis glyph remains');
   assert.match(css, /\.accent-due::before,\s*\n?\s*\.accent-due::after/);
-  assert.match(rule('.accent-due'), /vertical-align:\s*calc\(1ex \+ 0\.09em\)/);
+  assert.match(rule('.accent-due'), /vertical-align:\s*calc\(var\(--act-xh\) \+ 0\.09em\)/);
   assert.match(rule('.accent-due'), /left:\s*50%/);
 });
 
@@ -64,10 +64,11 @@ test('angle: the rule rides the x-height and the stroke runs past the baseline',
   // The rule cannot be a border: a border sits on the box top, and the box top
   // of an inline-block lands where the font puts its line box, which in a text
   // face is the x-height itself, so the rule cuts through the letters. The
-  // zero-size marker raises the box top to 1ex plus one \overbarkern, and the
+  // zero-size marker raises the box top to the measured x-height plus one
+  // \overbarkern, and the
   // rule is painted across the box instead.
   assert.match(angl, /line-height:\s*0/);
-  assert.match(angl, /height:\s*calc\(1ex \+ 0\.12em \+ var\(--act-stroke\)\)/,
+  assert.match(angl, /height:\s*calc\(var\(--act-xh\) \+ 0\.12em \+ var\(--act-stroke\)\)/,
     'the box has to end on the enclosed baseline so the stroke can start its tail there');
   assert.match(angl, /background-size:\s*100% var\(--act-stroke\)/);
   assert.equal(/border-top:/.test(angl), false, 'a border follows the font ascent, not the x-height');
@@ -75,7 +76,7 @@ test('angle: the rule rides the x-height and the stroke runs past the baseline',
   assert.ok(marker, '.angl::before rule missing');
   assert.match(marker[1], /width:\s*0/);
   assert.match(marker[1], /height:\s*0/);
-  assert.match(marker[1], /vertical-align:\s*calc\(1ex \+ 0\.12em \+ var\(--act-stroke\)\)/,
+  assert.match(marker[1], /vertical-align:\s*calc\(var\(--act-xh\) \+ 0\.12em \+ var\(--act-stroke\)\)/,
     'the rule must be anchored to the x-height, not to the font ascent');
   const stroke = css.match(/\.angl::after\s*\{([^}]*)\}/);
   assert.ok(stroke, '.angl::after rule missing');
@@ -104,9 +105,9 @@ test('joint rules: a wrapped symbol gets the rule just above the grid', () => {
 test('accents: the paid-up tilde is anchored to the x-height like the bar', () => {
   const tilde = rule('.accent-tilde');
   assert.ok(tilde, '.accent-tilde rule missing');
-  assert.match(tilde, /vertical-align:\s*calc\(1ex \+ 0\.145em\)/);
+  assert.match(tilde, /vertical-align:\s*calc\(var\(--act-xh\) \+ 0\.145em\)/);
   assert.equal(/bottom:\s*0\.245em/.test(css), false, 'the fixed offset from the line box is gone');
-  assert.match(rule('.accent-tilde.cap'), /vertical-align:\s*calc\(0\.72em \+ 0\.125em\)/);
+  assert.match(rule('.accent-tilde.cap'), /vertical-align:\s*calc\(var\(--act-cap\) \+ 0\.125em\)/);
   const glyph = css.match(/\.accent-tilde::before\s*\{([^}]*)\}/);
   assert.ok(glyph, '.accent-tilde::before rule missing');
   assert.match(glyph[1], /content:\s*"~"/);
@@ -134,10 +135,10 @@ test('overline and roof: the rule hangs off the x-height, not the font ascent', 
   assert.equal(css.includes('height: 0.69em'), false, 'the square-roof box that floated a rule above the letters is gone');
   const marker = css.match(/\.roof::before,\s*\n\s*\.overline::before\s*\{([^}]*)\}/);
   assert.ok(marker, '.roof::before / .overline::before rule missing');
-  assert.match(marker[1], /vertical-align:\s*calc\(1ex \+ 0\.12em \+ var\(--act-stroke\)\)/);
+  assert.match(marker[1], /vertical-align:\s*calc\(var\(--act-xh\) \+ 0\.12em \+ var\(--act-stroke\)\)/);
   const cap = css.match(/\.roof\.cap::before,\s*\n\s*\.overline\.cap::before\s*\{([^}]*)\}/);
   assert.ok(cap, 'capital-status rule missing');
-  assert.match(cap[1], /vertical-align:\s*calc\(0\.72em \+ 0\.12em/);
+  assert.match(cap[1], /vertical-align:\s*calc\(var\(--act-cap\) \+ 0\.12em/);
 });
 
 test('roof: the legs splay outwards from the rule instead of running to the baseline', () => {
@@ -153,9 +154,9 @@ test('roof: the legs splay outwards from the rule instead of running to the base
 test('accents: the continuous/premium/paid-up rule follows the glyph, not the line box', () => {
   const bar = rule('.accent-bar');
   assert.ok(bar, '.accent-bar rule missing');
-  assert.match(bar, /vertical-align:\s*calc\(1ex \+ 0\.115em\)/);
+  assert.match(bar, /vertical-align:\s*calc\(var\(--act-xh\) \+ 0\.115em\)/);
   assert.equal(/bottom:\s*0\.89em/.test(css), false, 'the fixed cap-height offset is gone');
-  assert.match(rule('.accent-bar.cap'), /vertical-align:\s*calc\(0\.72em \+ 0\.095em\)/);
+  assert.match(rule('.accent-bar.cap'), /vertical-align:\s*calc\(var\(--act-cap\) \+ 0\.095em\)/);
   const ruleBefore = css.match(/\.accent-bar::before\s*\{([^}]*)\}/);
   assert.ok(ruleBefore, '.accent-bar::before rule missing');
   assert.match(ruleBefore[1], /width:\s*0\.36em/, '\\bar is a fixed-length rule');
@@ -170,6 +171,8 @@ test('custom properties: every documented variable exists with its documented de
     ['--act-status-drop', '0.15'],
     ['--act-row-offset', '0.36em'],
     ['--act-stroke', 'max(1px, 0.065em)'],
+    ['--act-xh', '1ex'],
+    ['--act-cap', '0.72em'],
     ['--act-twolet-kern', '-0.07em'],
   ];
   for (const [name, value] of documented) {

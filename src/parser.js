@@ -8,13 +8,22 @@ export function escapeHtml(str) {
 // Nesting deeper than this is not meaningful actuarial notation, so the
 // remainder is emitted as escaped text instead of recursing into a stack
 // overflow. 3000 nested macros used to throw RangeError.
-const MAX_DEPTH = 200;
+const MAX_DEPTH = 100;
+
+// An unresolvable macro is shown as itself, marked, with a tooltip explaining
+// it: silently dropping it (or printing it as plain text) hides typos.
+function errSpan(content, title) {
+  return `<span class="err" title="${escapeHtml(title)}">${escapeHtml(content)}</span>`;
+}
 
 function readBrace(str, pos) {
   while (pos < str.length && /\s/.test(str[pos])) pos++;
   if (str[pos] !== '{') return null;
   let depth = 0;
   let start = pos + 1;
+  // indexOf is native and finds an unclosed argument in one pass; without it a
+  // pathological input scans its whole tail at every nesting level.
+  if (str.indexOf('}', pos + 1) === -1) return { value: str.slice(start), nextPos: str.length };
   for (let i = pos; i < str.length; i++) {
     if (str[i] === '{') depth++;
     else if (str[i] === '}') {
@@ -33,6 +42,7 @@ function readBracket(str, pos) {
   if (str[scan] !== '[') return null;
   let depth = 0;
   let start = scan + 1;
+  if (str.indexOf(']', scan + 1) === -1) return null;
   for (let i = scan; i < str.length; i++) {
     if (str[i] === '[') depth++;
     else if (str[i] === ']') {
@@ -94,7 +104,7 @@ function renderSymbolGrid({ prefix = '', ul = '', ll = '', principal = '', ur = 
 
 function render(input, depth) {
   if (!input) return '';
-  if (depth > MAX_DEPTH) return escapeHtml(input);
+  if (depth > MAX_DEPTH) return errSpan(input, 'Nesting too deep');
   let out = '';
   let i = 0;
 
@@ -184,6 +194,8 @@ function render(input, depth) {
     }
 
     if (cmd === 'nthtop' || cmd === 'nthbottom') {
+      const star = readStars(input, i);
+      i = star.nextPos;
       const lenOpt = readBracket(input, i);
       if (lenOpt) i = lenOpt.nextPos;
       const numArg = readBrace(input, i);
@@ -208,6 +220,22 @@ function render(input, depth) {
       out += ordMatch[2] === 'top'
         ? `<span class="preced-wrap">${numHtml}${stHtml}</span>`
         : `<span class="preced-wrap">${stHtml}${numHtml}</span>`;
+      continue;
+    }
+
+    // \itop, \iitop and \iiitop are the manual's own spellings of the first,
+    // second and third precedence number over a status (actuarialsymbol.dtx,
+    // table of auxiliary macros). The starred forms only change TeX's vertical
+    // skip, which the browser layout derives from the font instead.
+    const itopMatch = cmd.match(/^(i{1,3})top$/);
+    if (itopMatch) {
+      const star = readStars(input, i);
+      i = star.nextPos;
+      const itopArg = readBrace(input, i);
+      if (itopArg) i = itopArg.nextPos;
+      const numHtml = `<span class="preced-num">${itopMatch[1].length}</span>`;
+      const stHtml = `<span>${render(itopArg?.value || '', depth + 1)}</span>`;
+      out += `<span class="preced-wrap">${numHtml}${stHtml}</span>`;
       continue;
     }
 
@@ -244,6 +272,7 @@ function render(input, depth) {
       px: { sym: 'p', type: 'other' },
       qx: { sym: 'q', type: 'other' },
       Ax: { sym: 'A', type: 'ins' },
+      Bx: { sym: 'B', type: 'ins' },
       Ex: { sym: 'E', type: 'ins' },
       ax: { sym: 'a', type: 'ann' },
       sx: { sym: 's', type: 'ann' },
@@ -288,13 +317,20 @@ function render(input, depth) {
       continue;
     }
 
+    // actuarialsymbol.dtx defines these with \@twoletinssc and
+    // \@twoletannsc: the first letter can carry a bar or an (m) index, and the
+    // annuity pair is kerned by half the insurance kern.
     const twoLetShortcuts = {
       IA: { first: 'I', second: 'A', type: 'ins' },
+      IbA: { first: 'I', second: 'A', type: 'ins', firstAccent: 'bar' },
+      ImA: { first: 'I', second: 'A', type: 'ins', firstSup: '(m)' },
       DA: { first: 'D', second: 'A', type: 'ins' },
-      Ia: { first: 'I', second: 'a', type: 'ann' },
-      Is: { first: 'I', second: 's', type: 'ann' },
-      Da: { first: 'D', second: 'a', type: 'ann' },
-      Ds: { first: 'D', second: 's', type: 'ann' }
+      DbA: { first: 'D', second: 'A', type: 'ins', firstAccent: 'bar' },
+      DmA: { first: 'D', second: 'A', type: 'ins', firstSup: '(m)' },
+      Ia: { first: 'I', second: 'a', type: 'ann', tight: true },
+      Is: { first: 'I', second: 's', type: 'ann', tight: true },
+      Da: { first: 'D', second: 'a', type: 'ann', tight: true },
+      Ds: { first: 'D', second: 's', type: 'ann', tight: true }
     };
 
     if (twoLetShortcuts[cmd]) {
@@ -323,7 +359,14 @@ function render(input, depth) {
       if (accent === 'bar') secondHtml = `<span class="accent-wrap"><span class="accent-bar${barClass(spec.second)}"></span>${spec.second}</span>`;
       if (accent === 'due') secondHtml = `<span class="accent-wrap"><span class="accent-due"></span>${spec.second}</span>`;
 
-      const twoLetHtml = `<span class="twolet">(${spec.first}<span class="twolet-second">${secondHtml}</span>)</span>`;
+      let firstHtml = spec.first;
+      if (spec.firstAccent === 'bar') {
+        firstHtml = `<span class="accent-wrap"><span class="accent-bar${barClass(spec.first)}"></span>${spec.first}</span>`;
+      } else if (spec.firstSup) {
+        firstHtml = `${spec.first}<span class="twolet-sup">${spec.firstSup}</span>`;
+      }
+      const kernClass = spec.tight ? ' tight' : '';
+      const twoLetHtml = `<span class="twolet">(${firstHtml}<span class="twolet-second${kernClass}">${secondHtml}</span>)</span>`;
       out += renderSymbolGrid({
         ll: opt1?.value || '',
         ul: opt2?.value || '',
@@ -369,7 +412,7 @@ function render(input, depth) {
       out += '&infin;';
       continue;
     }
-    out += escapeHtml('\\' + cmd);
+    out += errSpan(`\\${cmd}`, `Unsupported macro \\${cmd}`);
   }
 
   return out;

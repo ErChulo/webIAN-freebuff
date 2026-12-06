@@ -17,6 +17,12 @@ sheet.replaceSync(`
     /* Room kept above and below the symbol so inline text never collides. */
     --act-row-offset: 0.36em;
     --act-stroke: max(1px, 0.065em);
+    /* Ink heights of the host face, in em of this element's font size. The
+       element measures them from the font actually used and overwrites these
+       fallbacks; a face whose ex unit is not its x-height would otherwise drop
+       the angle rule onto the letter it is supposed to clear. */
+    --act-xh: 1ex;
+    --act-cap: 0.72em;
     --act-twolet-kern: -0.07em;
   }
 
@@ -79,6 +85,15 @@ sheet.replaceSync(`
   .twolet-second {
     margin-left: var(--act-twolet-kern);
   }
+  /* \\Ia, \\Is, \\Da and \\Ds are kerned by half the insurance kern. */
+  .twolet-second.tight {
+    margin-left: calc(var(--act-twolet-kern) * 0.5);
+  }
+  /* The (m) index of \\ImA and \\DmA rides above the first letter. */
+  .twolet-sup {
+    font-size: calc(var(--act-script-scale) * 1em);
+    vertical-align: calc(var(--act-script-rise) * 1em);
+  }
 
   /* Actuarial Angle (\\angl). actuarialangle hangs the rule one \overbarkern
      above the enclosed symbol, so it follows the x-height, not the font's
@@ -96,7 +111,7 @@ sheet.replaceSync(`
        top; the height repeats the marker's offset so the box ends exactly on
        the enclosed baseline, which is where the right stroke has to start its
        tail. */
-    height: calc(1ex + 0.12em + var(--act-stroke));
+    height: calc(var(--act-xh) + 0.12em + var(--act-stroke));
     vertical-align: baseline;
     padding: 0 calc(0.14em + var(--act-stroke)) 0 0.04em;
     margin-left: 0.04em;
@@ -110,7 +125,7 @@ sheet.replaceSync(`
     display: inline-block;
     width: 0;
     height: 0;
-    vertical-align: calc(1ex + 0.12em + var(--act-stroke));
+    vertical-align: calc(var(--act-xh) + 0.12em + var(--act-stroke));
   }
   /* The right stroke hangs from the rule down to 0.155em below the enclosed
      baseline, as actuarialangle's vrule does; the box ends on that baseline. */
@@ -128,9 +143,9 @@ sheet.replaceSync(`
   /* Joint overline (\\joint) and joint-status roof (\\overanglebracket /
      \\group). actuarialangle hangs its rule one \\overbarkern above the
      enclosed symbol, so the rule follows the x-height and not the font's
-     ascent: the zero-size marker is raised by 1ex plus that gap, and the
-     content's own line boxes are zero-height so nothing else lifts the top of
-     the box above the marker. */
+     ascent: the zero-size marker is raised by the measured x-height plus that
+     gap, and the content's own line boxes are zero-height so nothing else
+     lifts the top of the box above the marker. */
   .roof,
   .overline {
     position: relative;
@@ -149,7 +164,7 @@ sheet.replaceSync(`
     display: inline-block;
     width: 0;
     height: 0;
-    vertical-align: calc(1ex + 0.12em + var(--act-stroke));
+    vertical-align: calc(var(--act-xh) + 0.12em + var(--act-stroke));
   }
   .roof::after,
   .overline::after {
@@ -189,7 +204,7 @@ sheet.replaceSync(`
      height, the way \\overbracket follows the box it covers. */
   .roof.cap::before,
   .overline.cap::before {
-    vertical-align: calc(0.72em + 0.12em + var(--act-stroke));
+    vertical-align: calc(var(--act-cap) + 0.12em + var(--act-stroke));
   }
   /* Wrapped around a whole symbol the rule rides the grid's padding box, a row
      offset above the ink; drop it to the usual clearance above the top script
@@ -248,10 +263,10 @@ sheet.replaceSync(`
     width: 0;
     height: 0;
     left: 50%;
-    vertical-align: calc(1ex + 0.145em);
+    vertical-align: calc(var(--act-xh) + 0.145em);
     pointer-events: none;
   }
-  .accent-tilde.cap { vertical-align: calc(0.72em + 0.125em); }
+  .accent-tilde.cap { vertical-align: calc(var(--act-cap) + 0.125em); }
   .accent-tilde::before {
     content: "~";
     position: absolute;
@@ -281,10 +296,10 @@ sheet.replaceSync(`
     width: 0;
     height: 0;
     left: 50%;
-    vertical-align: calc(1ex + 0.115em);
+    vertical-align: calc(var(--act-xh) + 0.115em);
     pointer-events: none;
   }
-  .accent-bar.cap { vertical-align: calc(0.72em + 0.095em); }
+  .accent-bar.cap { vertical-align: calc(var(--act-cap) + 0.095em); }
   .accent-bar::before {
     content: "";
     position: absolute;
@@ -307,7 +322,7 @@ sheet.replaceSync(`
     width: 0;
     height: 0;
     left: 50%;
-    vertical-align: calc(1ex + 0.09em);
+    vertical-align: calc(var(--act-xh) + 0.09em);
     pointer-events: none;
   }
   .accent-due::before,
@@ -326,6 +341,13 @@ sheet.replaceSync(`
      \Lx and \Dx. Sans and mono text faces rarely carry the script characters,
      so the principal cell borrows the math face the platform ships, in the
      order that matches the LaTeX shapes most closely. */
+  /* An unsupported macro is marked where it stands, with its name in a
+     tooltip, so a typo in a status is visible in the preview. */
+  .err {
+    color: #c9504a;
+    text-decoration: underline dotted;
+    text-underline-offset: 2px;
+  }
   .life-script {
     font-family: "Latin Modern Math", "STIX Two Math", "Cambria Math",
       "DejaVu Math TeX Gyre", "Noto Sans Symbols 2", "DejaVu Sans", serif;

@@ -1,12 +1,61 @@
 import { sheet } from './styles.js';
 import { escapeHtml, renderTex } from './parser.js';
 
+// Text faces disagree about what 1ex means: some report the x-height, others a
+// fraction of the em taken from a substituted fallback font. The angle rule,
+// the roof and every accent hang from the ink of the letter actually drawn, so
+// each element measures the host face once and publishes the two heights as
+// --act-xh and --act-cap, in em of its own font size. The stylesheet keeps 1ex
+// and 0.72em as fallbacks for when canvas metrics are unavailable.
+const inkCache = new Map();
+let inkCanvas;
+
+function measureInk(font, glyph, fontSize) {
+  try {
+    inkCanvas ||= document.createElement('canvas');
+    const ctx = inkCanvas.getContext('2d');
+    if (!ctx) return null;
+    ctx.font = font;
+    const ascent = ctx.measureText(glyph).actualBoundingBoxAscent;
+    if (!Number.isFinite(ascent) || ascent <= 0) return null;
+    return ascent / fontSize;
+  } catch {
+    return null;
+  }
+}
+
+function publishInkMetrics(el) {
+  try {
+    const cs = getComputedStyle(el);
+    const size = parseFloat(cs.fontSize);
+    if (!Number.isFinite(size) || size <= 0) return;
+    const font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    let metrics = inkCache.get(font);
+    if (!metrics) {
+      metrics = { xh: measureInk(font, 'x', size), cap: measureInk(font, 'H', size) };
+      inkCache.set(font, metrics);
+    }
+    if (metrics.xh) el.style.setProperty('--act-xh', `${metrics.xh.toFixed(4)}em`);
+    if (metrics.cap) el.style.setProperty('--act-cap', `${metrics.cap.toFixed(4)}em`);
+  } catch {
+    /* no canvas: the stylesheet falls back to 1ex and 0.72em */
+  }
+}
+
 class BaseActuarialElement extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: 'open' }).adoptedStyleSheets = [sheet];
   }
-  connectedCallback() { this.render(); }
+  connectedCallback() {
+    publishInkMetrics(this);
+    this.render();
+    // A webfont arrives after the first render; measure again once it is in.
+    document.fonts?.ready?.then(() => {
+      inkCache.clear();
+      publishInkMetrics(this);
+    });
+  }
   attributeChangedCallback() { this.render(); }
 }
 
@@ -131,6 +180,11 @@ function createShorthand(principalChar, defaultAccent = '') {
 
 export class ActMath extends BaseActuarialElement {
   connectedCallback() {
+    publishInkMetrics(this);
+    document.fonts?.ready?.then(() => {
+      inkCache.clear();
+      publishInkMetrics(this);
+    });
     this.render();
     if (!this._observer) {
       this._observer = new MutationObserver(() => this.render());

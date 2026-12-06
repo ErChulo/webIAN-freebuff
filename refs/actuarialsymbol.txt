@@ -1,0 +1,1500 @@
+        Actuarial symbols of life contingencies
+             and financial mathematics∗
+                              David Beauchemin
+                        david.beauchemin.5@ulaval.ca
+                               Vincent Goulet†
+                        vincent.goulet@act.ulaval.ca
+
+                                      June 13, 2019
+
+
+                                            Abstract
+           The package actuarialsymbol provides facilities to compose actuar-
+       ial symbols of life contingencies and financial mathematics charac-
+       terized by subscripts and superscripts on both sides of a principal
+       symbol. The package also features commands to easily and con-
+       sistently position precedence numbers above or below statuses in
+       symbols for multiple lives contracts.
+           Since actuarial notation can get quite involved, the package de-
+       fines a number of shortcut macros to ease entry of the most common
+       elements. Appendix A lists the commands to typeset a large selection
+       of life contingencies symbols.
+
+
+Contents
+1    Introduction                                                               2
+
+2    For the impatient                                                          4
+
+3    Package features                                                           4
+     3.1 Actuarial symbol . . . . . . . . . . . . . . . . . . . . . . . . .     4
+     3.2 Two-letter principal symbols . . . . . . . . . . . . . . . . . .       6
+     3.3 Precedence numbers . . . . . . . . . . . . . . . . . . . . . . .       6
+    ∗ This document corresponds to actuarialsymbol v1.1, dated 2019/06/13.
+    † École d’actuariat, Université Laval
+
+
+
+                                               1
+4   Shortcuts                                                                  8
+    4.1 Basic symbols of life tables, insurance and annuities . . . . .        8
+    4.2 Symbols for premiums, reserves and paid-up insurance . .              10
+    4.3 Auxiliary symbols . . . . . . . . . . . . . . . . . . . . . . . . .   10
+    4.4 Symbols for varying benefit insurance and annuities . . . .           11
+    4.5 First, second and third precedence . . . . . . . . . . . . . . .      11
+
+5   Package options                                                           13
+
+A Comprehensive life contingencies symbol list                                14
+
+B Implementation                                                              27
+  B.1 Required packages . . . . . . . . . . . . . . . . . . . . . . . .       27
+  B.2 Package options . . . . . . . . . . . . . . . . . . . . . . . . . .     27
+  B.3 Actuarial symbol . . . . . . . . . . . . . . . . . . . . . . . . .      27
+      B.3.1 User level and parsing commands . . . . . . . . . . .             27
+      B.3.2 Symbol construction . . . . . . . . . . . . . . . . . . .         28
+      B.3.3 Shortcuts for basic symbols of life tables, insurance
+             and annuities . . . . . . . . . . . . . . . . . . . . . . .      30
+      B.3.4 Shortcuts for premiums, reserves and paid-up insur-
+             ance . . . . . . . . . . . . . . . . . . . . . . . . . . . .     31
+      B.3.5 Shortcuts for auxiliary symbols . . . . . . . . . . . . .         31
+  B.4 Two-letter symbols . . . . . . . . . . . . . . . . . . . . . . . .      32
+  B.5 Precedence numbers . . . . . . . . . . . . . . . . . . . . . . .        32
+      B.5.1 User level lengths and commands . . . . . . . . . . .             33
+      B.5.2 Number and status positioning . . . . . . . . . . . . .           33
+      B.5.3 Shortcuts and aliases . . . . . . . . . . . . . . . . . . .       34
+
+References                                                                    36
+
+Version history                                                               36
+
+
+1    Introduction
+Actuaries denote various quantities of life contingencies like present values
+of life insurances and life annuities, annual premiums, or reserves using
+a whole array of symbols. The highly descriptive, yet compact, notation
+was standardized as far back as in 1898 (Wolthuis, 2004). Figure 1 shows a
+creative use of the notation by the graduating class of 1972 in Actuarial
+Science at Université Laval.
+
+
+                                       2
+Figure 1: “Actuariat” (French for Actuarial Science) written using actuarial
+symbols on the 1972 graduating class mosaic at Université Laval
+
+
+    Bowers et al. (1997, Appendix 4) offer an excellent overview of the
+composition rules for symbols of actuarial functions. In a nutshell, a
+principal symbol, say S, is combined with auxiliary symbols positioned in
+subscript or in superscript, to the left or to the right. Schematically, we
+thus have:
+                                 II       IV
+                                      S                                   (1)
+                                  I       III
+
+    The principal symbol is in general a single letter. The letter may
+be “accented” with a bar ( Ā), double dots (ä) or a circle (e̊). When
+the principal symbol consists of two letters, they are grouped between
+parentheses, as in ( IA) or ( DĀ). Most commonly, there are alphanumeric
+statuses in the lower-right position III . Numerals can be placed above or
+below the individual statuses to show the order of failure; we will refer
+to these numerals as precedence numbers. Otherwise, auxiliary symbols
+appear lower-left I , upper-left II and upper-right IV , in that order of
+frequency.
+    Symbols for benefit premiums (P), reserves (V) and amount of reduced
+paid-up insurance (W), are combined with benefit symbols unless the
+benefit is a level unit insurance payable at the end of the year of death. In
+such cases, we have the following symbol structure (replace P by V or W
+as needed):
+                             II      IV           
+                                P          S III                          (2)
+                           I
+
+    Perhaps the most commonly used auxiliary symbol not readily avail-
+able in LATEX is the “angle” denoting a duration n, as in n . The package
+actuarialangle (Goulet, 2017) provides commands to create this symbol, as
+
+
+
+                                      3
+         well as an overhead angle bracket1 (or “roof”) used to emphasize the joint
+         status when ambiguity is possible: xy . This package is imported at load
+         time by actuarialsymbol.
+             The package actuarialsymbol provides a generic command to position
+         all subscripts and superscripts easily and consistently around a principal
+         symbol; a command to create two-letter symbols; and two commands to
+         position precedence numbers above and below statuses. Since entering
+         actuarial symbols can get quite involved, the package also defines a
+         number of shortcuts to create the most common actuarial functions of
+         financial mathematics and life contingencies.
+
+
+         2     For the impatient
+         The hurried reader may jump to section 4 for tables of shortcut macros
+         defined by the package, and to Appendix A for a comprehensive list
+         of symbols of life contingencies along with the LATEX code to compose
+         them with actuarialsymbol loaded. That said, in our highly biased view, it
+         remains worth reading along the fine documentation below.
+
+
+         3     Package features
+         This section describes the generic commands provided by the package to
+         compose actuarial symbols. On a daily basis, one should use the shortcuts
+         of section 4 to ease entry of symbols.
+
+         3.1    Actuarial symbol
+\actsymb The generic command \actsymb typesets a principal symbol with sur-
+         rounding subscripts and superscripts. Its syntax is somewhat unusual
+         for LATEX, but it serves well the natural order of the building blocks of a
+         symbol and their relative prevalence:
+
+                \actsymb[hlli][huli]{hsymboli}{hlri}[huri]
+
+         Above, hlli identifies the auxiliary symbol in the lower left subscript
+         position I (following the notation in the schematic representation (1));
+         huli is the upper left superscript II ; hsymboli is the principal symbol S;
+         hlri is the lower right subscript III ; huri is the upper right superscript
+             1 Starting with version 2.0 dated 2017/04/10.
+
+
+
+                                                     4
+ IV . The principal symbol and the right subscript are required, the other
+arguments are optional.
+ \actsymb{A}{x}                         Ax
+ \actsymb[n]{A}{x}                      n Ax
+ \actsymb[n][2]{A}{x}                   2
+                                        n Ax
+ \actsymb[n][2]{A}{x}[(m)]              2 (m)
+                                        n Ax
+
+   The command actually supports one more optional argument, for
+composing symbols for premiums, reserves and paid-up insurance. The
+extended command
+
+     \actsymb[hlli][huli][hPi]{hsymboli}{hlri}[huri]
+puts symbol hPi outside the parentheses in the schematic representation
+(2).
+ \actsymb[][][P]{\bar{A}}{x:\angln}                   P( Ā x:n )
+                                                           {1}
+ \actsymb[k][][V]{\bar{A}}{x}[\{1\}]                  kV      ( Ā x )
+ \actsymb[k][][\bar{W}]{\bar{A}}{x}                   k W̄ ( Ā x )
+
+Remark. TEX adjusts the position of a subscript downward when a super-
+script is present:
+                               A x A2x .
+The package maintains this behaviour. Therefore, entering the symbols
+above using the standard operators ^ and _ or with \actsymb yields the
+same result.
+
+ A_x \quad A_x^2                                      Ax      A2x
+ \actsymb{A}{x} \quad \actsymb{A}{x}[2]               Ax      A2x
+Furthermore, the package ensures that the left and right subscripts, when
+both present, are at the same level, something common ad hoc construc-
+tions do not provide.
+
+ {}_tA_x \quad {}_tA_x^2                                            2
+                                                      t Ax       t Ax
+                                                                    2
+ \actsymb[t]{A}{x} \quad \actsymb[t]{A}{x}[2]         t Ax       t Ax
+
+In symbols for premiums, reserves and paid-up insurance, subscripts and
+superscripts are aligned only around symbol hPi. Authors who would
+prefer a uniform subscript position throughout their document can load the
+package subdepth (Robertson, 2007).
+
+                                    5
+             3.2   Two-letter principal symbols
+\twoletsymb Entering two-letter principal symbols like ( DA) as $(DA)$ results in letters
+             that are too distant from one another: ( DA). To unify presentation, the
+             package provides the command
+
+                   \twoletsymb[hlengthi]{hsymbol_1i}{hsymbol_2i}
+
+             to group hsymbol_1i and hsymbol_2i between parentheses with kerning2
+             reduced by length \twoletkern (see below). One can also reduce spacing
+             by hlengthi for a specific symbol.
+
+               \twoletsymb{\bar{D}}{\bar{A}}   ( D̄Ā)
+               \twoletsymb{I}{\ddot{a}}        ( Iä)
+               \twoletsymb[0.8pt]{I}{\ddot{a}} ( Iä)
+
+                We expect authors to use \twoletsymb to define commands, not di-
+            rectly in equations. The package already defines a number of shortcuts
+            for the main two-letter actuarial symbols; see section 4.
+\twoletkern     The standard kerning between mathematical symbols defined with
+            \twoletsymb is reduced by the length \twoletkern, by default 0.1em. This
+            value can be changed as usual using \setlength.
+
+             3.3   Precedence numbers
+    \nthtop Precedence numbers appear above or below individual statuses in the
+   \nthtop* right subscript III of a symbol. The commands
+
+                   \nthtop[hlengthi]{hnumberi}{hstatusi}
+                   \nthtop*[hlengthi]{hnumberi}{hstatusi}
+
+             put a precedence hnumberi above a hstatusi, smashed so that the apparent
+             height of the status is its normal height. With \nthtop, the spacing
+             between the precedence number and the status is a constant \nthtopsep
+             (see below). This can result in precedence numbers placed at different
+             heights if one status contains a horizontal rule.
+
+               \actsymb{A}{\nthtop{1}{x}:\angln}                                A 1x:n
+                                                                                     1
+               \actsymb{A}{x:\nthtop{1}{\angln}}                                A x: n
+                                                                                         2
+               \actsymb{A}{\nthtop{1}{x}y:\nthtop{2}{\angln}}                   A 1xy: n
+                2 Spacing adjustment between the characters.
+
+
+
+
+                                                       6
+              Conversely, \nthtop* always leaves enough space \nthtopskip for inter-
+              vening horizontal rules, resulting in vertically aligned precedence num-
+              bers.
+
+               \actsymb{A}{\nthtop*{1}{x}:\angln}                                 A 1x:n
+               \actsymb{A}{x:\nthtop*{1}{\angln}}                                 A x: n1
+               \actsymb{A}{\nthtop*{1}{x}y:\nthtop*{2}{\angln}}                   A 1xy: n2
+
+           The optional argument hlengthi changes the default spacing for one sym-
+           bol. The package also defines shortcuts for first, second and third top
+           precedence; see section 4.
+\nthbottom     In the same vein as the above two commands,
+\nthbottom*
+                   \nthbottom[hlengthi]{hnumberi}{hstatusi}
+                   \nthbottom*[hlengthi]{hnumberi}{hstatusi}
+
+              put a precedence hnumberi below a hstatusi. With \nthbottom the spacing
+              between the status and the number is a constant \nthbottomsep, whereas
+              with \nthbottom* enough spacing \nthbottomskip is left to bottom align
+              the precedence numbers. The * variant is most useful in cases involving
+              more than one bottom precedence numbers and statuses with descenders.
+
+               \actsymb{A}{\nthtop{3}{x}%
+                           \nthbottom{1}{y}\nthbottom{2}{z}}                      A 3xyz
+                                                                                      12
+               \actsymb{A}{\nthtop{3}{x}%
+                           \nthbottom*{1}{y}\nthbottom*{2}{z}}                    A 3xyz
+                                                                                      12
+
+              The optional argument hlengthi changes the default spacing for one symbol.
+              The package also defines shortcuts for first, second and third bottom
+              precedence; see section 4.
+
+              Remark. The fact that top precedence numbers have zero height means
+              they will clash with a right superscript IV :
+                                                                         (m)
+               \actsymb{A}{\nthtop{1}{x}:\angln}[(m)]                  A 1x:n
+
+              In such rare circumstances, one needs to insert a strut (an invisible vertical
+              rule) in the subscript to push it downward as needed:
+
+               \actsymb{A}{\rule{0pt}{2.3ex}%                            (m)
+                                                                       A1
+                           \nthtop{1}{x}:\angln}[(m)]                    x:n
+
+
+
+
+                                                    7
+                 This remark also applies to bottom precedence numbers in inline formulas
+                 or multiline equations.
+
+    \nthtopsep    The constant spacing between a top precedence number and the sta-
+   \nthtopskip tus underneath when using \nthtop is \nthtopsep, by default 0.18em.
+ \nthbottomsep The constant height of top precedence numbers when using \nthtop* is
+\nthbottomskip achieved by setting the baseline skip to \nthtopskip, by default 0.64em.
+                     Similarly, the constant spacing between a bottom precedence num-
+                 ber and the status above when using \nthbottom is \nthbottomsep, by
+                 default 0.18em, and the constant height of bottom precedence num-
+                 bers when using \nthbottom* is achieved by setting the baseline skip
+                 to \nthbottomskip, by default 0.82em.
+                     These values can be changed as usual using \setlength.
+
+
+                 4     Shortcuts
+                 Composing actuarial symbols from scratch using \actsymb can easily get
+                 quite involved. For this reason, the package defines a large number of
+                 shortcut macros to ease entry of the most common symbols. We encourage
+                 authors to define their own shortcuts for cases we did not consider. The
+                 package provides powerful facilities to define shortcuts.
+
+                 4.1   Basic symbols of life tables, insurance and annuities
+               Table 1 lists shortcuts to compose complete symbols of life tables and
+               benefits of insurance and annuities. For space considerations only the
+               mandatory arguments are given, but it should be noted that all commands
+               of Table 1 accept the optional arguments hlli, huli and huri of \actsymb.
+                   One will note that shortcuts for insurance benefits come in two variants:
+               one for the benefit payable at the end of the year of death (standard
+               shortcut) and one for the benefit payable at the time of death (* variant).
+               Shortcuts for annuity benefits have three variants: payable at the end of
+               the period (standard), continuously (* variant) and at the beginning of the
+               period (** variant).
+    \@actinssc     One may define additional shortcut macros similar to those of Table 1
+    \@actannsc using the internal commands
+  \@actothersc
+                       \@actinssc{hsymboli}
+                       \@actannsc{hsymboli}
+                       \@actothersc{hsymboli}
+
+
+                                                     8
+Table 1: Shortcuts for life table, insurance and annuity symbols. All
+commands accept the optional arguments hlli, huli and huri of \actsymb.
+                Definition          Example                   Output
+                \lx{hagei}          \lx{x}                    `x
+                \Lx{hagei}          \Lx{x}                    Lx †
+                \dx{hagei}          \dx[n]{x}                 n dx
+
+                                                              n Dx
+                \Dx{hagei}          \Dx[n]{x}                       †
+
+                \px{hagei}          \px[t]{x}                 t px
+                \qx{hagei}          \qx[t]{x}                 t qx
+                \eringx{hlri}       \eringx{x:\angln}         e̊x:n
+                \Ax{hlri}           \Ax{x:\angln}             A x:n
+                \Ax*{hlri}          \Ax*{x:\angln}            Ā x:n
+                \Ex{hlri}           \Ex[n]{x}                 n Ex
+
+                \ax{hlri}           \ax{x:\angln}             a x:n
+                \ax*{hlri}          \ax*{x:\angln}            ā x:n
+                \ax**{hlri}         \ax**{x:\angln}           ä x:n
+                \sx{hlri}           \sx{x:\angln}             s x:n
+                \sx*{hlri}          \sx*{x:\angln}            s̄ x:n
+                \sx**{hlri}         \sx**{x:\angln}           s̈ x:n
+                \aringx{hlri}       \aringx{x:\angln}         å x:n
+  † Calligraphic letters obtained using \mathcal. These specific versions of L and D
+
+require the package rsfso (Sharpe, 2015). Standard versions are L and D.
+
+
+Command \@actinssc automatically provides the two shortcuts for in-
+surance benefits, command \@actannsc provides the three shortcuts for
+annuity benefits and command \@actothersc provides a single shortcut
+for hsymboli.
+    For example, the package defines the shortcut \px with the equivalent
+of
+
+ \newcommand{\px}{\@actothersc{p}}
+
+shortcuts \Ax and \Ax* with
+
+ \newcommand{\Ax}{\@actinssc{A}}
+
+                                           9
+              and shortcuts \ax, \ax* and \ax** with
+               \newcommand{\ax}{\@actannsc{a}}
+              Remark. When used in the preamble of a document, the above commands
+              need to be protected by a \makeatletter . . . \makeatother pair since they
+              make use of the reserved character @. Therefore, to define shortcuts, say,
+              \Bx and \Bx* to the imaginary benefits B and B̄, one would write in the
+              preamble
+               \makeatletter
+               \newcommand{\Bx}{\@actinssc{B}}
+               \makeatother
+
+              4.2   Symbols for premiums, reserves and paid-up insurance
+             Symbols for premiums, reserves and paid-up insurance come in two main
+             variants: without an explicit benefit between parentheses for insurances
+             payable at the end of the year of death, and with the type of benefit
+             specified for all other insurances and annuities.
+                 Table 2 lists two sets of shortcuts to compose symbols for premiums,
+             reserves and paid-up insurance. Shortcuts from the first set take in
+             mandatory argument the content of the hlri subscript of actuarial symbols.
+             Those from the second set require a complete benefit symbol in argument.
+             One may use the shortcuts of Table 1 to this effect. Again, only the
+             mandatory arguments are given in the table, but all commands accept the
+             optional arguments hlli, huli and huri of \actsymb.
+\@actpremres     The package eases definition of additional shortcut macros similar to
+             the second set of Table 2 using the internal command
+                    \@actpremres{hPi}
+              It defines shortcuts for discrete (default) or continuous (* variant) premi-
+              ums, reserves and paid-up insurance. For example, the package defines
+              shortcuts \premium and \premium* with the equivalent of
+               \newcommand{\premium}{\@actpremres{P}}
+              The remark at the end of section 4.1 also applies here.
+
+              4.3   Auxiliary symbols
+              Table 3 lists shortcuts for a few common auxiliary symbols used in the
+              lower right subscript III .
+
+                                                  10
+               Table 2: Shortcuts for premiums, reserves and paid-up insurance. All
+               commands accept the optional arguments hlli, huli and huri of \actsymb.
+                Definition              Example                              Output
+                \Px{hlri}               \Px[h]{x}                            h Px
+                \Vx{hlri}               \Vx[k]{x}                            k Vx
+                \Wx{hlri}               \Wx[k]{x}                            k Wx
+
+                \premium{hbenefiti}     \premium[t]{\Ax*{x}}                 t P ( Ā x )
+                \premium*{hbenefiti}    \premium*[t]{\Ax*{x:\angln}}         t P̄ ( Ā x:n )
+                \reserve{hbenefiti}     \reserve[t]{\ax**{x}}                t V ( ä x )
+                \reserve*{hbenefiti}    \reserve*[t]{\ax*{x}}                t V̄ ( ā x )
+                \paidup{hbenefiti}      \paidup[k]{\Ax*{x}}                  k W ( Ā x )
+                \paidup*{hbenefiti}     \paidup*[k][h]{\Ax*{x}}              h W̄ ( Ā )
+                                                                             k        x
+
+
+
+               4.4   Symbols for varying benefit insurance and annuities
+              Table 4 lists shortcuts for common two-letter symbols of varying benefit
+              insurance and annuities. These shortcuts can be used as principal symbol
+              in \actsymb or in the commands of Table 1.
+\@twoletinssc     One may define additional shortcuts for two-letter insurance and
+\@twoletannsc annuity benefit symbols using the internal commands
+
+                     \@twoletinssc[hlengthi]{hsymbol_1i}{hsymbol_2i}
+                     \@twoletannsc[hlengthi]{hsymbol_1i}{hsymbol_2i}
+
+               These commands are similar to those of section 4.1: \@twoletinssc pro-
+               vides two shortcuts (standard and * variant), whereas \@twoletannsc
+               provides three (standard, * and ** variants).
+
+               4.5   First, second and third precedence
+               Table 5 lists shortcuts and aliases for the first, second and third precedence
+               numbers, top and bottom. These shortcuts can be used in auxiliary
+               symbols in \actsymb or in the commands of Table 1.
+
+
+
+
+                                                    11
+                    Table 3: Shortcuts for auxiliary symbols
+Definition                              Example                     Output
+\term{hagei}{hdurationi}                \Ax{\term{x}{n}}               A 1x:n
+\termxn                                 \Ax{\termxn}                   A 1x:n
+                                                                             1
+\pureendow{hagei}{hdurationi}           \Ax{\pureendow{x}{n}}          A x: n
+                                                                             1
+\pureendowxn                            \Ax{\pureendowxn}              A x: n
+\endow{hagei}{hdurationi}               \ax**{\endow{x}{n}}            ä x:n
+\endowxn                                \ax**{\endowxn}                ä x:n
+\joint{hagesi}†                         \Ax*{\joint{xy}z}              Ā xyz
+ † Alias for \overline.
+
+
+
+
+     Table 4: Shortcuts for varying benefit insurance and annuities
+             Definition    Output            Definition   Output
+             \IA           ( IA)             \DA          ( DA)
+             \IA*          ( IĀ)            \DA*         ( DĀ)
+             \IbA          ( ĪA)            \DbA         ( D̄A)
+             \IbA*         ( ĪĀ)           \DbA*        ( D̄Ā)
+             \ImA          ( I (m)A )        \DmA         ( D (m)A )
+             \ImA*         ( I (m)Ā)        \DmA*        ( D (m)Ā)
+             \Ia           ( Ia)             \Da          ( Da)
+             \Ia*          ( I ā)           \Da*         ( Dā)
+             \Ia**         ( I ä)           \Da**        ( Dä)
+             \Is           ( Is)             \Ds          ( Ds)
+             \Is*          ( Is̄)            \Ds*         ( Ds̄)
+             \Is**         ( Is̈)            \Ds**        ( Ds̈)
+
+
+
+
+                                        12
+         Table 5: Shortcuts and aliases for precedence numbers
+      Definition                  Alias                    Output
+      \firsttop{hstatusi}         \itop{hstatusi}          A 1x:n
+      \secondtop{hstatusi}        \iitop{hstatusi}         A x2yz
+      \thirdtop{hstatusi}         \iiitop{hstatusi}        A xy3z
+
+      \firsttop*{hstatusi}        \itop*{hstatusi}         A 1x:n
+      \secondtop*{hstatusi}       \iitop*{hstatusi}        A x2yz
+      \thirdtop*{hstatusi}        \iiitop*{hstatusi}       A xy3z
+
+      \firstbottom{hstatusi}      \ibottom{hstatusi}       A xyz
+                                                             1
+      \secondbottom{hstatusi}     \iibottom{hstatusi}      A xyz
+                                                             2
+      \thirdbottom{hstatusi}      \iiibottom{hstatusi}     A xyz
+                                                                 3
+      \firstbottom*{hstatusi}     \ibottom*{hstatusi}      A xyz
+                                                             1
+      \secondbottom*{hstatusi}    \iibottom*{hstatusi}     A xyz
+                                                             2
+      \thirdbottom*{hstatusi}     \iiibottom*{hstatusi}    A xyz
+                                                                 3
+
+
+
+5   Package options
+The package offers two options to control the placement of precedence
+numbers:
+
+alignpreced always align top and bottom precedence numbers; makes
+ \nthtop and \nthbottom equivalent to \nthtop* and \nthbottom*, re-
+ spectively;
+
+compactpreced always put precedence numbers close to the correspond-
+ ing statuses; makes \nthtop* and \nthbottom* equivalent to \nthtop
+ and \nthbottom, respectively.
+
+Option alignpreced can be useful to simplify entry of uniformly posi-
+tioned precedence numbers. On the other hand, option compactpreced
+is merely included as a complement to alignpreced. We do not recom-
+mended — nor see a reason — to use it as it basically renders inoperative
+commands \nthtop* and \nthbottom*.
+
+
+                                   13
+A         Comprehensive life contingencies symbol list
+This appendix was inspired by Trivedi (2004). The title is a nod to the
+immensely useful Comprehensive LATEX Symbol List of Pakin (2015).
+    The table below contains all the life contingencies symbols listed in
+Appendix 3 of Bowers et al. (1997) along with the code to compose them
+with actuarialsymbol (and therefore actuarialangle) loaded. Often times
+there are various ways to obtain a symbol; we tried to always present
+the most compact and legible option. Not all symbols require features of
+actuarialsymbol.
+    Calligraphic letters are typeset using \mathcal. The specific versions
+of L and D that appear in this table require the package rsfso (Sharpe,
+2015), which is not loaded by actuarialsymbol. Standard versions of the
+calligraphic letters are L and D. See Table 299 of Pakin (2015) for other
+options.
+
+ Symbol            Code to compose the symbol
+ a                 a
+ a( x )            a(x)
+ ax                a_x
+ aK                \ax{\angl{K}}
+ ā n              \ax*{\angln}
+ ā Pt             \ax*{P_t}
+ ā T              \ax*{\angl{T}}
+ ā x              \ax*{x}
+ ārh              \ax*{r}[h]
+ āix+t            \ax*{x + t}[i]
+ ārx+t            \ax*{x + t}[r]
+ ä K+1            \ax**{\angl{K + 1}}
+    (m)
+ ä x              \ax**{x}[(m)]
+    (m)
+ å x              \aringx{x}[(m)]
+    {m}
+ ä x              \ax**{x}[\{m\}]
+ j ä x            \ax**[j]{x}
+ ∗ ä x            \ax**[*]{x}
+ a x:n             \ax{\endowxn}
+
+
+                                   14
+Symbol        Code to compose the symbol
+ā x:n        \ax*{\endowxn}
+ä x:n        \ax**{\endowxn}
+  (m)
+ä x:n        \ax**{\endowxn}[(m)]
+   (m)
+å x:n        \aringx{\endowxn}[(m)]
+   {m}
+ä x:n        \ax**{\endowxn}[\{m\}]
+ā x:n        \ax*{\joint\endowxn}
+2 ā          \ax*[][2]{\endowxn}
+     x:n
+
+n| a x        \ax[n|]{x}
+n| ā x       \ax*[n|]{x}
+n| ä x       \ax**[n|]{x}
+       (m)
+n| x
+    ä        \ax**[n|]{x}[(m)]
+ā1xy|z       \ax*{xy|z}[1]
+   (m)
+ä xy         \ax**{xy}[(m)]
+ä xy:n       \ax**{xy:\angln}
+2 ä          \ax**[][2]{xy:\angln}
+     xy:n
+ā x|y        \ax*{x|y}
+ā x1 x2 x3   \ax*{\joint{x_1 x_2 x_3}}
+( aA)( x )    \twoletsymb[0.6pt]{a}{A}(x)
+( aA)t        \twoletsymb[0.6pt]{a}{A}_t
+( aC )t       \twoletsymb[0.3pt]{a}{C}_t
+( aF )t       \twoletsymb[0.6pt]{a}{F}_t
+( aU )t       \twoletsymb[0.6pt]{a}{U}_t
+( aV )( x )   \twoletsymb[0.6pt]{a}{V}(x)
+( aV )t       \twoletsymb[0.6pt]{a}{V}_t
+A(h)          A(h)
+At            A_t
+Ax            \Ax{x}
+Ā x          \Ax*{x}
+   (m)
+Ax            \Ax{x}[(m)]
+ĀPR
+   x          \Ax*{x}[\text{PR}]
+A 1x:n        \Ax{\termxn}
+
+
+                              15
+Symbol        Code to compose the symbol
+A x:n         \Ax{\endowxn}
+Ā x:n        \Ax*{\endowxn}
+      1
+A x: n        \Ax{\pureendowxn}
+j Ax          \Ax[j]{x}
+∗ Ax          \Ax[*]{x}
+Ā 1x:n       \Ax*{\termxn}
+Ã 1x:n       \actsymb{\tilde{A}}{\termxn}
+2A 1          \Ax[][2]{\pureendowxn}
+     x: n
+2 A1          \Ax[][2]{\termxn}
+   x:n
+
+m| Ā x       \Ax*[m|]{x}
+m|n Ā x      \Ax*[m|n]{x}
+A xy          \Ax{xy}
+A xy          \Ax{\joint{xy}}
+   (m)
+A xy          \Ax{xy}[(m)]
+Ā x2y        \Ax*{x\iitop{y}}
+Ā 1xy        \Ax*{\itop{x}y}
+A xy:n        \Ax{xy:\angln}
+    1
+Ā xy:n       \Ax*{\itop{\joint{xy}}:\angln}
+2A            \Ax[][2]{xy:\angln}
+     xy:n
+Āwx2y        \Ax*{wx\iitop{y}}
+Ā x1 x2 x3   \Ax*{\joint{x_1 x_2 x_3}}
+k AS          \actsymb[k]{\mathit{AS}}{}
+k AS          \actsymb[k]{\widehat{\mathit{AS}}}{}
+  c
+( AS) x+h     \twoletsymb[0pt]{A}{S}_{x + h}
+(AAI )        (\mathit{AAI})
+β             \beta
+β̄            \bar{\beta}
+Γ(α)          \Gamma(\alpha)
+b(u)          b(u)
+bj            b_j
+bt            b_t
+
+
+                               16
+Symbol       Code to compose the symbol
+b f (t)      b_f(t)
+Bt           B_t
+B̂x+k        \hat{B}_{x + k}
+  (3)
+B̂x+t        \hat{B}_{x + t}^{(3)}
+  ( j)
+B̂x+t        \hat{B}_{x + t}^{(j)}
+h BP         \actsymb[h]{\mathit{BP}}{}
+c            c
+ck           c_k
+ĉk          \hat{c}_k
+c(t)         c(t)
+C1           C_1
+C2           C_2
+C3           C_3
+Ch           C_h
+k CV         \actsymb[k]{\mathit{CV}}{}
+ ( j)
+dx           \dx{x}[(j)]
+n dx         \dx[n]{x}
+   ( j)
+n dx         \dx[n]{x}[(j)]
+   (τ )
+n dx         \dx[n]{x}[(\tau)]
+t Dj         \actsymb[t]{D}{j}
+k +1 D       \actsymb[k + 1]{D}{}
+( DA)1x:n    \DA_{\termxn}
+( DĀ)1x:n   \DA*_{\termxn}
+n Dx         \Dx[n]{x}
+   ( j)
+n Dx         \Dx[n]{x}[(j)]
+   (τ )
+n Dx         \Dx[n]{x}[(\tau)]
+e            e
+e h −1       e_{h - 1}
+ex           e_x
+e̊x          \eringx{x}
+
+
+                              17
+Symbol              Code to compose the symbol
+êk                 \hat{e}_k
+e̊x:n               \eringx{\endowxn}
+exy                 e_{xy}
+exy                 e_{\joint{xy}}
+E                   \mathrm{E}
+E                   E
+E0                  E_0
+n Ex                \Ex[n]{x}
+( ES) x+h+t         \twoletsymb[0.6pt]{E}{S}_{x + h + t}
+ELRA                \mathit{ELRA}
+f                   f
+f (u, t)            f(u, t)
+f S (s)             f_S(s)
+FX ( x )            F_X(x)
+Ft                  F_t
+F (k)               F^{(k)}
+FS (s)              F_S(s)
+kF                  \actsymb[k]{F}{}
+G                   G
+Ĝ                  \hat{G}
+G (b)               G(b)
+G (b)               G(b)
+G ( x; α, β)        G(x; \alpha, \beta)
+h( x )              h(x)
+H (r )              H(r)
+H ( x; α, β, x0 )   H(x; \alpha, \beta, x_0)
+         (τ )
+u ( hp ) x +t       \actsymb[u]{\twoletsymb{h}{p}}{x + t}[(\tau)]
+       ( j)
+(hµ) x+t (u)        \actsymb{\twoletsymb{h}{\mu}}{x + t}[(j)](u)
+ik0 +1              i’_{k + 1}
+ı̂k+1               \hat{\imath}_{k + 1}
+
+
+                                  18
+Symbol               Code to compose the symbol
+i (s, s + t)         i(s, s + t)
+Ik                   I_k
+Id                   I_d
+Id ( x )             I_d(x)
+j ik                 \actsymb[j]{i}{k}
+( IA) x              \IA_x
+( IĀ) x             \IA*_x
+( ĪĀ) x            \IbA*_x
+( I (m)Ā) x         \ImA*_x
+( IA)1x:n            \IA_{\termxn}
+J                    J
+j(s, s + t, s + u)   j(s, s + t, s + u)
+
+t k̄ x               \actsymb[t]{\bar{k}}{x}
+K                    K
+K(x)                 K(x)
+K ( xy)              K(xy)
+K ( xy)              K(\joint{xy})
+`x                   \lx{x}
+`[x]+k               \lx{[x] + k}
+   (τ )
+`x                   \lx{x}[(\tau)]
+l ( x, u)            l(x, u)
+l f ( x, u)          l_f(x, u)
+L                    L
+L1                   L_1
+Lx                   L_x
+L(h)                 L(h)
+tL                   \actsymb[t]{L}{}
+    2
+tL                   \actsymb[t]{L}{}[\underline{2}]
+t Le                 \actsymb[t]{L}{e}
+    2
+t Le                 \actsymb[t]{L}{e}[\underline{2}]
+
+
+                                    19
+Symbol         Code to compose the symbol
+L( x)          \mathcal{L}(x)
+ (τ )
+Lx             \Lx{x}[(\tau)]
+m( x )         m(x)
+mx             m_x
+   ( j)
+mx             m_x^{(j)}
+ (τ )
+mx             m_x^{(\tau)}
+ 0( j)
+mx             m_x^{\prime (j)}
+MX (t)         \mathrm{M}_X(t)
+M( x)          M(x)
+n(u)           n(u)
+N              N
+N (t)          N(t)
+p( j)          p(j)
+p( x )         p(x)
+pk             p_k
+p[ x]+r        \px{[x] + r}
+p∗n ( x )      p^{*n}(x)
+t px           \px[t]{x}
+   (τ )
+t px           \px[t]{x}[(\tau)]
+   0( j)
+t px           \px[t]{x}[\prime (j)]
+t p xy         \px[t]{xy}
+t p xy         \px[t]{\joint{xy}}
+u p xy+t       \px[u]{\joint{xy} + t}
+          k
+t p x1 x2 x3   \px[t]{\joint{x_1 x_2}\nthtop{k}{\joint{x_3}}}
+P( x )         P(x)
+P(s, t)        P(s, t)
+Pt             P_t
+TP             \actsymb[][T]{P}{t}
+   t
+Pa             P^a
+Px             P_x
+
+
+                                20
+Symbol              Code to compose the symbol
+
+j Px                \Px[j]{x}
+∗ Px                \Px[*]{x}
+  A
+Px:n                \Px{\endowxn}[A]
+Px:n                \Px{\endowxn}
+Pxy                 \Px{\joint{xy}}
+P 1x:n              \Px{\:\termxn}
+      1
+Px: n               \Px{\pureendowxn}
+P∗n ( x )           P^{*n}(x)
+h Px                \Px[h]{x}
+h Px:n              \Px[h]{\endowxn}
+( Pa)( x )          \twoletsymb[0.6pt]{P}{a}(x)
+( Pa)t              \twoletsymb[0.6pt]{P}{a}_t
+P( Ā x:n )         \premium{\Ax*{\endowxn}}
+P(n| ä x )         \premium{\ax**[n|]{x}}
+P(n| ā x )         \premium{\ax*[n|]{x}}
+P(m) ( Ā x )       \premium{\Ax*{x}}[(m)]
+P{m} ( Ā x )       \premium{\Ax*{x}}[\{m\}]
+P( ĀPR x )         \premium{\Ax*{x}[\text{PR}]}
+P̄( Ā x:n )        \premium*{\Ax*{\endowxn}}
+P̄( Ā 1x:n )       \premium*{\Ax*{\termxn}}
+           1
+P̄( Ā x: n )       \premium*{\Ax*{\pureendowxn}}
+P(m) ( Ā x:n )     \premium{\Ax*{\endowxn}}[(m)]
+P(m) ( Ā 1x:n )    \premium{\Ax*{\termxn}}[(m)]
+h P̄ ( Ā x )       \premium*[h]{\Ax*{x}}
+h P̄ ( Ā x:n )     \premium*[h]{\Ax*{\endowxn}}
+     (m)
+hP    ( Ā x )      \premium[h]{\Ax*{x}}[(m)]
+     (m)
+hP    ( Ā x:n )    \premium[h]{\Ax*{\endowxn}}[(m)]
+   {m}
+hP     ( Ā x:n )   \premium[h]{\Ax*{\endowxn}}[\{m\}]
+          2
+P( Ā xyz )         \premium{\Ax*{\joint{xy}\iitop{\joint{z}}}}
+P( Ā x2yz )        \premium{\Ax*{\ibottom{x}\iitop{y}z}}
+        1
+P̃ 1x:n             \tilde{P}_{\:\termxn}
+
+
+                                  21
+Symbol        Code to compose the symbol
+
+q[ x]+r       \qx{[x] + r}
+   (d)
+qx            \qx{x}[(d)]
+   (i )
+qx            \qx{x}[(i)]
+   (r )
+qx            \qx{x}[(r)]
+   (w)
+qx            \qx{x}[(w)]
+   ( j)
+q̂ x+k        \actsymb{\hat{q}}{x + k}[(j)]
+q xy          \qx{xy}
+k| q x        \qx[k|]{x}
+t qx          \qx[t]{x}
+   ( j)
+t qx          \qx[t]{x}[(j)]
+   (τ )
+t qx          \qx[t]{x}[(\tau)]
+   0( j)
+t qx          \qx[t]{x}[\prime (j)]
+t|u q x       \qx[t|u]{x}
+    1
+n q xy        \qx[n]{\itop{x}y}
+      2
+n q xy        \qx[n]{x\iitop{y}}
+k | q xy      \qx[k|]{xy}
+      2
+n q x yz      \qx[n]{\ibottom{x}\iitop{y}z}
+    1
+        3
+∞ q x yz      \qx[\infty]{\ibottom*{x}\iibottom*{y}\iiitop{z}}
+     12
+r             r
+rC            r_C
+rF            r_F
+rN            r_N
+(rA)t         \twoletsymb[0.6pt]{r}{A}_t
+(rF )t        \twoletsymb[0.6pt]{r}{F}_t
+(rV )t        \twoletsymb[0.6pt]{r}{V}_t
+R             R
+R̃            \tilde{R}
+R( x, h, y)   R(x, h, y)
+s( x )        s(x)
+
+
+
+                               22
+Symbol      Code to compose the symbol
+s̈ n        \sx**{\angln}
+s( x, u)    s(x,u)
+s̄ x:n      \sx*{\endowxn}
+s̈ x:n      \sx**{\endowxn}
+S           S
+S(t)        S(t)
+Sy          S_y
+k SC        \actsymb[k]{\mathit{SC}}{}
+T           T
+T̃          \tilde{T}
+Tx          T_x
+Txy         T_{xy}
+Txy         T_{\joint{xy}}
+U (t)       U(t)
+Ut          U_t
+Ût         \hat{U}{t}
+vt          v_t
+ṽn         \tilde{v}_n
+Vi          V_i
+Vt          V_t
+k Vx        \Vx[k]{x}
+k Vx:n      \Vx[k]{\endowxn}
+    1
+k V x:n     \Vx[k]{\:\termxn}
+      1
+k Vx: n     \Vx[k]{\pureendowxn}
+    FPT
+k Vx        \Vx[k]{x}[\text{FPT}]
+    1
+t V xy :n   \Vx[t]{\itop{\group{xy}}:\angln}
+hV          \Vx[k][h]{x}
+k x
+hV          \Vx[k][h]{\endowxn}
+k x:n
+h (m)
+k Vx:n      \Vx[k][h]{\endowxn}[(m)]
+h V Mod     \Vx[k][h]{\endowxn}[\text{Mod}]
+k x:n
+
+
+
+                             23
+Symbol                Code to compose the symbol
+
+k V (n| ä x )        \reserve[k]{\ax**[n|]{x}}
+t V̄ (n| ā x )       \reserve*[t]{\ax*[n|]{x}}
+t V̄ ( Ā x )         \reserve*[t]{\Ax*{x}}
+t V̄ ( Ā x:n )       \reserve*[t]{\Ax*{\endowxn}}
+          1
+t V̄ ( Ā x:n )       \reserve*[t]{\Ax*{\termxn}}
+             1
+t V̄ ( Ā x: n )      \reserve*[t]{\Ax*{\pureendowxn}}
+              Mod
+t V̄ ( Ā x )         \reserve*[t]{\Ax*{x}}^{\text{Mod}}
+t V ( Ā xy )         \reserve[t]{\Ax*{\joint{xy}}}
+     {1}
+tV       ( Ā x )     \reserve[t]{\Ax*{x}}[\{1\}]
+         PR
+k V ( Ā x )          \reserve[k]{\Ax*{x}[\text{PR}]}
+h V ( A1 )            \reserve[k][h]{\Ax{\termxn}}
+k         x:n
+h V̄ ( Ā )           \reserve*[t][h]{\Ax*{x}}
+ t        x
+h V̄ ( Ā
+ t        x:n )       \reserve*[t][h]{\Ax*{\endowxn}}
+h (m)
+ t V̄    ( Ā x:n )   \reserve*[t][h]{\Ax*{\endowxn}}[(m)]
+w( x )                w(x)
+Wi                    W_i
+Wt                    W_t
+kW                    \Wx[k]{}
+k Wx                  \Wx[k]{x}
+k Wx:n                \Wx[k]{\endowxn}
+hW                    \Wx[k][h]{x}
+k x
+(Wa)t                 \twoletsymb{W}{a}_t
+k W̄ ( A x )          \paidup*[k]{\Ax{x}}
+k W̄ ( A x:n )        \paidup*[k]{\Ax{\endowxn}}
+h W̄ ( A )            \paidup*[k][h]{\Ax{x}}
+k        x
+
+(x)                   (x)
+( x1 x2 · · · x m )   (x_1 x_2 \dotsm x_m)
+( x1 x2 · · · x m )   (\joint{x_1 x_2 \dotsm x_m})
+             k
+x1 x2 · · · x m       \joint{x_1x_2 \dotsm}\nthtop{k}{\joint{x_m}}
+
+
+
+
+                                    24
+Symbol            Code to compose the symbol
+            [k]
+x1 x2 · · · x m   \joint{x_1x_2 \dotsm}\nthtop{[k]}{\joint{x_m}}
+Xi                X_i
+X (θ )            X(\theta)
+Y                 Y
+y(s, s + m)       y(s, s + m)
+Y (t, n)          Y(t, n)
+zt                z_t
+Z                 Z
+m Zt              \actsymb[m]{Z}{t}
+α                 \alpha
+α(m)              \alpha(m)
+ᾱ                \bar{\alpha}
+αCRVM             \alpha^{\text{CRVM}}
+β                 \beta
+β(m)              \beta(m)
+β̄                \bar{\beta}
+βCRVM             \beta^{\text{CRVM}}
+β( x, u)          \beta(x, u)
+Γ(α)              \Gamma(\alpha)
+δ                 \delta
+δt                \delta_t
+θ                 \theta
+λ(t)              \lambda(t)
+λ(t, n)           \lambda(t, n)
+Λ                 \Lambda
+Λh                \Lambda_h
+µ( x )            \mu(x)
+µ x (t)           \mu_x(t)
+
+
+                                   25
+Symbol     Code to compose the symbol
+    (d)
+µx         \mu_x^{(d)}
+  (i )
+µx         \mu_x^{(i)}
+  (w)
+µx         \mu_x^{(w)}
+  ( j)
+µ x (t)    \mu_x^{(j)}(t)
+  (τ )
+µ x (t)    \mu_x^{(\tau)}(t)
+µ xy (t)   \mu_{xy}(t)
+µ xy (t)   \mu_{\joint{xy}}(t)
+µ( x, u)   \mu(x, u)
+πh         \pi_h
+πt         \pi_t
+ρ          \rho
+τ          \tau
+φ( x )     \phi(x)
+φ( x, u)   \phi(x, u)
+Ψ(u)       \Psi(u)
+Ψ̃(u)      \tilde{\Psi}(u)
+Ψ(u, t)    \Psi(u, t)
+Ψ(u; w)    \Psi(u; w)
+Ψ̃(u; w)   \tilde{\Psi}(u; w)
+ω          \omega
+
+
+
+
+                            26
+                        B       Implementation
+                        This appendix contains the annotated source code of the package. Most
+                        readers can stop reading here.
+
+                        B.1     Required packages
+     \RequirePackage    The package depends on packages amsmath (American Mathematical
+                        Society, 2002) and actuarialangle (Goulet, 2017).
+                         1 \RequirePackage{amsmath}
+                         2 \RequirePackage{actuarialangle}
+
+
+                        B.2     Package options
+  \ifacts@alignpreced   We define two flags to keep track of the type of alignment for precedence
+\ifacts@compactpreced   numbers. Both are false by default.
+                         3 \newif\ifacts@alignpreced   \acts@alignprecedfalse
+                         4 \newif\ifacts@compactpreced \acts@compactprecedfalse
+
+      \DeclareOption    Declaration of the package options and processing.
+                         5 \DeclareOption{alignpreced}{\acts@alignprecedtrue}
+                         6 \DeclareOption{compactpreced}{\acts@compactprecedtrue}
+                         7 \ProcessOptions
+
+
+                        B.3     Actuarial symbol
+                        We face three main challenges when trying to compose actuarial symbols:
+                        position a subscript and a superscipt to the left of a main symbol; ensure
+                        that the left and right subscripts and superscripts are vertically aligned;
+                        maintain consistency with the placement of subscripts and superscripts
+                        elsewhere in the document.
+
+                        B.3.1    User level and parsing commands
+            \actsymb    We first define the user level command.
+                         8 \DeclareRobustCommand{\actsymb}{\acts@actsymb}
+
+        \acts@actsymb   With its unusual syntax, \actsymb requires four parsing macros to pass
+       \acts@@actsymb   the arguments to the actual workhorse \@actsymbol.
+      \acts@@@actsymb    9 \newcommand*\acts@actsymb{%
+     \acts@@@@actsymb   10   \new@ifnextchar[{\acts@@actsymb}%
+
+
+                                                             27
+              11                   {\acts@@actsymb[]}}
+              12 \newcommand*\acts@@actsymb{}
+              13 \def\acts@@actsymb[#1]{%
+              14   \new@ifnextchar[{\acts@@@actsymb[#1]}%
+              15                   {\acts@@@actsymb[#1][]}}
+              16 \newcommand*\acts@@@actsymb{}
+              17 \def\acts@@@actsymb[#1][#2]{%
+              18   \new@ifnextchar[{\acts@@@@actsymb[#1][#2]}%
+              19                   {\acts@@@@actsymb[#1][#2][]}}
+              20 \newcommand*\acts@@@@actsymb{}
+              21 \def\acts@@@@actsymb[#1][#2][#3]#4#5{%
+              22   \new@ifnextchar[{\@actsymbol[#1][#2][#3]{#4}{#5}}%
+              23                   {\@actsymbol[#1][#2][#3]{#4}{#5}[]}}
+
+              B.3.2   Symbol construction
+\@actsymbol   We now define the workhorse to compose an actuarial symbol allowing
+              for auxiliary symbols on all four corners around a principal symbol. The
+              macro \@actsymbol has the following six arguments, using the notation
+              from of the schematics representations (1) and (2):
+                  1. lower left subscript I ; may be empty;
+                  2. upper left superscript II ; may be empty;
+                  3. symbol P; when empty a standard symbol is typeset;
+                  4. principal symbol S; assumed present;
+                  5. lower right subscript III ; assumed present;
+                  6. upper right superscript IV ; may be empty.
+              The definition below is heavily inspired by the code of \prescript from
+              the package mathtools (Høgholm and Madsen, 2015) which, as reported
+              by the author, is itself based on a posting to comp.text.tex by Michael
+              J. Downes. Some of the comments below are still his.
+              24 \newcommand*\@actsymbol{}
+              25 \def\@actsymbol[#1][#2][#3]#4#5[#6]{%
+
+              We put symbol P and all subscripts and superscript into horizontal boxes
+              using \@mathmeasure of the package amsmath.
+              26   \@mathmeasure\z@\displaystyle{#3}%
+              27   \@mathmeasure\tw@\scriptstyle{#1}%
+              28   \@mathmeasure4\scriptstyle{#2}%
+              29   \@mathmeasure6\scriptstyle{#5}%
+              30   \@mathmeasure8\scriptstyle{#6}%
+              Do not let a preceding mathord symbol approach without any intervening
+              space.
+
+
+                                                28
+31   \mathord{}%
+Right align the left subscript and superscript (if there is a superscript) by
+adjusting the width of their horizontal boxes.
+32   \ifdim \wd4>\z@ \ifdim \wd4>\wd\tw@
+33     \setbox\tw@\hbox to\wd4{\hfil\unhbox\tw@}%
+34   \else
+35     \setbox4\hbox to\wd\tw@{\hfil\unhbox4}%
+36   \fi\fi
+Bottom align the left and right subscripts by making their heights equal.
+37   \ifdim \ht\tw@>\ht6
+38     \ht6=\ht\tw@
+39   \else
+40     \ht\tw@=\ht6%
+41   \fi
+Actual symbol construction. First the case where there is at least one
+superscript (the nested conditionals emulate an OR condition).
+42   \ifnum\ifdim \wd4>\z@ 1\else\ifdim \wd8>\z@ 1\else 0\fi\fi
+43     =1 %
+To ensure equal spacing with the subscripts on both sides of the principal
+symbol, make the depths of the left and right supercripts equal.
+44     \ifdim \dp4>\dp8 \dp8=\dp4\else \dp4=\dp8\fi
+Typesetting of the left subscript and superscript. Use \mathopen to sup-
+press space between those and the principal symbol even when the latter
+is not of type ord. (We use \textstyle inside \vphantom to avoid bad
+positioning of subscripts with XETEX; see the discussion on StackExchange
+for details.)
+45     \mathopen{\vphantom{\textstyle #4}\sp{\box4}\sb{\box\tw@}}%
+Typesetting of the principal symbol and the right subscript and superscript.
+The principal symbol is either a principal symbol alone or a premium
+(or reserve, or paid-up insurance) symbol and a benefit symbol between
+parentheses. In the latter case, we make sure to align the subscripts and
+superscripts only around the premium symbol.
+46     \ifdim\wd\z@=\z@
+47       #4\sp{\box8}\sb{\box6}%
+48     \else
+49       #3\sp{\box8}\sb{\vphantom{\copy6}}(#4\sb{\box6})%
+50     \fi
+51   \else
+
+
+
+
+                                     29
+                        Same ideas as above in the simpler case without superscripts. That way,
+                        TEX’s default placement of subscripts and superscripts is maintained.
+                        52       \mathopen{\vphantom{\textstyle #4}\sb{\box\tw@}}%
+                        53       \ifdim\wd\z@=\z@
+                        54         #4\sb{\box6}%
+                        55       \else
+                        56         #3(#4\sb{\box6})%
+                        57       \fi
+                        58     \fi
+                        59 }
+
+
+                        B.3.3    Shortcuts for basic symbols of life tables, insurance and annu-
+                                 ities
+          \@actinssc    We first define the internal macros and parsing macros used to define short-
+          \@actannsc    cuts for insurance benefits (\@actinssc), annuity benefits (\@actannsc)
+        \@actothersc    and simple symbols (\@actothersc).
+         \acts@actsc    60 \newcommand*\@actinssc[1]{%
+        \acts@@actsc    61   \@ifstar{\acts@actsc{\bar{#1}}}%
+       \acts@@@actsc    62           {\acts@actsc{#1}}}
+                        63 \newcommand*\@actannsc[1]{%
+                        64   \@ifstar{\@ifstar{\acts@actsc{\ddot{#1}}}%
+                        65                    {\acts@actsc{\bar{#1}}}}%
+                        66           {\acts@actsc{#1}}}
+                        67 \newcommand*\acts@actsc[1]{%
+                        68   \new@ifnextchar[{\acts@@actsc{#1}}%
+                        69                   {\acts@@actsc{#1}[]}}
+                        70 \newcommand*\@actothersc{}
+                        71 \let\@actothersc\acts@actsc
+                        72 \newcommand*\acts@@actsc{}
+                        73 \def\acts@@actsc#1[#2]{%
+                        74   \new@ifnextchar[{\acts@@@actsc{#1}[#2]}%
+                        75                   {\acts@@@actsc{#1}[#2][]}}
+                        76 \newcommand*\acts@@@actsc{}
+                        77 \def\acts@@@actsc#1[#2][#3]#4{%
+                        78   \new@ifnextchar[{\@actsymbol[#2][#3][]{#1}{#4}}%
+                        79                   {\@actsymbol[#2][#3][]{#1}{#4}[]}}
+
+\DeclareRobustCommand   We can now define all the shortcuts of Table 1.
+                        80 \DeclareRobustCommand{\lx}{\@actothersc\ell}
+                        81 \DeclareRobustCommand{\Lx}{\@actothersc{\mathcal{L}}}
+                        82 \DeclareRobustCommand{\dx}{\@actothersc d}
+                        83 \DeclareRobustCommand{\Dx}{\@actothersc{\mathcal{D}}}
+
+
+
+                                                            30
+                        84 \DeclareRobustCommand{\px}{\@actothersc p}
+                        85 \DeclareRobustCommand{\qx}{\@actothersc q}
+                        86 \DeclareRobustCommand{\Ax}{\@actinssc A}
+                        87 \DeclareRobustCommand{\Ex}{\@actinssc E}
+                        88 \DeclareRobustCommand{\ax}{\@actannsc a}
+                        89 \DeclareRobustCommand{\sx}{\@actannsc s}
+                        90 \DeclareRobustCommand{\aringx}{\@actothersc{\mathring{a}}}
+                        91 \DeclareRobustCommand{\eringx}{\@actothersc{\mathring{e}}}
+
+
+                        B.3.4   Shortcuts for premiums, reserves and paid-up insurance
+         \@actpremres   Not unlike above, we first define the internal and parsing macros used to
+     \acts@actpremres   create shortcut for premiums, reserves and paid-up insurance symbols.
+    \acts@@actpremres   92 \newcommand*\@actpremres[1]{%
+   \acts@@@actpremres   93   \@ifstar{\acts@actpremres{\bar{#1}}}%
+                        94           {\acts@actpremres{#1}}}
+                        95 \newcommand*\acts@actpremres[1]{%
+                        96   \new@ifnextchar[{\acts@@actpremres{#1}}%
+                         97                   {\acts@@actpremres{#1}[]}}
+                         98 \newcommand*\acts@@actpremres{}
+                         99 \def\acts@@actpremres#1[#2]{%
+                        100   \new@ifnextchar[{\acts@@@actpremres{#1}[#2]}%
+                        101                   {\acts@@@actpremres{#1}[#2][]}}
+                        102 \newcommand*\acts@@@actpremres{}
+                        103 \def\acts@@@actpremres#1[#2][#3]#4{%
+                        104   \new@ifnextchar[{\@actsymbol[#2][#3][#1]{{#4}}{}}%
+                        105                   {\@actsymbol[#2][#3][#1]{{#4}}{}[]}}
+
+\DeclareRobustCommand   Then we can define the shortcuts of Table 2.
+                        106 \DeclareRobustCommand{\Px}{\@actothersc P}
+                        107 \DeclareRobustCommand{\Vx}{\@actothersc V}
+                        108 \DeclareRobustCommand{\Wx}{\@actothersc W}
+                        109 \DeclareRobustCommand{\premium}{\@actpremres P}
+                        110 \DeclareRobustCommand{\reserve}{\@actpremres V}
+                        111 \DeclareRobustCommand{\paidup}{\@actpremres W}
+
+
+                        B.3.5   Shortcuts for auxiliary symbols
+\DeclareRobustCommand   Here we define the shortcuts for common auxiliary symbols listed in
+                        Table 3. Command \joint is simply defined as an alias of \overline.
+                        112 \DeclareRobustCommand{\term}[2]{\itop{#1}{:}\angl{#2}}
+                        113 \DeclareRobustCommand{\termxn}{{\itop{x}{:}\angln}}
+                        114 \DeclareRobustCommand{\pureendow}[2]{#1{:}\itop{\angl{#2}}}
+
+
+
+                                                           31
+                115 \DeclareRobustCommand{\pureendowxn}{{x{:}\itop{\angln}}}
+                116 \DeclareRobustCommand{\endow}[2]{#1{:}\angl{#2}}
+                117 \DeclareRobustCommand{\endowxn}{{x{:}\angln}}
+                118 \let\joint\overline
+
+
+                B.4   Two-letter symbols
+  \twoletkern   The definition of the user level command \twoletsymb is pretty straigh-
+  \twoletsymb   forward.
+                119 \newlength{\twoletkern}
+                120 \setlength{\twoletkern}{0.1em}
+                121 \DeclareRobustCommand{\twoletsymb}[3][\twoletkern]{(#2\kern-#1#3)}
+
+\@twoletinssc   Following the same lines as above, we define two internal macros to create
+\@twoletannsc   shortcuts for two-letter insurance and annuity benefit symbols.
+                122 \newcommand*\@twoletinssc[3][\twoletkern]{%
+                123   \@ifstar{\twoletsymb[#1]{#2}{\bar{#3}}}%
+                124           {\twoletsymb[#1]{#2}{#3}}}
+                125 \newcommand*\@twoletannsc[3][\twoletkern]{%
+                126   \@ifstar{\@ifstar{\twoletsymb[#1]{#2}{\ddot{#3}}}%
+                127                   {\twoletsymb[#1]{#2}{\bar{#3}}}}%
+                128          {\twoletsymb[#1]{#2}{#3}}}
+
+ \newcommand*   Follow the shortcuts of Table 4. Note that we used a smaller negative
+                kerning adjustment for symbols annuity symbols.
+                129 \newcommand*{\IA}{\@twoletinssc IA}
+                130 \newcommand*{\IbA}{\@twoletinssc{\bar{I}}A}
+                131 \newcommand*{\ImA}{\@twoletinssc{I^{(m)}}A}
+                132 \newcommand*{\DA}{\@twoletinssc DA}
+                133 \newcommand*{\DbA}{\@twoletinssc{\bar{D}}A}
+                134 \newcommand*{\DmA}{\@twoletinssc{D^{(m)}}A}
+                135 \newcommand*{\Ia}{\@twoletannsc[0.5\twoletkern]Ia}
+                136 \newcommand*{\Is}{\@twoletannsc[0.5\twoletkern]Is}
+                137 \newcommand*{\Da}{\@twoletannsc[0.5\twoletkern]Da}
+                138 \newcommand*{\Ds}{\@twoletannsc[0.5\twoletkern]Ds}
+
+
+                B.5   Precedence numbers
+                The system of precedence numbers builds on a backbone that used to
+                be part of the package actuarialangle. The original author of the code is
+                unknown. Some of the comments on \@precedence, below, are his or hers.
+
+
+
+
+                                                   32
+                 B.5.1     User level lengths and commands
+    \nthtopsep   Let us start by defining the lengths needed to position the precedence
+   \nthtopskip   numbers above or below the statuses.
+ \nthbottomsep   139 \newlength{\nthtopsep}
+\nthbottomskip   140 \setlength{\nthtopsep}{0.18em}
+                 141 \newlength{\nthtopskip}
+                 142 \setlength{\nthtopskip}{0.64em}
+                 143 \newlength{\nthbottomsep}
+                 144 \setlength{\nthbottomsep}{0.18em}
+                 145 \newlength{\nthbottomskip}
+                 146 \setlength{\nthbottomskip}{0.82em}
+
+       \nthtop   Next up are the two user level commands and the internal commands that
+    \nthbottom   call the workhorse \@precedence.
+                 147 \DeclareRobustCommand{\nthtop}{\@ifstar\@varnthtop\@nthtop}
+                 148 \DeclareRobustCommand{\nthbottom}{\@ifstar\@varnthbottom\@nthbottom}
+                 149 \newcommand*{\@nthtop}[3][\nthtopsep]{%
+                 150   \mathpalette{\@precedence t\z@{#1}{#2}}{#3}}
+                 151 \newcommand*{\@varnthtop}[3][\nthtopskip]{%
+                 152   \mathpalette{\@precedence t{#1}\z@{#2}}{#3}}
+                 153 \newcommand*{\@nthbottom}[3][\nthbottomsep]{%
+                 154   \mathpalette{\@precedence b\z@{#1}{#2}}{#3}}
+                 155 \newcommand*{\@varnthbottom}[3][\nthbottomskip]{%
+                 156   \mathpalette{\@precedence b{#1}\z@{#2}}{#3}}
+
+      \@nthtop   With the internal commands defined we can now process the package
+   \@nthbottom   options. Option alignpreced makes the internal macros \@nthtop and
+                 \@nthbottom equivalent to \@varnthtop and \@varnthbottom, respectively.
+                 157 \ifacts@alignpreced
+                 158   \let\@nthtop\@varnthtop
+                 159   \let\@nthbottom\@varnthbottom
+                 160 \fi
+
+   \@varnthtop   Option compactpreced does the opposite.
+\@varnthbottom   161 \ifacts@compactpreced
+                 162   \let\@varnthtop\@nthtop
+                 163   \let\@varnthbottom\@nthbottom
+                 164 \fi
+
+
+                 B.5.2     Number and status positioning
+  \@precedence   We now define the workhorse to position precedence numbers above
+                 or below statuses, smashed so that the height of the auxiliary symbol
+
+                                                       33
+                        containing the call remains unaffected. The macro \@precedence has the
+                        following six arguments:
+                           1. t for top or b for bottom;
+                           2. baseline skip between the top and bottom symbols;
+                           3. spacing between the top and bottom symbols;
+                           4. first argument from the user;
+                           5. one of math style selecting commands (\displaystyle, \textstyle,
+                              \scriptstyle, \scriptscriptstyle) from \mathpalette;
+                           6. second argument given by the user.
+                        This peculiar ordering of the arguments is done to work around the
+                        restriction of \mathpalette that it only reads two arguments.
+                        165 \newcommand*\@precedence[6]{%
+                        166   \setbox\tw@\hbox{$\m@th#5#4$}%
+                        167   \setbox\z@\hbox{$\m@th#5#6$}%
+                        168     \dimen@\wd\z@
+                        169     \vbox to\ht\z@{%
+                        170        \baselineskip=#2%
+                        171        \lineskip=#3%
+                        172        \lineskiplimit\lineskip
+                        173        \if b#1\relax\box\z@\else\vss\fi
+                        174        \hbox to\dimen@{\hss\unhbox\tw@\hss}%
+                        175        \if t#1\relax\box\z@\else\vss\fi
+                        176     }%
+                        177 }
+
+
+                        B.5.3     Shortcuts and aliases
+\DeclareRobustCommand   We finish off by defining the shortcuts and aliases of Table 5.
+                        178 \DeclareRobustCommand{\firsttop}{%
+                        179   \@ifstar{\@varnthtop{1}}{\@nthtop{1}}}
+                        180 \DeclareRobustCommand{\secondtop}{%
+                        181   \@ifstar{\@varnthtop{2}}{\@nthtop{2}}}
+                        182 \DeclareRobustCommand{\thirdtop}{%
+                        183   \@ifstar{\@varnthtop{3}}{\@nthtop{3}}}
+                        184 \DeclareRobustCommand{\firstbottom}{%
+                        185   \@ifstar{\@varnthbottom{1}}{\@nthbottom{1}}}
+                        186 \DeclareRobustCommand{\secondbottom}{%
+                        187   \@ifstar{\@varnthbottom{2}}{\@nthbottom{2}}}
+                        188 \DeclareRobustCommand{\thirdbottom}{%
+                        189   \@ifstar{\@varnthbottom{3}}{\@nthbottom{3}}}
+                        190 \let\itop\firsttop
+                        191 \let\iitop\secondtop
+                        192 \let\iiitop\thirdtop
+
+
+                                                              34
+193 \let\ibottom\firstbottom
+194 \let\iibottom\secondbottom
+195 \let\iiibottom\thirdbottom
+
+
+
+
+                                 35
+References
+American Mathematical Society. User’s Guide for the amsmath Package, 2002.
+ URL https://www.ctan.org/pkg/amsmath/.
+
+N. L. Bowers, H. U. Gerber, J. C. Hickman, D. A. Jones, and C. J. Nesbitt.
+ Actuarial Mathematics. Society of Actuaries, Shaumburg, IL, second
+  edition, 1997. ISBN 0-9389594-6-8.
+
+V. Goulet. Actuarial angle symbol for life contingencies and financial mathemat-
+   ics, 2017. URL https://www.ctan.org/pkg/actuarialangle/.
+
+M. Høgholm and L. Madsen. The mathtools package, 2015. URL https:
+ //www.ctan.org/pkg/mathtools/.
+
+S. Pakin. The Comprehensive LATEX Symbol List, 2015. URL https://www.
+   ctan.org/pkg/comprehensive/.
+
+W. Robertson. Unify subscript depths, 2007. URL https://www.ctan.org/
+ pkg/subdepth/.
+
+M. Sharpe. An acute script font based on rsfs, 2015. URL https://www.ctan.
+ org/pkg/rsfso/.
+
+E. Trivedi. Life Contingencies’ Symbols, 2004. lifecon 2.1 User Guide.
+
+H. Wolthuis. International actuarial notation. In Jozef Teugels and Bjørn
+  Sundt, editors, Encyclopedia of Actuarial Science. Wiley, 2004. ISBN 978-
+  0-47001250-5. URL https://onlinelibrary.wiley.com/book/10.1002/
+  9780470012505.
+
+
+
+Version history
+
+1.0                                               \@varnthbottom: Add missing
+    General: Initial release. . . . . . . 1          @’s in macro names. . . . . . 33
+1.0a                                              \DeclareRobustCommand: The
+    \@actsymbol: Fix left subscript                  colons used here are not
+       positioning with xetex. . . . 29              \mathrel’s. . . . . . . . . . . . . 31
+1.1                                               \acts@@@@actsymb: Use
+    \@actsymbol: Use local box                       amsmath’s \new@ifnextchar. 27
+       registers. . . . . . . . . . . . . . 28    \nthbottomskip: Use relative
+
+                                             36
+   lengths. . . . . . . . . . . . . . . 33      bar. . . . . . . . . . . . . . . . . . . 1
+\twoletsymb: Use relative
+   length. . . . . . . . . . . . . . . . 32    Various improvements to the
+General: Code samples                           code contributed by Ruixi
+   displayed in a box with a left               Zhang. . . . . . . . . . . . . . . . . 1
+
+
+
+
+                                          37
+

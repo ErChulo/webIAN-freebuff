@@ -75,7 +75,7 @@ export const examples = [
     id: 'statuses',
     title: 'Term, pure endowment, endowment',
     note: 'The spelled-out forms take the age and the term separately.',
-    code: raw`\term{x}{n}   \pureendow{x}{n}   \endow{x}{n}`,
+    code: raw`\Ax{\term{x}{n}}   \Ax{\pureendow{x}{n}}   \ax**{\endow{x}{n}}`,
   },
 ];
 
