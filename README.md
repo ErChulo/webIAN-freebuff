@@ -30,14 +30,14 @@ npm install actuarial-symbols
 import 'actuarial-symbols';
 ```
 
-Or load a bundle straight from jsDelivr, replacing `v1.1.0` with the tag you released (or `@main` while working from the repository):
+Or load a bundle straight from jsDelivr, replacing `v1.1.1-rc.1` with the tag you released (or `@main` while working from the repository):
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/gh/ErChulo/webIAN-freebuff@v1.1.0/dist/actuarial-symbols.esm.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/gh/ErChulo/webIAN-freebuff@v1.1.1-rc.1/dist/actuarial-symbols.esm.js"></script>
 ```
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/ErChulo/webIAN-freebuff@v1.1.0/dist/actuarial-symbols.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/ErChulo/webIAN-freebuff@v1.1.1-rc.1/dist/actuarial-symbols.min.js"></script>
 ```
 
 ## Quick start

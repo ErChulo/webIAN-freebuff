@@ -109,10 +109,10 @@ function install() {
 
       <h3>ES module from a CDN</h3>
       ${codeBlock(
-        '<script type="module"\n  src="https://cdn.jsdelivr.net/gh/ErChulo/webIAN-freebuff@v1.1.0/dist/actuarial-symbols.esm.js"></script>',
+        '<script type="module"\n  src="https://cdn.jsdelivr.net/gh/ErChulo/webIAN-freebuff@v1.1.1-rc.1/dist/actuarial-symbols.esm.js"></script>',
       )}
       <p class="ds-muted">
-        Swap <code>v1.1.0</code> for the tag you released. The workflow in
+        Swap <code>v1.1.1-rc.1</code> for the tag you released. The workflow in
         <code>.github/workflows/release.yml</code> rebuilds <code>dist/</code> on every <code>v*</code> tag
         and attaches both bundles to the GitHub release; while working from the repository you can point at
         <code>@main</code> instead.
@@ -120,7 +120,7 @@ function install() {
 
       <h3>Classic script</h3>
       ${codeBlock(
-        '<script src="https://cdn.jsdelivr.net/gh/ErChulo/webIAN-freebuff@v1.1.0/dist/actuarial-symbols.min.js"></script>',
+        '<script src="https://cdn.jsdelivr.net/gh/ErChulo/webIAN-freebuff@v1.1.1-rc.1/dist/actuarial-symbols.min.js"></script>',
       )}
       <p>
         Both bundles expose the same elements. The classic build also publishes

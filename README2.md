@@ -35,13 +35,13 @@ Designed for direct CDN delivery via ESM or `<script>` tags—no server calls, n
 ### Via jsDelivr CDN (ES Module)
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/gh/<your-username>/actuarial-symbols@v1.1.0/dist/actuarial-symbols.esm.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/gh/ErChulo/webIAN-freebuff@v1.1.1-rc.1/dist/actuarial-symbols.esm.js"></script>
 ```
 
 ### Via jsDelivr CDN (Classic IIFE Script)
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/<your-username>/actuarial-symbols@v1.1.0/dist/actuarial-symbols.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/ErChulo/webIAN-freebuff@v1.1.1-rc.1/dist/actuarial-symbols.min.js"></script>
 ```
 
 ### Via npm / Local Build
