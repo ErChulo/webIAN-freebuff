@@ -18,9 +18,11 @@ the constructs whose rendering differed visibly were fixed.
 - **Measurement.** Ink is thresholded and reported relative to the baseline in em, restricted to a
   1.6 em band around the baseline so a neighbouring row can never be counted as part of the symbol.
 
-The side-by-side layout is in `test/visual/screenshots/pdf-deltas.png`; `bar-accents.png` and
-`angle-tail-roof-corner.png` are the same comparison for the accents and the angle stroke, with the
-pre-fix build as a third column.
+The side-by-side layout is in `test/visual/screenshots/pdf-deltas.png`. Four narrower sheets use
+the same comparison with the pre-fix build as a second column, so a fix can be seen rather than
+inferred: `bar-accents.png` (accents and prefixed symbols), `angle-tail-roof-corner.png` (the stroke
+ends), `status-baseline.png` (the status and precedence baselines) and
+`harness-page-before-after.png` (the harness cases in both faces).
 
 ## Deltas that were defects
 

@@ -24,12 +24,15 @@ build in Chromium and in WebKit, all seated on one baseline:
   (the PDF's own em, so the LaTeX column is not resampled);
 - `angle-tail-roof-corner.png` — the angle's right leg and the roof's corner, at 150 px, with the
   typeset column at 2x (182 px) so the stroke ends can be compared;
+- `status-baseline.png` — the lower-right status, the due dots and the precedence number, with the
+  baseline drawn across the row (90.9 px em);
+- `harness-page-before-after.png` — the harness's five reference cases in sans-serif and in
+  monospace, so both faces are checked (72 px em);
 - `pdf-deltas.png` — every definition in the package, browser beside PDF crop, baseline across both;
   [`refs/render-deltas.md`](../../refs/render-deltas.md) records the measured deltas.
 
 The remaining sheets (`angle-bracket.png`, `due-dots-before-after.png`, `roof-overline.png`,
-`status-baseline.png`, `life-table-glyphs.png`, `harness-page-before-after.png`) are the earlier
-passes at 16 px, 24 px and 48 px in sans-serif and monospace.
+`life-table-glyphs.png`) are the earlier passes at 16 px, 24 px and 48 px.
 
 Playwright is deliberately not a dependency of this package, so the capture scripts stay out of the
 repository.
