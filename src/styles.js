@@ -135,7 +135,11 @@ sheet.replaceSync(`
     line-height: 1;
     white-space: nowrap;
   }
-  .preced-wrap > .preced-num:first-child { bottom: 100%; }
+  /* A stacked number hangs from the edge of the status line box, and the top
+     of that box is a full font ascent above the cap, so the number floats well
+     clear of the letter. Tuck it back down until its baseline sits just above
+     the status x-height, where actuarialsymbol sets \\firsttop. */
+  .preced-wrap > .preced-num:first-child { bottom: calc(100% - 0.34em); }
   .preced-wrap > .preced-num:last-child { top: 100%; }
 
   /* Top accents (continuous bar, paid-up tilde, ring). Each glyph has its own

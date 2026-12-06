@@ -55,6 +55,15 @@ test('accents: the annuity-due dots are drawn and anchored to the x-height', () 
   assert.match(rule('.accent-due'), /left:\s*50%/);
 });
 
+test('precedence: the stacked number is tucked toward the status letter', () => {
+  const top = css.match(/\.preced-wrap > \.preced-num:first-child\s*\{([^}]*)\}/);
+  assert.ok(top, 'stacked-above precedence rule missing');
+  assert.match(top[1], /bottom:\s*calc\(100% - 0\.34em\)/, 'the number hangs a full ascent above the letter');
+  const below = css.match(/\.preced-wrap > \.preced-num:last-child\s*\{([^}]*)\}/);
+  assert.ok(below, 'stacked-below precedence rule missing');
+  assert.match(below[1], /top:\s*100%/);
+});
+
 test('custom properties: every documented variable exists with its documented default', () => {
   const documented = [
     ['--act-script-scale', '0.68'],
