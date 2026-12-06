@@ -242,8 +242,14 @@ html[data-theme='dark'] .icon-moon {
   align-items: center;
   gap: 0.4rem;
   margin: 0;
+  min-width: 0;
   font-size: 0.78rem;
   color: var(--s-muted);
+}
+
+.pane-actions input[type='range'] {
+  width: clamp(3.5rem, 10vw, 6rem);
+  max-width: 100%;
 }
 
 .pg-example select,
@@ -322,7 +328,8 @@ html[data-theme='dark'] .icon-moon {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
   min-height: 2.4rem;
   padding: 0.45rem 0.9rem;
   border-bottom: 1px solid var(--s-border);
@@ -346,7 +353,11 @@ html[data-theme='dark'] .icon-moon {
 .pane-actions {
   display: flex;
   align-items: center;
-  gap: 0.9rem;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.9rem;
+  /* The type picker and the size slider sit in a 640px-wide pane header: let
+     them wrap instead of pushing the header past the viewport edge. */
+  min-width: 0;
 }
 
 .pane-actions input[type='range'] {
@@ -854,33 +865,9 @@ html[data-theme='dark'] .icon-moon {
     margin-left: auto;
   }
 
-  .pg-tabs {
-    display: flex;
-  }
-
-  .panes {
-    flex-direction: column;
-    min-height: 0;
-  }
-
-  .splitter {
-    display: none;
-  }
-
-  .pane-code,
-  .pane-preview {
-    flex: 1 1 auto;
-    min-height: 24rem;
-  }
-
-  .panes[data-view='code'] .pane-preview {
-    display: none;
-  }
-
-  .panes[data-view='preview'] .pane-code {
-    display: none;
-  }
-
+  /* The code pane and the preview sit side by side from 720px, and on any
+     landscape screen that can hold both columns (a phone held sideways
+     included); only a portrait phone falls back to one pane at a time. */
   .docs {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -928,6 +915,35 @@ html[data-theme='dark'] .icon-moon {
   .ds-syntax {
     white-space: normal;
     overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 719px) and (orientation: portrait), (max-width: 639px) {
+  .pg-tabs {
+    display: flex;
+  }
+
+  .panes {
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .splitter {
+    display: none;
+  }
+
+  .pane-code,
+  .pane-preview {
+    flex: 1 1 auto;
+    min-height: 24rem;
+  }
+
+  .panes[data-view='code'] .pane-preview {
+    display: none;
+  }
+
+  .panes[data-view='preview'] .pane-code {
+    display: none;
   }
 }
 
