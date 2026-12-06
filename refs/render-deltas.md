@@ -126,8 +126,10 @@ a second letter and the frequency as part of the status:
 Measured, the smaller mark loses about 0.062 em of ink height, so a display whose tallest ink is the
 index drops by that much: `\term` −0.07, `\termxn` −0.06, `\pureendow` and `\pureendowxn` −0.09,
 `\nthtop` −0.06 and `\group` −0.07 in Δtop, all six now in the over-0.05 table. The frequency rows
-move further because the `(m)` was their topmost ink: `\ax**` and `\aringx` (ring) −0.10, `\DmA`
-and `\ImA` −0.17. None of these is retuned; the smaller size is the point.
+move further because the `(m)` was their topmost ink: `\ax**` and `\aringx` (ring) −0.10. In `\DmA`
+and `\ImA` the `(m)` now rides inside the parenthesis, so the parenthesis sets the row's top
+(−0.12), and `.twolet-sup` divides its lift by both scales so the mark stays on its superscript
+baseline. None of these is retuned; the smaller size is the point.
 
 ## Measured deltas after the fixes
 
@@ -164,12 +166,12 @@ the calligraphic letters come from whichever math face the platform ships.
 | `\DA` | `\DA{\termxn}` | +0.86 | +0.82 | −0.03 | −0.01 |
 | `\Da` | `\Da{x}` | +0.75 | +0.71 | −0.04 | −0.09 |
 | `\DbA` | `\DbA{x}` | +0.79 | +0.83 | +0.05 | −0.10 |
-| `\DmA` | `\DmA{x}` | +0.89 | +0.72 | −0.17 | −0.10 |
+| `\DmA` | `\DmA{x}` | +0.89 | +0.78 | −0.12 | −0.10 |
 | `\Ds` | `\Ds{x}` | +0.75 | +0.71 | −0.03 | −0.10 |
 | `\IA` | `\IA{x}` | +0.75 | +0.71 | −0.03 | −0.10 |
 | `\Ia` | `\Ia{x}` | +0.75 | +0.71 | −0.04 | −0.09 |
 | `\IbA` | `\IbA{x}` | +0.79 | +0.83 | +0.05 | −0.10 |
-| `\ImA` | `\ImA{x}` | +0.89 | +0.72 | −0.17 | −0.10 |
+| `\ImA` | `\ImA{x}` | +0.89 | +0.78 | −0.12 | −0.10 |
 | `\Is` | `\Is{x}` | +0.75 | +0.71 | −0.03 | −0.10 |
 | `\twoletsymb` | `\twoletsymb{\bar{D}}{\bar{A}}` | +0.79 | +0.83 | +0.04 | −0.09 |
 | `\nthtop` | `\actsymb{A}{\nthtop{1}{x}:\angln}` | +0.89 | +0.82 | −0.06 | −0.02 |
@@ -212,7 +214,7 @@ precedence number clears the bracket it sits on.
 | construct | example | Δtop | Δbottom | PDF → browser | cause | status |
 | --- | --- | --- | --- | --- | --- | --- |
 | `\aringx` | `\aringx{x:\angln}` | +0.13 | −0.01 | 0.73 → 0.85 top, 0.34 → 0.33 bottom | x-height 0.43 → 0.535 em, plus the ring radius on the same anchor | face metric |
-| `\ax` | `\ax{x:\angln}` | +0.06 | −0.01 | 0.49 → 0.55 top, 0.34 → 0.33 bottom | x-height 0.43 → 0.535 em; bar and angle ride `--act-xh` | face metric |
+| `\ax` | `\ax{x:\angln}` | +0.06 | −0.01 | 0.49 → 0.55 top, 0.34 → 0.33 bottom | the `(m)` frequency is set at 0.85 of its corner script (`--act-freq-scale`) | design step |
 | `\px` | `\px[t]{x}` | +0.06 | −0.04 | 0.48 → 0.55 top, 0.28 → 0.24 bottom | x-height 0.43 → 0.535 em; bar and angle ride `--act-xh` | face metric |
 | `\qx` | `\qx[t]{x}` | +0.06 | −0.03 | 0.49 → 0.55 top, 0.27 → 0.24 bottom | x-height 0.43 → 0.535 em; bar and angle ride `--act-xh` | face metric |
 | `\sx` | `\sx{x:\angln}` | +0.06 | −0.02 | 0.48 → 0.55 top, 0.34 → 0.33 bottom | x-height 0.43 → 0.535 em; bar and angle ride `--act-xh` | face metric |
@@ -227,12 +229,12 @@ precedence number clears the bracket it sits on.
 | `\endowxn` | `\ax**{\endowxn}` | +0.06 | −0.02 | 0.66 → 0.71 top, 0.34 → 0.33 bottom | x-height 0.43 → 0.535 em; bar and angle ride `--act-xh` | face metric |
 | `\Da` | `\Da{x}` | −0.04 | −0.09 | 0.75 → 0.71 top, 0.25 → 0.16 bottom | parenthesis depth 0.25 → 0.16 em; tops agree to 0.04 | face metric |
 | `\DbA` | `\DbA{x}` | +0.05 | −0.10 | 0.79 → 0.83 top, 0.26 → 0.16 bottom | parenthesis depth 0.26 → 0.16 em; tops agree to 0.05 | face metric |
-| `\DmA` | `\DmA{x}` | −0.17 | −0.10 | 0.89 → 0.72 top, 0.26 → 0.16 bottom | the `(m)` in `.twolet-sup` is set at 0.85 of the corner script; parenthesis depth 0.26 → 0.16 em | design step |
+| `\DmA` | `\DmA{x}` | −0.12 | −0.10 | 0.89 → 0.78 top, 0.26 → 0.16 bottom | the `(m)` now rides inside the parenthesis, so that sets the top: 0.89 → 0.78 em, depth 0.26 → 0.16 em | face metric |
 | `\Ds` | `\Ds{x}` | −0.03 | −0.10 | 0.75 → 0.71 top, 0.26 → 0.16 bottom | parenthesis depth 0.26 → 0.16 em; tops agree to 0.03 | face metric |
 | `\IA` | `\IA{x}` | −0.03 | −0.10 | 0.75 → 0.71 top, 0.26 → 0.16 bottom | parenthesis depth 0.26 → 0.16 em; tops agree to 0.03 | face metric |
 | `\Ia` | `\Ia{x}` | −0.04 | −0.09 | 0.75 → 0.71 top, 0.25 → 0.16 bottom | parenthesis depth 0.25 → 0.16 em; tops agree to 0.04 | face metric |
 | `\IbA` | `\IbA{x}` | +0.05 | −0.10 | 0.79 → 0.83 top, 0.26 → 0.16 bottom | parenthesis depth 0.26 → 0.16 em; tops agree to 0.05 | face metric |
-| `\ImA` | `\ImA{x}` | −0.17 | −0.10 | 0.89 → 0.72 top, 0.26 → 0.16 bottom | the `(m)` in `.twolet-sup` is set at 0.85 of the corner script; parenthesis depth 0.26 → 0.16 em | design step |
+| `\ImA` | `\ImA{x}` | −0.12 | −0.10 | 0.89 → 0.78 top, 0.26 → 0.16 bottom | the `(m)` now rides inside the parenthesis, so that sets the top: 0.89 → 0.78 em, depth 0.26 → 0.16 em | face metric |
 | `\Is` | `\Is{x}` | −0.03 | −0.10 | 0.75 → 0.71 top, 0.26 → 0.16 bottom | parenthesis depth 0.26 → 0.16 em; tops agree to 0.03 | face metric |
 | `\twoletsymb` | `\twoletsymb{\bar{D}}{\bar{A}}` | +0.04 | −0.09 | 0.79 → 0.83 top, 0.25 → 0.16 bottom | parenthesis depth 0.25 → 0.16 em; tops agree to 0.04 | face metric |
 | `\nthtop` | `\actsymb{A}{\nthtop{1}{x}:\angln}` | −0.06 | −0.02 | 0.89 → 0.82 top, 0.34 → 0.33 bottom | the precedence index is set at 0.85 of its status (`--act-preced-scale`), so its ink sits below the typeset’s | design step |

@@ -24,6 +24,11 @@ test('scripts: the corner scale is a length, so it cannot fall back to 100%', ()
   assert.match(rule('.preced-num'), /font-size:\s*calc\(var\(--act-preced-scale\)\s*\*\s*1em\)/);
   assert.equal(rule('.preced-num').includes('font-size: 1em'), false,
     'the index does not inherit the status size any more');
+  // The (m) over \ImA/\DmA is raised by --act-script-rise in em of the
+  // principal; its own em is the frequency size, so both scales divide it.
+  const sup = rule('.twolet-sup');
+  assert.match(sup, /font-size:\s*calc\(var\(--act-script-scale\)\s*\*\s*var\(--act-freq-scale\)\s*\*\s*1em\)/);
+  assert.match(sup, /var\(--act-script-rise\)\s*\/\s*\n?\s*\(var\(--act-script-scale\)\s*\*\s*var\(--act-freq-scale\)\)/);
   assert.equal(
     /font-size:\s*var\(--act-script-scale\)\s*;/.test(css),
     false,
