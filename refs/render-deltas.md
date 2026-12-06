@@ -15,8 +15,10 @@ the constructs whose rendering differed visibly were fixed.
   so their positions come from the raster, not the text layer.
 - **Browser.** `renderTex()` output in `<act-math>` at `font-size: 200px`, screenshot per case, with
   a zero-height inline block to mark the baseline. Em is the font size, so `1em = 200px`.
-- **Measurement.** Ink is thresholded and reported relative to the baseline in em, restricted to a
+- **Measurement.** Ink is thresholded and reported relative to the baseline in em,   restricted to a
   1.6 em band around the baseline so a neighbouring row can never be counted as part of the symbol.
+  A row that ends with its footnote mark (`\Lx` and `\Dx` carry a dagger in Table 1) is cropped to
+  the notation: the mark is page furniture in the upright text face, not part of the symbol.
 
 The side-by-side layout is in `test/visual/screenshots/pdf-deltas.png`. Four narrower sheets use
 the same comparison with the pre-fix build as a second column, so a fix can be seen rather than
@@ -32,7 +34,7 @@ ends), `status-baseline.png` (the status and precedence baselines) and
 | `\bar{…}` | a short math accent centred on the letter: `\bar{k}` is `k̄`, `\twoletsymb{\bar{D}}{\bar{A}}` is `(D̄ Ā)` with two separate bars | a full-width overline, so the two bars merged into one long rule across `DA` | `\bar` is an accent (`.accent-bar`) for a single-token nucleus, `\overline` keeps the joint rule; the bar takes the cap height for capitals **and** ascender letters (`k`, `b`, `h`…), not just capitals |
 | `\tilde{…}` | `Ã` in `\actsymb{\tilde{A}}{\termxn}` | the macro was unsupported and printed as a red `\tilde` | `\tilde` is an accent (`.accent-tilde`), cap-aware like the bar |
 | `\angl{K}` and every angle over a capital | the rule clears the capital, because `actuarialangle` measures the enclosed box | the rule sat at the x-height and cut through the `K` | the angle takes the `cap` variant that the roof already had (`.angl.cap`) |
-| upper-right script stacked on a lower-right script | the superscript is lifted clear of the subscript (TeXbook appendix G, rule 18): `(m)`'s baseline sits **0.54 em** above the principal's, measured on pp. 5 and 14 | every superscript used 0.36 em, so `(m)` overlapped the status and sat 0.18 em too low | `.grid.stacked` raises the upper scripts of a stacked corner to 0.54 em |
+| upper-right script stacked on a lower-right script | the superscript is lifted clear of the subscript (TeXbook appendix G, rule 18): `(m)`'s baseline sits **0.54 em** above the principal's, measured on pp. 5 and 14 | every superscript used 0.36 em, so `(m)` overlapped the status and sat 0.18 em too low | `.scripts.stacked` raises the upper script of a corner that holds both to 0.54 em |
 | precedence numbers (`\nthtop`, `\itop`, `\firsttop`, `\term`, `\pureendow`) | the number is set in the same `\scriptstyle` as the status, and its baseline is 0.39 em above the principal's | the number was shrunk again to 0.72 of the script size and hung too low over the status | `.preced-num` inherits the script size; the top offset was retuned (0.19 em below the wrap top) |
 | `\ImA`, `\DmA` `(m)` index | raised above the first letter, `(I(m)Ā)` | the index sat on the baseline at nearly full size: the pair is a flex row, where `vertical-align` has no effect | `.twolet-sup` is lifted with `position: relative; top:` |
 | `\paidup*[k][h]{…}` | `h` above `k` on the prefix letter: `_k^h W(Ā x)` | the two left scripts were set inside the parentheses and on one baseline, so only `k` read: the prefix cell took its `stacked` class from the *upper-right* script, which a prefix never has | the prefix cell is stacked when it carries both left scripts, lifted by the 0.54 em the status corner uses |
@@ -53,10 +55,10 @@ the calligraphic letters come from whichever math face the platform ships.
 | `\Ax` | `\Ax{x:\angln}` | +0.70 | +0.71 | +0.02 | -0.04 |
 | `\ax` | `\ax{x:\angln}` | +0.49 | +0.55 | +0.06 | -0.03 |
 | `\dx` | `\dx[n]{x}` | +0.74 | +0.76 | +0.02 | -0.01 |
-| `\Dx` | `\Dx[n]{x}` | +0.87 | +0.72 | -0.15 | -0.01 |
+| `\Dx` | `\Dx[n]{x}` | +0.72 | +0.72 | +0.00 | -0.01 |
 | `\Ex` | `\Ex[n]{x}` | +0.70 | +0.71 | +0.02 | -0.01 |
 | `\lx` | `\lx{x}` | +0.71 | +0.70 | -0.00 | -0.01 |
-| `\Lx` | `\Lx{x}` | +0.87 | +0.69 | -0.19 | -0.01 |
+| `\Lx` | `\Lx{x}` | +0.72 | +0.69 | -0.03 | -0.01 |
 | `\px` | `\px[t]{x}` | +0.48 | +0.55 | +0.06 | -0.04 |
 | `\qx` | `\qx[t]{x}` | +0.49 | +0.55 | +0.06 | -0.03 |
 | `\sx` | `\sx{x:\angln}` | +0.48 | +0.55 | +0.06 | -0.03 |
@@ -110,9 +112,9 @@ defining a shortcut), so it has no crop; it is `\@actinssc{B}`, the same macro a
   layer instead: the superscript rise is 0.54 em (pp. 5 and 14), the precedence baseline 0.39 em
   above the principal (p. 12), and the stroke foot 0.34 em below the baseline (six rows) — all of
   which the browser now matches.
-- **`\Dx`, `\Lx`.** The Table 1 crops include the footnote dagger (`†`) that follows those two
-  outputs, which is the whole -0.15/-0.19 Δtop. Their glyph widths differ from Palladio's
-  calligraphic letters; the layout (scripts, status, bar) matches.
+- **`\Dx`, `\Lx`.** Their glyph widths differ from Palladio's calligraphic letters (`\Lx` 0.11 em
+  narrower, `\Dx` 0.10 em wider, now that the row's footnote dagger is cropped away); the layout —
+  scripts, status, bar — matches, and their tops now agree to 0.03 em.
 - **`\paidup*[k][h]`** has the same 0.15 em Δtop for the same reason: the PDF sets that `h` 0.37 em up
   because Palladio's script `k` reaches only about 0.45 em, while DejaVu's reaches 0.50 em, so the
   clearance the corner needs is 0.54 em. Both put the `h` just above the `k`; the absolute height
