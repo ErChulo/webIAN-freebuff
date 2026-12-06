@@ -13,24 +13,18 @@ The exhaustive API reference also lives in [`README2.md`](README2.md).
 
 ## Live demo
 
-The demo is a static single-page app in `demo/`, deployed to Vercel from this repository. To publish it once:
+The demo is a static single-page app in `demo/`, built with Vite and ready for Vercel. It is not published yet; to put it online once:
 
 1. Open <https://vercel.com/new> and import `ErChulo/webIAN-freebuff`.
 2. Press **Deploy**. `vercel.json` already sets the framework (Vite), the build command (`npm run build:demo`) and the output directory (`demo/dist`), so there is nothing to configure.
 
-Every later push to `main` redeploys automatically. The demo lives at the project URL Vercel assigns, for example `https://webian-freebuff.vercel.app`, with the playground on `#/playground` and the documentation on `#/docs`.
+Once that project exists, every push to `main` redeploys it automatically. The demo then lives at the project URL Vercel assigns, for example `https://webian-freebuff.vercel.app`, with the playground on `#/playground` and the documentation on `#/docs`.
 
 ## Install
 
-```bash
-npm install actuarial-symbols
-```
+### From jsDelivr (available today)
 
-```javascript
-import 'actuarial-symbols';
-```
-
-Or load a bundle straight from jsDelivr, replacing `v1.1.1-rc.1` with the tag you released (or `@main` while working from the repository):
+`dist/` is committed, so the CDN serves the bundles from a git tag and needs no registry publish. `v1.1.1-rc.1` is the current release candidate; swap in the tag you want, or `@main` while working from the repository:
 
 ```html
 <script type="module" src="https://cdn.jsdelivr.net/gh/ErChulo/webIAN-freebuff@v1.1.1-rc.1/dist/actuarial-symbols.esm.js"></script>
@@ -38,6 +32,18 @@ Or load a bundle straight from jsDelivr, replacing `v1.1.1-rc.1` with the tag yo
 
 ```html
 <script src="https://cdn.jsdelivr.net/gh/ErChulo/webIAN-freebuff@v1.1.1-rc.1/dist/actuarial-symbols.min.js"></script>
+```
+
+### From npm (after the first publish)
+
+`actuarial-symbols` is **not on the npm registry yet**: `npm install actuarial-symbols` works only after the first publish from a release tag. Until that happens, use a CDN bundle above, or clone the repository and import `src/actuarial-symbols.js` directly.
+
+```bash
+npm install actuarial-symbols   # works once the package is published
+```
+
+```javascript
+import 'actuarial-symbols';
 ```
 
 ## Quick start
@@ -83,6 +89,7 @@ Both forms compile to the same four-corner grid. Use the macro form for notation
 
 ```bash
 npm install          # also produces the lockfile the release workflow expects
+npm test             # parser suite on node:test, no dependencies
 npm run dev          # demo SPA on http://127.0.0.1:5173
 npm run build        # library bundles into dist/
 npm run build:demo   # static demo into demo/dist/

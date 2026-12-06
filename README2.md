@@ -54,6 +54,8 @@ npm install actuarial-symbols
 import 'actuarial-symbols';
 ```
 
+> `actuarial-symbols` has not been published to the npm registry yet: `npm install` works only after the first publish from a release tag. Until then, use one of the jsDelivr bundles above.
+
 ---
 
 ## Quick Start

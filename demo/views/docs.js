@@ -106,6 +106,10 @@ function install() {
       <h3>npm</h3>
       ${codeBlock('npm install actuarial-symbols')}
       ${codeBlock("import 'actuarial-symbols';")}
+      <p class="ds-muted">
+        Not on the registry yet: <code>npm install actuarial-symbols</code> works only after the
+        first npm publish from a release tag. Until then use one of the CDN bundles below.
+      </p>
 
       <h3>ES module from a CDN</h3>
       ${codeBlock(
