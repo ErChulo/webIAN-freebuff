@@ -57,6 +57,23 @@ delta over 0.05 em is not listed here: those are recorded separately, under
 | ring accent (`\aringx`, `\eringx`) | a small circle centred over the letter | the `°` glyph, whose ink sits high and off-centre in the face | the ring is drawn (bordered circle) and anchored like the other accents |
 | bar/tilde over a capital | 0.055 em above the capital, not 0.095/0.125 | 0.04–0.05 em too high | cap offsets retuned |
 
+### The angle's tail is one number
+
+`.angl.cap`'s 0.33 em is not a second tail. `actuarialangle.sty` draws the stroke from a
+`\mathstrut` in the angle's own math style, so the package has exactly one tail — 0.26 em of that
+style's em — for every enclosure, and a local typeset measures it as 0.261 em for `\angl{n}`,
+`\angl{k}` and `\angl{K}` alike (`tools/pdf-deltas/measure-angle.py`). What grows under a capital is
+the enclosed baseline: TeX sets the enclosed `K` 0.307 em below the principal's baseline and the
+enclosed `n` 0.155 em, then hangs the same stroke from each. The browser drops every status 0.15 em
+and makes up the capital's difference in the stroke (0.33 em instead of 0.19 em), which puts the
+right foot in the right place but leaves the enclosed letter and the rule 0.15 em higher than the
+manual's. Moving that difference into the drop does reproduce the same foot with the letter where
+TeX puts it: one tail of 0.26 em of the style em for `.angl`, `.angl.asc` and `.angl.cap` (0.177 em
+of the text em at the 0.68 script scale), and `.angl.cap`'s enclosed glyph 0.153 em lower — 0.33 em
+less that tail. Measured as an experiment, that leaves the capital's row where it is (top +0.061,
+bottom −0.004 em) and moves the foot of the other fourteen angle rows 0.015 em up, still inside
+0.05 em.
+
 ## Measured deltas after the fixes
 
 `top` is the tallest ink above the baseline, `bottom` the lowest below it, both in em; `Δ` is the
