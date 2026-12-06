@@ -218,11 +218,13 @@ html[data-theme='dark'] .icon-moon {
   margin: 0;
 }
 
-/* Credit to the actuarialsymbol authors: one quiet sentence under the links. */
+/* Credit to the actuarialsymbol authors: one quiet paragraph under the links. */
 .app-credit {
   margin-top: 0.35rem !important;
-  max-width: 78ch;
+  max-width: 72ch;
   line-height: 1.45;
+  /* Keeps the last line from being a single word at 320 px. */
+  text-wrap: pretty;
 }
 
 /* --------------------------------------------------------------- playground */
