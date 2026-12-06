@@ -74,7 +74,7 @@ function renderSymbolGrid({ prefix = '', ul = '', ll = '', principal = '', ur = 
   let accentHtml = '';
   if (accent === 'due') accentHtml = `<span class="accent-due"></span>`;
   else if (accent === 'bar') accentHtml = `<span class="accent-bar${accentCap ? ' cap' : ''}"></span>`;
-  else if (accent === 'tilde') accentHtml = `<span class="accent-mark accent-tilde${accentCap ? ' cap' : ''}">&tilde;</span>`;
+  else if (accent === 'tilde') accentHtml = `<span class="accent-tilde${accentCap ? ' cap' : ''}"></span>`;
   else if (accent === 'ring') accentHtml = `<span class="accent-ring">&deg;</span>`;
 
   // No whitespace between the three inline-level cells: a text node there

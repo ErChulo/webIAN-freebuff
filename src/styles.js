@@ -92,9 +92,22 @@ sheet.replaceSync(`
     line-height: 0.37em;
     vertical-align: baseline;
     border-top: var(--act-stroke) solid currentColor;
-    border-right: var(--act-stroke) solid currentColor;
-    padding: 0 0.14em 0 0.04em;
+    padding: 0 calc(0.14em + var(--act-stroke)) 0 0.04em;
     margin-left: 0.04em;
+  }
+  /* The right stroke is drawn, not taken from the border: it has to run past
+     the box, whose bottom edge sits about 0.24em above the enclosed baseline
+     because the content overflows the fixed 0.37em box. Extending 0.47em puts
+     the tail about 0.15em below that baseline, as actuarialangle's vrule does. */
+  .angl::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: var(--act-stroke);
+    height: calc(100% + 0.47em);
+    background: currentColor;
+    pointer-events: none;
   }
 
   /* Joint overline (\\joint) and joint-status roof (\\overanglebracket /
@@ -136,11 +149,15 @@ sheet.replaceSync(`
   /* The roof's legs splay outwards under the rule the way \\overanglebracket
      draws them: 0.3ex across for 0.8ex down, the foot level with the rule's
      end and the head clear of the letters. */
+  /* The leg pivots at its top centre, so one of its top corners rises half a
+     stroke times sin 20.6deg above the rule; the leg starts that much lower so
+     nothing pokes out and is that much longer so its foot still lands level
+     with the rule's end. */
   .roof-leg {
     position: absolute;
-    top: 0;
+    top: calc(0.5 * var(--act-stroke) * 0.3518);
     width: var(--act-stroke);
-    height: 0.8544ex;
+    height: calc(0.8544ex + 0.5 * var(--act-stroke) * 0.3518);
     background: currentColor;
     transform-origin: top center;
     pointer-events: none;
@@ -158,6 +175,16 @@ sheet.replaceSync(`
   .roof.cap::before,
   .overline.cap::before {
     vertical-align: calc(0.72em + 0.12em + var(--act-stroke));
+  }
+  /* Wrapped around a whole symbol the rule rides the grid's padding box, a row
+     offset above the ink; drop it to the usual clearance above the top script
+     instead, legs and all. */
+  .roof:has(.grid)::after,
+  .overline:has(.grid)::after {
+    top: calc(var(--act-row-offset) - 0.12em);
+  }
+  .roof:has(.grid) .roof-leg {
+    top: calc(var(--act-row-offset) - 0.12em + 0.5 * var(--act-stroke) * 0.3518);
   }
 
   /* Precedence Stacking (\\nthtop / \\nthbottom): the status keeps its own
@@ -193,16 +220,30 @@ sheet.replaceSync(`
     position: relative;
     display: inline-block;
   }
-  .accent-mark {
-    position: absolute;
+  /* The paid-up tilde is anchored the same way as \\bar: a zero-size marker
+     raised by the x-height (or the cap height) and the glyph hung from it, so
+     the mark clears the letter by 0.11-0.13em instead of tracking the line
+     box. The glyph's ink sits about 0.4 of its own font size above its box
+     bottom, which is what the offset below cancels out. */
+  .accent-tilde {
+    position: relative;
+    display: inline-block;
+    width: 0;
+    height: 0;
     left: 50%;
-    transform: translateX(-50%);
-    font-size: 0.85em;
-    line-height: 1;
+    vertical-align: calc(1ex + 0.145em);
     pointer-events: none;
   }
-  .accent-tilde { bottom: 0.245em; }
-  .accent-tilde.cap { bottom: 0.425em; }
+  .accent-tilde.cap { vertical-align: calc(0.72em + 0.125em); }
+  .accent-tilde::before {
+    content: "~";
+    position: absolute;
+    left: 0;
+    bottom: -0.409em;
+    font-size: 0.85em;
+    line-height: 1;
+    transform: translateX(-50%);
+  }
   .accent-ring {
     position: absolute;
     left: 50%;

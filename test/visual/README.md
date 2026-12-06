@@ -13,7 +13,8 @@ python3 -m http.server 5599 --bind 127.0.0.1   # from the repository root
 The dotted rules in the screenshots are zero-height inline blocks, which sit exactly on the
 text baseline: every symbol in a row has to share one.
 
-`screenshots/` holds the sheets captured in Chromium 159 and WebKit 27.2 at 16 px and 24 px in
+`screenshots/` holds the sheets captured in Chromium 159 and WebKit 27.2 at 16 px, 24 px and 48 px in
 sans-serif and monospace, next to the same notation typeset by the CTAN `actuarialsymbol` and
-`actuarialangle` packages. Playwright is deliberately not a dependency of this package, so the
+`actuarialangle` packages. `angle-tail-roof-corner.png` zooms the two details that are decided by a
+fraction of a pixel: the angle's right leg and the roof's corner. Playwright is deliberately not a dependency of this package, so the
 capture scripts stay out of the repository.

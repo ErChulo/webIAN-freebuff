@@ -64,11 +64,45 @@ test('angle: the bracket keeps the enclosed baseline and runs past it', () => {
   const height = angl.match(/height:\s*([\d.]+)em/);
   assert.ok(height, '.angl has no height');
   // A box shorter than the drawn bracket puts the bar close to the enclosed
-  // symbol and lets the right stroke end below the symbol's baseline, which is
-  // where actuarialangle takes it.
+  // symbol; the right stroke is drawn on its own so it can run past the box
+  // and end below the symbol's baseline, the way actuarialangle's vrule does.
   assert.ok(Number(height[1]) < 0.5, 'the angle box must not reach the cap height');
   assert.match(angl, /line-height:\s*[\d.]+em/);
-  assert.match(angl, /border-right:\s*var\(--act-stroke\)/);
+  assert.match(angl, /border-top:\s*var\(--act-stroke\)/);
+  assert.equal(/border-right:/.test(angl), false, 'a border stops at the box; the tail has to pass it');
+  const stroke = css.match(/\.angl::after\s*\{([^}]*)\}/);
+  assert.ok(stroke, '.angl::after rule missing');
+  assert.match(stroke[1], /width:\s*var\(--act-stroke\)/);
+  assert.match(stroke[1], /height:\s*calc\(100% \+ 0\.47em\)/, 'the tail must reach past the enclosed baseline');
+});
+
+test('roof: the legs start under the rule, so no corner pokes above it', () => {
+  const leg = rule('.roof-leg');
+  assert.ok(leg, '.roof-leg rule missing');
+  const top = leg.match(/top:\s*calc\(0\.5 \* var\(--act-stroke\) \* 0\.3518\)/);
+  assert.ok(top, 'the leg head is not lowered by its rotated corner rise');
+  assert.match(leg, /height:\s*calc\(0\.8544ex \+ 0\.5 \* var\(--act-stroke\) \* 0\.3518\)/,
+    'the leg must be lengthened by the same amount so its foot stays on the rule end');
+});
+
+test('joint rules: a wrapped symbol gets the rule just above the grid', () => {
+  const wrapped = css.match(/\.roof:has\(\.grid\)::after,\s*\n\s*\.overline:has\(\.grid\)::after\s*\{([^}]*)\}/);
+  assert.ok(wrapped, 'the wrapped-symbol rule is missing');
+  assert.match(wrapped[1], /top:\s*calc\(var\(--act-row-offset\) - 0\.12em\)/,
+    'the rule still rides the grid padding box a full row offset above the ink');
+  assert.match(css, /\.roof:has\(\.grid\) \.roof-leg\s*\{[^}]*var\(--act-row-offset\)/,
+    'the roof legs must follow the lowered rule');
+});
+
+test('accents: the paid-up tilde is anchored to the x-height like the bar', () => {
+  const tilde = rule('.accent-tilde');
+  assert.ok(tilde, '.accent-tilde rule missing');
+  assert.match(tilde, /vertical-align:\s*calc\(1ex \+ 0\.145em\)/);
+  assert.equal(/bottom:\s*0\.245em/.test(css), false, 'the fixed offset from the line box is gone');
+  assert.match(rule('.accent-tilde.cap'), /vertical-align:\s*calc\(0\.72em \+ 0\.125em\)/);
+  const glyph = css.match(/\.accent-tilde::before\s*\{([^}]*)\}/);
+  assert.ok(glyph, '.accent-tilde::before rule missing');
+  assert.match(glyph[1], /content:\s*"~"/);
 });
 
 test('precedence: an index over an actuarial angle clears the top rule', () => {
