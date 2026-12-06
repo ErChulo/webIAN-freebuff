@@ -22,6 +22,7 @@
   ],
   "scripts": {
     "dev": "vite",
+    "test": "node --test test/",
     "build": "node build.mjs",
     "build:demo": "vite build",
     "preview": "vite preview"
