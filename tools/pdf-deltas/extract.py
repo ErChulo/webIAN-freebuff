@@ -15,7 +15,7 @@ from PIL import Image
 
 BASE = os.environ.get("PDF_DELTAS_DIR", "/tmp/actest/p6")
 HERE = os.path.dirname(os.path.abspath(__file__))
-PDF = os.path.normpath(os.path.join(HERE, "../../../refs/actuarialsymbol.pdf"))
+PDF = os.path.normpath(os.path.join(HERE, "../../refs/actuarialsymbol.pdf"))
 STEXT = BASE
 OUT = os.path.join(BASE, "ref")
 DPI = 600

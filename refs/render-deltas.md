@@ -141,7 +141,7 @@ has no neighbour to remove. What is left is the differences below.
 
 ## Reproducing
 
-The pipeline lives in [`test/visual/pdf/`](../test/visual/pdf/), outside the package and out of CI:
+The pipeline lives in [`tools/pdf-deltas/`](../tools/pdf-deltas/), outside the package and out of CI:
 Playwright is not a dependency, and the script needs `mutool`, `pdftoppm`, Pillow and numpy. Point
 `PDF_DELTAS_DIR` at any writable directory and `PLAYWRIGHT_MODULE` at an installed copy of
 Playwright:
@@ -149,9 +149,9 @@ Playwright:
 ```bash
 export PDF_DELTAS_DIR=/tmp/pdf-deltas && mkdir -p "$PDF_DELTAS_DIR"
 mutool draw -F stext -o "$PDF_DELTAS_DIR/f%d.xml" refs/actuarialsymbol.pdf 1-37
-python3 test/visual/pdf/extract.py    # crop each construct on its own baseline
+python3 tools/pdf-deltas/extract.py    # crop each construct on its own baseline
 npm run build && python3 -m http.server 5599 --bind 127.0.0.1 &
-node test/visual/pdf/capture.mjs      # browser render at 200px em, same constructs
-python3 test/visual/pdf/analyze.py    # metrics.json + compare.png
+node tools/pdf-deltas/capture.mjs      # browser render at 200px em, same constructs
+python3 tools/pdf-deltas/analyze.py    # metrics.json + compare.png
                                       # committed as pdf-deltas.png, scaled to 0.62
 ```

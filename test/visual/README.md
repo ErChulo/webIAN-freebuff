@@ -36,5 +36,5 @@ build in Chromium and in WebKit, all seated on one baseline:
   [`refs/render-deltas.md`](../../refs/render-deltas.md) records the measured deltas.
 
 Playwright is deliberately not a dependency of this package, so the capture scripts live in
-`pdf/` and are run by hand: [`pdf/README.md`](pdf/README.md) lists the steps, and
+`../../tools/pdf-deltas/` and are run by hand: its README lists the steps, and
 [`../../refs/render-deltas.md`](../../refs/render-deltas.md) records what the numbers mean.
