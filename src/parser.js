@@ -73,7 +73,7 @@ const scriptClass = (principal) =>
 /** A \\bar over a letter with an ascender clears that ascender, not the
  *  x-height: k, b and d reach as high as a capital, so the mark takes the cap
  *  height too. */
-const barClass = (glyph) => (/^[A-Zb-df-hklt]$/.test(glyph) ? ' cap' : '');
+const barClass = (glyph) => (/^[A-Zbdfhklt]$/.test(glyph) ? ' cap' : '');
 
 /** A rule over a status that holds a capital clears the cap height too.
  *  Only the head of the argument is inspected: a nested \\group{ carries the
@@ -92,9 +92,12 @@ function renderSymbolGrid({ prefix = '', ul = '', ll = '', principal = '', ur = 
   // No whitespace between the inline-level cells: a text node there would be
   // laid out as a space and push the corners off the principal.
   // TeX lifts a superscript clear of the subscript set under it (TeXbook
-  // appendix G, rule 18), so a stacked corner rises higher than a lone one.
-  const stacked = lr.trim() && ur.trim() ? ' stacked' : '';
-  const left = `<span class="scripts left"><span class="script ul" part="ul">${render(ul, depth + 1)}</span><span class="script ll" part="ll">${render(ll, depth + 1)}</span></span>`;
+  // appendix G, rule 18), so a corner holding both scripts is marked stacked
+  // and its upper script rises higher than a lone one's.
+  const corner = (side, upper, lower) =>
+    `<span class="scripts ${side}${upper.trim() && lower.trim() ? ' stacked' : ''}">` +
+    `<span class="script u${side[0]}" part="u${side[0]}">${render(upper, depth + 1)}</span>` +
+    `<span class="script l${side[0]}" part="l${side[0]}">${render(lower, depth + 1)}</span></span>`;
   const principalCell = `<span class="principal${scriptClass(principal)}" part="principal"><span class="accent-wrap">${prefix ? '' : accentHtml}${principal}</span></span>`;
 
   if (prefix) {
@@ -106,15 +109,12 @@ function renderSymbolGrid({ prefix = '', ul = '', ll = '', principal = '', ur = 
     const prefixChar = accentHtml
       ? `<span class="accent-wrap">${accentHtml}${render(prefix, depth + 1)}</span>`
       : render(prefix, depth + 1);
-    const urCell = `<span class="scripts right"><span class="script ur" part="ur">${render(ur, depth + 1)}</span><span class="script lr"></span></span>`;
-    const lrCell = `<span class="scripts right"><span class="script ur"></span><span class="script lr" part="lr">${render(lr, depth + 1)}</span></span>`;
-    // The prefix carries the left scripts, so it is the left corner that
-    // stacks there (`\paidup*[k][h]` sets k under h); the benefit's own
-    // scripts stay inside the parentheses.
-    const prefixStacked = ul.trim() && ll.trim() ? ' stacked' : '';
-    return `<span class="prefix-wrap"><span class="grid prefix-cell${prefixStacked}">${left}<span class="principal" part="principal">${prefixChar}</span>${urCell}</span>(<span class="grid">${principalCell}${lrCell}</span>)</span>`;
+    // The prefix carries the left scripts, so the corner that stacks for
+    // `\paidup*[k][h]` is the prefix's own; the benefit keeps its lower-right
+    // script inside the parentheses.
+    return `<span class="prefix-wrap"><span class="grid prefix-cell">${corner('left', ul, ll)}<span class="principal" part="principal">${prefixChar}</span>${corner('right', ur, '')}</span>(<span class="grid">${principalCell}${corner('right', '', lr)}</span>)</span>`;
   }
-  return `<span class="grid${stacked}" part="grid">${left}${principalCell}<span class="scripts right"><span class="script ur" part="ur">${render(ur, depth + 1)}</span><span class="script lr" part="lr">${render(lr, depth + 1)}</span></span></span>`;
+  return `<span class="grid" part="grid">${corner('left', ul, ll)}${principalCell}${corner('right', ur, lr)}</span>`;
 }
 
 function render(input, depth) {

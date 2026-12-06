@@ -66,9 +66,10 @@ export const css = `
 
   /* A superscript with a subscript set under it clears that subscript, as TeX
      does (appendix G, rule 18): measured 0.54em from the actuarialsymbol PDF,
-     against 0.36em for a superscript that stands alone. */
-  .grid.stacked .script.ul,
-  .grid.stacked .script.ur {
+     against 0.36em for a superscript that stands alone. The mark sits on the
+     corner that holds both scripts, so a lone one is never lifted. */
+  .scripts.stacked .script.ul,
+  .scripts.stacked .script.ur {
     margin-bottom: calc(
       (0.54 + var(--act-status-drop)) / var(--act-script-scale) * 1em - 1em
     );
@@ -87,9 +88,6 @@ export const css = `
   }
   .prefix-cell {
     margin-right: 0.02em;
-  }
-  .prefix-char {
-    margin-right: 0.03em;
   }
 
   /* Two-letter symbols \\twoletsymb e.g. (IA), (DA) */

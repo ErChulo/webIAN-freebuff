@@ -13,7 +13,7 @@ const GOLDEN = [
     family: "core",
     label: "four-corner grid with optional arguments",
     input: "\\actsymb[t][2]{A}{x:\\angln}[(m)]",
-    expected: `<span class="grid stacked" part="grid"><span class="scripts left"><span class="script ul" part="ul">2</span><span class="script ll" part="ll">t</span></span><span class="principal" part="principal"><span class="accent-wrap">A</span></span><span class="scripts right"><span class="script ur" part="ur">(m)</span><span class="script lr" part="lr">x:<span class="angl">n</span></span></span></span>`,
+    expected: `<span class="grid" part="grid"><span class="scripts left stacked"><span class="script ul" part="ul">2</span><span class="script ll" part="ll">t</span></span><span class="principal" part="principal"><span class="accent-wrap">A</span></span><span class="scripts right stacked"><span class="script ur" part="ur">(m)</span><span class="script lr" part="lr">x:<span class="angl">n</span></span></span></span>`,
   },
   {
     family: "angles",
@@ -55,7 +55,7 @@ const GOLDEN = [
     family: "premium/reserve/paid-up",
     label: "prefixed symbols with and without the star",
     input: "\\premium*[t]{\\Ax{\\endowxn}} \\reserve[t]{\\Ax{x:\\angln}} \\paidup{\\Ax{x}}",
-    expected: `<span class="prefix-wrap"><span class="grid prefix-cell"><span class="scripts left"><span class="script ul" part="ul"></span><span class="script ll" part="ll">t</span></span><span class="principal" part="principal"><span class="accent-wrap"><span class="accent-bar cap"></span>P</span></span><span class="scripts right"><span class="script ur" part="ur"></span><span class="script lr"></span></span></span>(<span class="grid"><span class="principal" part="principal"><span class="accent-wrap"><span class="grid" part="grid"><span class="scripts left"><span class="script ul" part="ul"></span><span class="script ll" part="ll"></span></span><span class="principal" part="principal"><span class="accent-wrap">A</span></span><span class="scripts right"><span class="script ur" part="ur"></span><span class="script lr" part="lr">x:<span class="angl">n</span></span></span></span></span></span><span class="scripts right"><span class="script ur"></span><span class="script lr" part="lr"></span></span></span>)</span> <span class="prefix-wrap"><span class="grid prefix-cell"><span class="scripts left"><span class="script ul" part="ul"></span><span class="script ll" part="ll">t</span></span><span class="principal" part="principal">V</span><span class="scripts right"><span class="script ur" part="ur"></span><span class="script lr"></span></span></span>(<span class="grid"><span class="principal" part="principal"><span class="accent-wrap"><span class="grid" part="grid"><span class="scripts left"><span class="script ul" part="ul"></span><span class="script ll" part="ll"></span></span><span class="principal" part="principal"><span class="accent-wrap">A</span></span><span class="scripts right"><span class="script ur" part="ur"></span><span class="script lr" part="lr">x:<span class="angl">n</span></span></span></span></span></span><span class="scripts right"><span class="script ur"></span><span class="script lr" part="lr"></span></span></span>)</span> <span class="prefix-wrap"><span class="grid prefix-cell"><span class="scripts left"><span class="script ul" part="ul"></span><span class="script ll" part="ll"></span></span><span class="principal" part="principal">W</span><span class="scripts right"><span class="script ur" part="ur"></span><span class="script lr"></span></span></span>(<span class="grid"><span class="principal" part="principal"><span class="accent-wrap"><span class="grid" part="grid"><span class="scripts left"><span class="script ul" part="ul"></span><span class="script ll" part="ll"></span></span><span class="principal" part="principal"><span class="accent-wrap">A</span></span><span class="scripts right"><span class="script ur" part="ur"></span><span class="script lr" part="lr">x</span></span></span></span></span><span class="scripts right"><span class="script ur"></span><span class="script lr" part="lr"></span></span></span>)</span>`,
+    expected: `<span class="prefix-wrap"><span class="grid prefix-cell"><span class="scripts left"><span class="script ul" part="ul"></span><span class="script ll" part="ll">t</span></span><span class="principal" part="principal"><span class="accent-wrap"><span class="accent-bar cap"></span>P</span></span><span class="scripts right"><span class="script ur" part="ur"></span><span class="script lr" part="lr"></span></span></span>(<span class="grid"><span class="principal" part="principal"><span class="accent-wrap"><span class="grid" part="grid"><span class="scripts left"><span class="script ul" part="ul"></span><span class="script ll" part="ll"></span></span><span class="principal" part="principal"><span class="accent-wrap">A</span></span><span class="scripts right"><span class="script ur" part="ur"></span><span class="script lr" part="lr">x:<span class="angl">n</span></span></span></span></span></span><span class="scripts right"><span class="script ur" part="ur"></span><span class="script lr" part="lr"></span></span></span>)</span> <span class="prefix-wrap"><span class="grid prefix-cell"><span class="scripts left"><span class="script ul" part="ul"></span><span class="script ll" part="ll">t</span></span><span class="principal" part="principal">V</span><span class="scripts right"><span class="script ur" part="ur"></span><span class="script lr" part="lr"></span></span></span>(<span class="grid"><span class="principal" part="principal"><span class="accent-wrap"><span class="grid" part="grid"><span class="scripts left"><span class="script ul" part="ul"></span><span class="script ll" part="ll"></span></span><span class="principal" part="principal"><span class="accent-wrap">A</span></span><span class="scripts right"><span class="script ur" part="ur"></span><span class="script lr" part="lr">x:<span class="angl">n</span></span></span></span></span></span><span class="scripts right"><span class="script ur" part="ur"></span><span class="script lr" part="lr"></span></span></span>)</span> <span class="prefix-wrap"><span class="grid prefix-cell"><span class="scripts left"><span class="script ul" part="ul"></span><span class="script ll" part="ll"></span></span><span class="principal" part="principal">W</span><span class="scripts right"><span class="script ur" part="ur"></span><span class="script lr" part="lr"></span></span></span>(<span class="grid"><span class="principal" part="principal"><span class="accent-wrap"><span class="grid" part="grid"><span class="scripts left"><span class="script ul" part="ul"></span><span class="script ll" part="ll"></span></span><span class="principal" part="principal"><span class="accent-wrap">A</span></span><span class="scripts right"><span class="script ur" part="ur"></span><span class="script lr" part="lr">x</span></span></span></span></span><span class="scripts right"><span class="script ur" part="ur"></span><span class="script lr" part="lr"></span></span></span>)</span>`,
   },
 ];
 
@@ -66,17 +66,23 @@ for (const { family, label, input, expected } of GOLDEN) {
 }
 
 // \paidup*[k][h] puts the upper-left script on the prefix letter, above the
-// lower-left one: that corner stacks, so it takes the raised variant.
-test('prefix: a stacked left corner lifts the upper script', () => {
-  const html = renderTex('\\paidup*[k][h]{\\Ax{x}}');
-  assert.match(html, /class="grid prefix-cell stacked"/,
+// lower-left one: that corner stacks, so it takes the raised variant. The mark
+// belongs to the corner, so a script that stands alone is never lifted.
+test('corners: only a corner holding both scripts is stacked', () => {
+  const left = renderTex('\\paidup*[k][h]{\\Ax{x}}');
+  assert.match(left, /class="scripts left stacked"/,
     'the prefix carries the stacked left corner');
-  assert.match(html, /<span class="script ul" part="ul">h<\/span>/,
+  assert.match(left, /<span class="script ul" part="ul">h<\/span>/,
     'the upper-left script stays on the prefix');
-  assert.match(html, /<span class="script ll" part="ll">k<\/span>/,
+  assert.match(left, /<span class="script ll" part="ll">k<\/span>/,
     'the lower-left script stays on the prefix');
-  assert.doesNotMatch(renderTex('\\paidup[t]{x}'), /prefix-cell stacked/,
+  assert.doesNotMatch(renderTex('\\paidup[t]{x}'), /scripts left stacked/,
     'one left script alone is not stacked');
+
+  const right = renderTex('\\actsymb[t]{A}{x}[(m)]');
+  assert.match(right, /class="scripts right stacked"/, 'both right scripts stack');
+  assert.doesNotMatch(right, /scripts left stacked/,
+    'a lone left script stays at the ordinary rise');
 });
 
 // The only tags the parser may emit. Anything else means user input produced

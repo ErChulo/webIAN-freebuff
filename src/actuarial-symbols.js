@@ -146,7 +146,7 @@ export class ActSymb extends BaseActuarialElement {
       ? `<span class="accent-wrap">${accentHtml}${renderTex(prefix)}</span>`
       : renderTex(prefix);
     this.shadowRoot.innerHTML = prefix
-      ? `<span class="prefix-wrap"><span class="prefix-char">${prefixChar}</span>(${core})</span>`
+      ? `<span class="prefix-wrap"><span class="prefix-cell">${prefixChar}</span>(${core})</span>`
       : core;
   }
 }
