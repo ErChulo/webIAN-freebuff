@@ -391,7 +391,7 @@ Accept `[ll][ul]{benefit}[ur]`.
 
 All components inherit `font-family`, `font-size`, and `color` from their surrounding DOM context. Override the CSS custom properties below on `:root` or on individual tags to fine-tune optical spacing for specific sans-serif or monospace typefaces:
 
-| CSS Variable | Default | Description |
+| CSS Variable | Fallback | Description |
 | :--- | :--- | :--- |
 | `--act-script-scale` | `0.68` | Font size multiplier for corner scripts (`ul`, `ll`, `ur`, `lr`). The lower-right status is scaled once, as a unit: its letters, colon and actuarial angle share the size. |
 | `--act-script-gap` | `0.04em` | Horizontal padding between the principal symbol and corner scripts. |

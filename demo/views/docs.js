@@ -423,7 +423,7 @@ function styling() {
         the measurement.
       </p>
       ${table(
-        ['Variable', 'Default', 'Description'],
+        ['Variable', 'Fallback', 'Description'],
         cssVariables.map(
           (variable) => `
             <tr>
