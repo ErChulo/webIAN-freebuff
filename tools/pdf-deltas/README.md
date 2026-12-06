@@ -15,9 +15,16 @@ npm run build                                # the harness serves dist/, so it m
 python3 -m http.server 5599 --bind 127.0.0.1 &
 node tools/pdf-deltas/capture.mjs             # the same constructs at 200px em
 python3 tools/pdf-deltas/analyze.py           # metrics.json + compare.png
+python3 tools/pdf-deltas/audit-table.py       # every measured cell in refs/render-deltas.md
 ```
 
 `compare.png` is committed at 0.62 scale as `test/visual/screenshots/pdf-deltas.png`.
+
+`audit-table.py` reads `$PDF_DELTAS_DIR/metrics.json` and checks every measured cell of both tables
+in `refs/render-deltas.md` — PDF top, browser top, Δtop and Δbottom, plus the row membership and the
+absolute pair in the over-0.05 table — then exits 1 on a mismatch. Δbottom is checked because the
+first version of this audit looked at tops only, and two stale bottom cells (`\qx`, `\Vx`) survived
+several rounds. Pass another document path to audit a copy.
 
 `spec.json` is one row per construct: the manual's own example line (`key`), the page it is on, and
 which side of the code cell the display sits, for rows that do not follow the default. A row with
