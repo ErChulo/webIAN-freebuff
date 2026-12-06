@@ -84,10 +84,17 @@ body > .app-footer {
 
 .brand {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   gap: 0.45rem;
   color: var(--s-text);
   text-decoration: none;
+}
+
+.brand-mark {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: block;
 }
 
 .brand-name {
