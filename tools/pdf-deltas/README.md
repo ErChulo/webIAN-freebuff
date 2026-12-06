@@ -31,10 +31,9 @@ several rounds. Pass another document path to audit a copy.
 
 `spec.json` is one row per construct: the manual's own example line (`key`), the page it is on, and
 which side of the code cell the display sits, for rows that do not follow the default. A row with
-`"skip": true` is listed in the report but not measured, and `"nomissing": true` means there is no
-crop to look for at all. A row with `"refsource": "typeset"` and a `display` takes its reference
-from `angle-tail.tex` instead of the manual: `extract.py` skips it, `make-ref.py` cuts the crop, and
-`analyze.py` measures it like any other. `\anglk` and `\ax{\angl{k}}` are the two such rows — the
+`"skip": true` is listed in the report but not measured. A row with `"refsource": "typeset"` and a
+`display` takes its reference from `angle-tail.tex` instead of the manual: `extract.py` skips it,
+`make-ref.py` cuts the crop, and `analyze.py` measures it like any other. `\anglk` and `\ax{\angl{k}}` are the two such rows — the
 manual sets the angle over `K` and `T` but never over an ascender — and `make-ref.py --check` runs
 the same crop path on `\ax{\angl{K}}`, a construct the manual does have, and requires the foot to
 land within 0.02 em of the manual crop's 0.484 before either row is trusted. All the scripts read
