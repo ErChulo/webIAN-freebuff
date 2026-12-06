@@ -840,6 +840,10 @@ html[data-theme='dark'] .icon-moon {
     order: 3;
     width: 100%;
     margin-left: 0;
+    /* Sumi spreads a nav's items across its width; two pills belong together
+       under the brand, next to the table of contents that follows. */
+    justify-content: flex-start;
+    gap: 0.35rem;
   }
 
   .app-actions {
@@ -919,6 +923,23 @@ html[data-theme='dark'] .icon-moon {
   .ds-table-wrap td:first-child code,
   .ds-syntax {
     white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* The version pill no longer fits beside the brand and the actions on a phone,
+   where it would push the actions onto a row of their own. */
+@media (max-width: 440px) {
+  .brand-version {
+    display: none;
+  }
+}
+
+/* Narrower than this, a snippet is wider than the docs column: wrap it instead
+   of hiding its tail behind a scrollbar that a touch screen never shows. */
+@media (max-width: 560px) {
+  .ds-code pre {
+    white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
 }

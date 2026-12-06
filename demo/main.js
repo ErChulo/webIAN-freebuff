@@ -10,6 +10,19 @@ const TITLES = {
 
 initTheme();
 
+// The sticky header gains a row when the nav wraps, and both the sticky table of
+// contents and the sections' scroll margin are measured from it. Keep the
+// custom property equal to the real height instead of one breakpoint's guess.
+const header = document.querySelector('.app-header');
+if (header) {
+  const syncHeaderHeight = () => {
+    document.documentElement.style.setProperty('--app-header-height', `${header.offsetHeight}px`);
+  };
+  syncHeaderHeight();
+  if ('ResizeObserver' in window) new ResizeObserver(syncHeaderHeight).observe(header);
+  else window.addEventListener('resize', syncHeaderHeight);
+}
+
 const app = document.getElementById('app');
 
 // Both views stay mounted so switching routes keeps the code pane, the preview
