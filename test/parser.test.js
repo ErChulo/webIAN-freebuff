@@ -101,3 +101,13 @@ test('robustness: 20 000 repeated macros finish in under two seconds', () => {
   assert.equal((html.match(/part="grid"/g) ?? []).length, 20000);
   assert.ok(elapsed < 2000, `took ${elapsed.toFixed(0)}ms`);
 });
+
+test('depth: 3000 nested levels stop at the guard instead of overflowing', () => {
+  let html = '';
+  assert.doesNotThrow(() => {
+    html = renderTex('\\Ax{'.repeat(3000));
+  });
+  assert.equal((html.match(/part="grid"/g) ?? []).length, 201);
+  assert.ok(html.includes('\\Ax{'), 'the remainder is kept as escaped text');
+  assertOnlySpanTags(html);
+});

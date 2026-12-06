@@ -5,6 +5,11 @@ export function escapeHtml(str) {
     .replace(/>/g, '&gt;');
 }
 
+// Nesting deeper than this is not meaningful actuarial notation, so the
+// remainder is emitted as escaped text instead of recursing into a stack
+// overflow. 3000 nested macros used to throw RangeError.
+const MAX_DEPTH = 200;
+
 function readBrace(str, pos) {
   while (pos < str.length && /\s/.test(str[pos])) pos++;
   if (str[pos] !== '{') return null;
@@ -46,7 +51,7 @@ function readStars(str, pos) {
   return { stars: '', nextPos: pos };
 }
 
-function renderSymbolGrid({ prefix = '', ul = '', ll = '', principal = '', ur = '', lr = '', accent = '' }) {
+function renderSymbolGrid({ prefix = '', ul = '', ll = '', principal = '', ur = '', lr = '', accent = '' }, depth) {
   let accentHtml = '';
   if (accent === 'due') accentHtml = `<span class="accent-mark">&uml;</span>`;
   else if (accent === 'bar') accentHtml = `<span class="accent-bar"></span>`;
@@ -55,24 +60,25 @@ function renderSymbolGrid({ prefix = '', ul = '', ll = '', principal = '', ur = 
 
   const core = `
     <span class="grid" part="grid">
-      <span class="script ul" part="ul">${renderTex(ul)}</span>
-      <span class="script ll" part="ll">${renderTex(ll)}</span>
+      <span class="script ul" part="ul">${render(ul, depth + 1)}</span>
+      <span class="script ll" part="ll">${render(ll, depth + 1)}</span>
       <span class="principal" part="principal">
         <span class="accent-wrap">${accentHtml}${principal}</span>
       </span>
-      <span class="script ur" part="ur">${renderTex(ur)}</span>
-      <span class="script lr" part="lr">${renderTex(lr)}</span>
+      <span class="script ur" part="ur">${render(ur, depth + 1)}</span>
+      <span class="script lr" part="lr">${render(lr, depth + 1)}</span>
     </span>
   `;
 
   if (prefix) {
-    return `<span class="prefix-wrap"><span class="prefix-char">${renderTex(prefix)}</span>(${core})</span>`;
+    return `<span class="prefix-wrap"><span class="prefix-char">${render(prefix, depth + 1)}</span>(${core})</span>`;
   }
   return core;
 }
 
-export function renderTex(input) {
+function render(input, depth) {
   if (!input) return '';
+  if (depth > MAX_DEPTH) return escapeHtml(input);
   let out = '';
   let i = 0;
 
@@ -104,7 +110,7 @@ export function renderTex(input) {
       if (opt3) i = opt3.nextPos;
 
       const symArg = readBrace(input, i);
-      const principal = symArg ? renderTex(symArg.value) : '';
+      const principal = symArg ? render(symArg.value, depth + 1) : '';
       if (symArg) i = symArg.nextPos;
 
       const lrArg = readBrace(input, i);
@@ -122,7 +128,7 @@ export function renderTex(input) {
         principal,
         lr,
         ur
-      });
+      }, depth);
       continue;
     }
 
@@ -133,14 +139,14 @@ export function renderTex(input) {
       if (s1) i = s1.nextPos;
       const s2 = readBrace(input, i);
       if (s2) i = s2.nextPos;
-      out += `<span class="twolet">(${renderTex(s1?.value || '')}<span class="twolet-second">${renderTex(s2?.value || '')}</span>)</span>`;
+      out += `<span class="twolet">(${render(s1?.value || '', depth + 1)}<span class="twolet-second">${render(s2?.value || '', depth + 1)}</span>)</span>`;
       continue;
     }
 
     if (cmd === 'angl' || cmd === 'actuarialangle') {
       const arg = readBrace(input, i);
       if (arg) i = arg.nextPos;
-      out += `<span class="angl">${renderTex(arg?.value || '')}</span>`;
+      out += `<span class="angl">${render(arg?.value || '', depth + 1)}</span>`;
       continue;
     }
     if (cmd === 'angln' || cmd === 'anglr' || cmd === 'anglk') {
@@ -151,13 +157,13 @@ export function renderTex(input) {
     if (cmd === 'overanglebracket' || cmd === 'group') {
       const arg = readBrace(input, i);
       if (arg) i = arg.nextPos;
-      out += `<span class="roof">${renderTex(arg?.value || '')}</span>`;
+      out += `<span class="roof">${render(arg?.value || '', depth + 1)}</span>`;
       continue;
     }
     if (cmd === 'joint' || cmd === 'overline' || cmd === 'bar') {
       const arg = readBrace(input, i);
       if (arg) i = arg.nextPos;
-      out += `<span class="overline">${renderTex(arg?.value || '')}</span>`;
+      out += `<span class="overline">${render(arg?.value || '', depth + 1)}</span>`;
       continue;
     }
 
@@ -168,8 +174,8 @@ export function renderTex(input) {
       if (numArg) i = numArg.nextPos;
       const stArg = readBrace(input, i);
       if (stArg) i = stArg.nextPos;
-      const numHtml = `<span class="preced-num">${renderTex(numArg?.value || '')}</span>`;
-      const stHtml = `<span>${renderTex(stArg?.value || '')}</span>`;
+      const numHtml = `<span class="preced-num">${render(numArg?.value || '', depth + 1)}</span>`;
+      const stHtml = `<span>${render(stArg?.value || '', depth + 1)}</span>`;
       out += cmd === 'nthtop'
         ? `<span class="preced-wrap">${numHtml}${stHtml}</span>`
         : `<span class="preced-wrap">${stHtml}${numHtml}</span>`;
@@ -182,7 +188,7 @@ export function renderTex(input) {
       const stArg = readBrace(input, i);
       if (stArg) i = stArg.nextPos;
       const numHtml = `<span class="preced-num">${ordMap[ordMatch[1]]}</span>`;
-      const stHtml = `<span>${renderTex(stArg?.value || '')}</span>`;
+      const stHtml = `<span>${render(stArg?.value || '', depth + 1)}</span>`;
       out += ordMatch[2] === 'top'
         ? `<span class="preced-wrap">${numHtml}${stHtml}</span>`
         : `<span class="preced-wrap">${stHtml}${numHtml}</span>`;
@@ -194,8 +200,8 @@ export function renderTex(input) {
       if (a1) i = a1.nextPos;
       const a2 = readBrace(input, i);
       if (a2) i = a2.nextPos;
-      const x = renderTex(a1?.value || '');
-      const n = renderTex(a2?.value || '');
+      const x = render(a1?.value || '', depth + 1);
+      const n = render(a2?.value || '', depth + 1);
       if (cmd === 'term') out += `<span class="preced-wrap"><span class="preced-num">1</span><span>${x}</span></span>:<span class="angl">${n}</span>`;
       if (cmd === 'pureendow') out += `${x}:<span class="preced-wrap"><span class="preced-num">1</span><span class="angl">${n}</span></span>`;
       if (cmd === 'endow') out += `${x}:<span class="angl">${n}</span>`;
@@ -261,7 +267,7 @@ export function renderTex(input) {
         lr: lrArg?.value || '',
         ur: urOpt?.value || '',
         accent
-      });
+      }, depth);
       continue;
     }
 
@@ -307,7 +313,7 @@ export function renderTex(input) {
         principal: twoLetHtml,
         lr: lrArg?.value || '',
         ur: urOpt?.value || ''
-      });
+      }, depth);
       continue;
     }
 
@@ -332,11 +338,11 @@ export function renderTex(input) {
         prefix: prefixChar,
         ll: opt1?.value || '',
         ul: opt2?.value || '',
-        principal: renderTex(symArg?.value || ''),
+        principal: render(symArg?.value || '', depth + 1),
         lr: '',
         ur: urOpt?.value || '',
         accent
-      });
+      }, depth);
       continue;
     }
 
@@ -348,4 +354,8 @@ export function renderTex(input) {
   }
 
   return out;
+}
+
+export function renderTex(input) {
+  return render(input, 0);
 }
