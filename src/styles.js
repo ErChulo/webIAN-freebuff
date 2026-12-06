@@ -171,13 +171,27 @@ export const css = `
      style em, 0.177em of the text em) — is the drop, not more stroke. */
   .angl.cap {
     height: calc(var(--act-cap, 0.72em) + 0.12em + var(--act-stroke));
+  }
+  /* Both drops belong to a status, not to the angle itself: an inline
+     \angl{K} or \anglk sits on the line it is set on, and only a scripted one
+     has a baseline of its own to lower. */
+  .script .angl.cap {
     top: calc(0.33em / var(--act-script-scale) - 0.26em);
   }
   .angl.cap::before {
     vertical-align: calc(var(--act-cap, 0.72em) + 0.12em + var(--act-stroke));
   }
+  /* An ascender's enclosed baseline is a class value like a capital's: the
+     package sets the enclosed k — and d, b, h, l, all measured by
+     tools/pdf-deltas/measure-angle.py — 0.334em below the principal's
+     baseline, against 0.155em for an x-height letter and 0.307em for a
+     capital, and hangs the same stroke from each. The status already sits
+     --act-status-drop down, so the rest of that drop belongs to the letter. */
   .angl.asc {
     height: calc(var(--act-asc, 0.73em) + 0.12em + var(--act-stroke));
+  }
+  .script .angl.asc {
+    top: calc((0.334 - var(--act-status-drop)) / var(--act-script-scale) * 1em);
   }
   .angl.asc::before {
     vertical-align: calc(var(--act-asc, 0.73em) + 0.12em + var(--act-stroke));

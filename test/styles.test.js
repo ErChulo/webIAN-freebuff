@@ -86,10 +86,18 @@ test('angle: the rule rides the x-height and the stroke runs past the baseline',
   // one tail for every enclosure, because the package takes it from a mathstrut
   // rather than from the letter: no per-letter stroke may come back
   assert.equal(/\.angl\.cap::after/.test(css), false, 'a capital must not lengthen the stroke');
-  const cap = css.match(/\.angl\.cap\s*\{([^}]*)\}/);
-  assert.ok(cap, '.angl.cap rule missing');
+  const cap = css.match(/\.script \.angl\.cap\s*\{([^}]*)\}/);
+  assert.ok(cap, 'scripted .angl.cap rule missing');
   assert.match(cap[1], /top:\s*calc\(0\.33em \/ var\(--act-script-scale\) - 0\.26em\)/,
     'a capital lowers the enclosed letter by the foot it used to gain, not by more stroke');
+  assert.equal(/(?<!\.script )\.angl\.cap\s*\{[^}]*top:/.test(css), false,
+    'an inline angle has no enclosed baseline of its own to lower');
+  const asc = css.match(/\.script \.angl\.asc\s*\{([^}]*)\}/);
+  assert.ok(asc, 'scripted .angl.asc rule missing');
+  assert.match(asc[1], /top:\s*calc\(\(0\.334 - var\(--act-status-drop\)\) \/ var\(--act-script-scale\) \* 1em\)/,
+    'an enclosed ascender sits 0.334em under the principal baseline, not at status height');
+  assert.equal(/(?<!\.script )\.angl\.asc\s*\{[^}]*top:/.test(css), false,
+    'an inline angle has no enclosed baseline of its own to lower');
   const ascStroke = css.match(/\.angl\.asc::after\s*\{([^}]*)\}/);
   assert.ok(ascStroke, 'ascender tail missing');
   assert.match(ascStroke[1], /height:\s*calc\(100% \+ 0\.26em\)/,

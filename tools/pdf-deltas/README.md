@@ -9,6 +9,7 @@ dependencies here.
 export PDF_DELTAS_DIR=/tmp/pdf-deltas        # anywhere writable; holds the caches and outputs
 mkdir -p "$PDF_DELTAS_DIR"
 mutool draw -F stext -o "$PDF_DELTAS_DIR/f%d.xml" refs/actuarialsymbol.pdf 1-37
+cp tools/pdf-deltas/spec.json "$PDF_DELTAS_DIR/"   # extract.py and capture.mjs read it there
 
 python3 tools/pdf-deltas/extract.py           # crops each construct at its own em and baseline
 npm run build                                # the harness serves dist/, so it must match src/
@@ -28,7 +29,11 @@ several rounds. Pass another document path to audit a copy.
 
 `spec.json` is one row per construct: the manual's own example line (`key`), the page it is on, and
 which side of the code cell the display sits, for rows that do not follow the default. A row with
-`"skip": true` is listed in the report but not measured.
+`"skip": true` is listed in the report but not measured. A row with `"nomissing": true` and no
+`page`/`key` has no crop to find — `\anglk` is the one such row, because the manual sets angles over
+`K` and `T` but never over an ascender — so it is captured and drawn in the sheet under `no crop`,
+with its browser numbers in `metrics.json` and no reference column. Both scripts read `spec.json`
+from `$PDF_DELTAS_DIR`, so copy it there (the command block above does).
 
 ## The angle's tail where the manual has no crop
 

@@ -287,6 +287,12 @@
   "key": "\\ax{\\angl{K}}"
  },
  {
+  "slug": "anglk",
+  "macro": "\\angl",
+  "tex": "\\anglk",
+  "nomissing": true
+ },
+ {
   "slug": "joint2",
   "macro": "\\joint",
   "tex": "\\Ax{\\joint{xy}}",

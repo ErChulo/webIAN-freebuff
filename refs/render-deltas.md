@@ -25,6 +25,11 @@ the constructs whose rendering differed visibly were fixed.
   is cropped to the notation: the mark is page furniture in the upright text face, not part of the
   symbol.
 
+The sheet carries 45 measured rows and one reference-free row: `\anglk`, added because the manual
+sets no ascender angle. `extract.py` is told not to look for a crop for it (`"nomissing": true`) and
+the sheet draws it browser-side only, marked `no crop`, so the variant is at least visible next to
+the others and its numbers are recorded in `metrics.json` without a reference column.
+
 The side-by-side layout is in `test/visual/screenshots/pdf-deltas.png`. Four narrower sheets use
 the same comparison with the pre-fix build as a second column, so a fix can be seen rather than
 inferred: `bar-accents.png` (accents and prefixed symbols), `angle-tail-roof-corner.png` (the stroke
@@ -50,6 +55,7 @@ delta over 0.05 em is not listed here: those are recorded separately, under
 | `\ImA`, `\DmA` `(m)` index | raised above the first letter, `(I(m)Ā)` | the index sat on the baseline at nearly full size: the pair is a flex row, where `vertical-align` has no effect | `.twolet-sup` is lifted with `position: relative; top:` |
 | tail of the angle over an ascender (`.angl.asc`) | the tail is the depth of a `\mathstrut` in the angle's own math style — `actuarialangle.sty` sets `\setbox\z@\hbox{$#1\mathstrut$}` and draws `\vrule … \@depth\dp\z@` — so it does not depend on the letter it encloses: a local typeset measures 0.261 em of the style em for `n`, `k` and `K` alike | the ascender case fell back on the x-height tail because it had no rule of its own, so the value held by accident | `.angl.asc::after` states the measured tail (0.26 em of the style em, 0.177 em of the text em) instead of leaving the case to inheritance. The manual never sets an angle over an ascender, so the reference is a local typeset, [`tools/pdf-deltas/angle-tail.tex`](../tools/pdf-deltas/angle-tail.tex), checked against the manual's own `\angl{n}` and `\angl{K}` before its number was used |
 | `\paidup*[k][h]{…}` | `h` above `k` on the prefix letter: `_k^h W(Ā x)` | the two left scripts were set inside the parentheses and on one baseline, so only `k` read: the prefix cell took its `stacked` class from the *upper-right* script, which a prefix never has | the prefix cell is stacked when it carries both left scripts, lifted by the 0.54 em the status corner uses |
+| enclosed baseline of an ascender angle (`.angl.asc`) | the package puts the enclosed `k` — and `d`, `b`, `h`, `l`, measured alike — 0.334 em below the principal's baseline, where an enclosed `n` sits at 0.155 em, and hangs the same stroke from each | the ascender angle rode at status height, 0.15 em down, so the enclosed letter and its rule sat 0.184 em high and the foot stopped 0.198 em short of the typeset (0.327 em against 0.525) | `.script .angl.asc` drops the enclosed letter by the difference, `top: calc((0.334 - var(--act-status-drop)) / var(--act-script-scale) * 1em)`, against the local typeset because the manual sets no ascender angle; the drop belongs to a status, so an inline `\anglk` keeps the line it is set on |
 | right stroke of the angle | its foot sits 0.19em below an x-height enclosure and 0.33em below a capital (measured on p9 and p14), from one stroke length: the package hangs it from a mathstrut, so what changes under a capital is the enclosed baseline | a fixed 0.235em in the script em, so the foot stopped 0.15em short on an enclosed capital | `.angl::after` states the package's single tail, 0.26em of the angle's own style em, and `.angl.cap` drops the enclosed letter by the foot it used to gain instead of lengthening the stroke |
 | `\paidup*[k][h]` prescript corner | the `h` sits 0.36em above the principal's baseline and the `k` 0.335em below it, 0.70em apart (p11) | both hung at status height, so the pair rode 0.18em high and its `k` 0.18em short | `.prefix-cell .scripts.stacked` drops the pair by the distance between the script rise and the stacked gap |
 | precedence number sitting on an angle (`\pureendowxn`) | the `1` clears the bracket box, 0.054em higher than it clears plain text | the index kept the plain-text lift and sat 0.054em low over the angle | `.preced-wrap:has(> .angl) > .preced-num:first-child` lifts it, leaving the `x` case on the old offset |
@@ -80,6 +86,13 @@ and the only picture that changed is the capital's own — which is why the shee
 Those 0.015 em are the reason the angle rows read −0.01 to −0.04 in `Δbottom` in the table below
 instead of ±0.00: the browser's stroke is the package's, measured in the browser's own tie, and no
 longer stretched to cover a baseline it was not dropping.
+
+An ascender's enclosed baseline is a class value too, not the letter's: the typeset puts `k`, `d`,
+`b`, `h` and `l` at 0.334 em below the principal's baseline, every one of them, against 0.155 em for
+an x-height letter. A status only sits 0.15 em down, so `.script .angl.asc` drops the enclosed
+ascender the remaining 0.184 em and the same stroke hangs from it. The drop is a property of a
+scripted angle: an inline `\anglk` sits on the line it is set on, and the sheet's new `\anglk` row
+measures that case — the browser's foot comes back at 0.26 em against the typeset's 0.261.
 
 ## Measured deltas after the fixes
 
@@ -210,6 +223,7 @@ Playwright:
 ```bash
 export PDF_DELTAS_DIR=/tmp/pdf-deltas && mkdir -p "$PDF_DELTAS_DIR"
 mutool draw -F stext -o "$PDF_DELTAS_DIR/f%d.xml" refs/actuarialsymbol.pdf 1-37
+cp tools/pdf-deltas/spec.json "$PDF_DELTAS_DIR/"   # extract.py and capture.mjs read it there
 python3 tools/pdf-deltas/extract.py    # crop each construct on its own baseline
 npm run build && python3 -m http.server 5599 --bind 127.0.0.1 &
 node tools/pdf-deltas/capture.mjs      # browser render at 200px em, same constructs
