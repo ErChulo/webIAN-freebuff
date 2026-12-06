@@ -12,6 +12,8 @@ mutool draw -F stext -o "$PDF_DELTAS_DIR/f%d.xml" refs/actuarialsymbol.pdf 1-37
 cp tools/pdf-deltas/spec.json "$PDF_DELTAS_DIR/"   # extract.py and capture.mjs read it there
 
 python3 tools/pdf-deltas/extract.py           # crops each construct at its own em and baseline
+python3 tools/pdf-deltas/make-ref.py --check   # the typeset crops reproduce a manual row
+python3 tools/pdf-deltas/make-ref.py           # crops for rows the manual has no page for
 npm run build                                # the harness serves dist/, so it must match src/
 python3 -m http.server 5599 --bind 127.0.0.1 &
 node tools/pdf-deltas/capture.mjs             # the same constructs at 200px em
@@ -29,11 +31,21 @@ several rounds. Pass another document path to audit a copy.
 
 `spec.json` is one row per construct: the manual's own example line (`key`), the page it is on, and
 which side of the code cell the display sits, for rows that do not follow the default. A row with
-`"skip": true` is listed in the report but not measured. A row with `"nomissing": true` and no
-`page`/`key` has no crop to find — `\anglk` is the one such row, because the manual sets angles over
-`K` and `T` but never over an ascender — so it is captured and drawn in the sheet under `no crop`,
-with its browser numbers in `metrics.json` and no reference column. Both scripts read `spec.json`
-from `$PDF_DELTAS_DIR`, so copy it there (the command block above does).
+`"skip": true` is listed in the report but not measured, and `"nomissing": true` means there is no
+crop to look for at all. A row with `"refsource": "typeset"` and a `display` takes its reference
+from `angle-tail.tex` instead of the manual: `extract.py` skips it, `make-ref.py` cuts the crop, and
+`analyze.py` measures it like any other. `\anglk` and `\ax{\angl{k}}` are the two such rows — the
+manual sets the angle over `K` and `T` but never over an ascender — and `make-ref.py --check` runs
+the same crop path on `\ax{\angl{K}}`, a construct the manual does have, and requires the foot to
+land within 0.02 em of the manual crop's 0.484 before either row is trusted. All the scripts read
+`spec.json` from `$PDF_DELTAS_DIR`, so copy it there (the command block above does).
+
+**The typeset is a regression witness, not independent evidence.** It is where the 0.26 em tail and
+the 0.334 em drop in the stylesheet came from, so a row measured against it proves the layout still
+puts the bracket, the letter and the stroke where they belong — it cannot confirm those constants,
+and it carries a −0.01 em bottom offset of its own (Pazo against the manual's Computer Modern). The
+manual's crops remain the independent comparison; `audit-table.py` excludes typeset-referenced rows
+from the tables it checks for exactly that reason.
 
 ## The angle's tail where the manual has no crop
 

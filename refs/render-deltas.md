@@ -25,10 +25,26 @@ the constructs whose rendering differed visibly were fixed.
   is cropped to the notation: the mark is page furniture in the upright text face, not part of the
   symbol.
 
-The sheet carries 45 measured rows and one reference-free row: `\anglk`, added because the manual
-sets no ascender angle. `extract.py` is told not to look for a crop for it (`"nomissing": true`) and
-the sheet draws it browser-side only, marked `no crop`, so the variant is at least visible next to
-the others and its numbers are recorded in `metrics.json` without a reference column.
+The sheet carries 47 rows: the 45 measured against the manual above, and two measured against a
+**local typeset** — `\anglk` and `\ax{\angl{k}}` — because the manual sets the angle over `K` and
+`T` but never over an ascender. `extract.py` skips a row whose `refsource` is not `pdf`;
+`make-ref.py` cuts its crop out of `angle-tail.tex` at the same em, band and padding as the manual's
+crops; `analyze.py` then measures and draws it like any other row. The path itself is checked against
+a construct the manual does have: the typeset's `\ax{\angl{K}}` crops to top +0.486 em and foot
++0.493 em against the manual crop's 0.484 and 0.484, so `make-ref.py --check` passes at 0.02 em
+before either row is trusted.
+
+What the two say, reference → browser: `\anglk` +0.89 → +0.94 top and +0.26 → +0.26 bottom (Δ +0.05 /
+−0.00, width +0.21 em because DejaVu's `k` is wider than Palladio's); `\ax{\angl{k}}` +0.49 → +0.55 top
+and +0.52 → +0.51 bottom (Δ +0.06 / −0.01). That second row is what witnesses the ascender drop: with the
+enclosed letter left at status height its bottom would read −0.20 em instead of −0.01.
+
+**They are a regression witness, not independent evidence.** The typeset is where the 0.26 em tail and
+the 0.334 em drop in the stylesheet came from, so a row measured against it can catch a layout
+mistake — an inline angle taking a status drop, a bracket in the wrong place, a rule that no longer
+clears the letter — but it cannot confirm the constants themselves, and the −0.01 em it leaves on the
+bottom is the Pazo-against-Computer-Modern difference the capital row has too. The manual's 45 rows
+remain the only independent comparison, which is why these two sit outside the tables below.
 
 The side-by-side layout is in `test/visual/screenshots/pdf-deltas.png`. Four narrower sheets use
 the same comparison with the pre-fix build as a second column, so a fix can be seen rather than
@@ -225,6 +241,8 @@ export PDF_DELTAS_DIR=/tmp/pdf-deltas && mkdir -p "$PDF_DELTAS_DIR"
 mutool draw -F stext -o "$PDF_DELTAS_DIR/f%d.xml" refs/actuarialsymbol.pdf 1-37
 cp tools/pdf-deltas/spec.json "$PDF_DELTAS_DIR/"   # extract.py and capture.mjs read it there
 python3 tools/pdf-deltas/extract.py    # crop each construct on its own baseline
+python3 tools/pdf-deltas/make-ref.py --check   # typeset crops agree with the manual where both exist
+python3 tools/pdf-deltas/make-ref.py           # crops for the rows the manual has no page for
 npm run build && python3 -m http.server 5599 --bind 127.0.0.1 &
 node tools/pdf-deltas/capture.mjs      # browser render at 200px em, same constructs
 python3 tools/pdf-deltas/analyze.py    # metrics.json + compare.png

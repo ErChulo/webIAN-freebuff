@@ -290,7 +290,15 @@
   "slug": "anglk",
   "macro": "\\angl",
   "tex": "\\anglk",
-  "nomissing": true
+  "display": "\\textstyle\\angl{k}",
+  "refsource": "typeset"
+ },
+ {
+  "slug": "anglkstatus",
+  "macro": "\\angl",
+  "tex": "\\ax{\\angl{k}}",
+  "display": "\\ax{\\angl{k}}",
+  "refsource": "typeset"
  },
  {
   "slug": "joint2",

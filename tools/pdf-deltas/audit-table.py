@@ -51,7 +51,8 @@ def cells(line):
 
 
 def main():
-    rows = [r for r in json.load(open(os.path.join(BASE, "metrics.json"))) if "refmeta" in r]
+    rows = [r for r in json.load(open(os.path.join(BASE, "metrics.json")))
+            if "refmeta" in r and r["refmeta"].get("refsource", "pdf") == "pdf"]
     by_tex = {}
     by_name = {}
     for row in rows:
@@ -88,7 +89,10 @@ def main():
                                    ("Δtop", c[4], dt), ("Δbottom", c[5], db)):
             if not same(cell, value):
                 problems.append(f"main table {c[0]}: {label} {cell} → {num(value)}")
-    print(f"main table: {checked} measured rows checked against metrics.json")
+    typeset = [r["slug"] for r in json.load(open(os.path.join(BASE, "metrics.json")))
+               if r["refmeta"].get("refsource") == "typeset"]
+    print(f"main table: {checked} measured rows checked against metrics.json"
+          + (f" ({len(typeset)} typeset-referenced row(s) excluded: {', '.join(typeset)})" if typeset else ""))
 
     # 2. the rows over 0.05 em: membership, both deltas, the absolute pair, the columns
     head = next(i for i, l in enumerate(md) if l.startswith("## Rows that keep a delta over 0.05 em"))

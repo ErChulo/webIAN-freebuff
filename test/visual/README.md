@@ -32,7 +32,8 @@ build in Chromium and in WebKit, all seated on one baseline:
 - `due-dots-before-after.png` — the due dots in sans and in monospace;
 - `roof-overline.png` — the joint-status roof against a rule over a whole symbol;
 - `life-table-glyphs.png` — `\lx`, `\Lx`, `\Dx` and `\dx`, where the typeface shows most;
-- `pdf-deltas.png` — every definition in the package, browser beside PDF crop, baseline across both;
+- `pdf-deltas.png` — every definition in the package, browser beside PDF crop, baseline across both
+  (two rows the manual does not set are measured against a local typeset instead);
   [`refs/render-deltas.md`](../../refs/render-deltas.md) records the measured deltas.
 
 Playwright is deliberately not a dependency of this package, so the capture scripts live in

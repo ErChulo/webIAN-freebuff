@@ -354,7 +354,11 @@ if __name__ == "__main__":
     specs = json.load(open(os.path.join(BASE, "spec.json")))
     out = []
     for spec in specs:
+        # a row whose reference is the local typeset is cut by make-ref.py, not
+        # from the manual, and must not be looked for on a page
         if spec.get("nomissing") or spec.get("skip"):
+            continue
+        if spec.get("refsource", "pdf") != "pdf":
             continue
         try:
             out.append(crop(spec))
