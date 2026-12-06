@@ -23,8 +23,8 @@ package makes is listed below, with the definition it is given and whether
 
 The package's rules hang one `\overbarkern` above the enclosed ink and the angle's
 `vrule` runs past the enclosed baseline. The browser matches that by measuring the host
-face's x-height and cap height (`--act-xh`, `--act-cap`) instead of trusting the CSS `ex`
-unit, which several text faces report from a fallback. All values below were measured on
+face's x-height, cap height and ascender ink (`--act-xh`, `--act-cap`, `--act-asc`)
+instead of trusting the CSS `ex` unit, which several text faces report from a fallback. All values below were measured on
 the PDF at equal em (see [`render-deltas.md`](render-deltas.md)):
 
 - angle rule clearance: 0.123 em (reference 0.12); stroke foot 0.34 em below the baseline;

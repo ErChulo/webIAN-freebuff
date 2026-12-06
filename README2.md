@@ -122,9 +122,10 @@ properties you can set on `:root` or on a single paragraph:
   --act-script-scale: 0.72;   /* corner script size */
   --act-row-offset: 0.4em;    /* clearance above and below */
   --act-stroke: max(1px, 0.065em); /* angle, roof and bar thickness */
-  --act-xh: 1ex;      /* x-height, measured from the host font */
-  --act-cap: 0.72em;  /* cap height, measured from the host font */
-  --act-asc: 0.73em;  /* ascender height, measured from the host font */
+  /* The three ink heights are measured from the host face unless you set them. */
+  --act-xh: 1ex;      /* x-height */
+  --act-cap: 0.72em;  /* cap height */
+  --act-asc: 0.73em;  /* ascender height */
 }
 
 aside.summary act-math {
@@ -135,6 +136,14 @@ aside.summary act-math {
 ```html
 <act-math style="--act-stroke: 2px">\ax{x:\angln}</act-math>
 ```
+
+`--act-xh`, `--act-cap` and `--act-asc` are the only variables the element fills in itself: it measures
+the face actually used and writes them on the element, so the values above are the fallbacks for a
+browser without canvas metrics. Set one yourself — on `:root`, on a container, or on a single symbol —
+and your value stands, because the element never overwrites a value it did not write. The measurement
+follows the face: a webfont that finishes loading, or a rule that swaps `font-family` while the page is
+open, is measured again. A swap that changes neither the font's metrics nor the symbol's own box cannot
+be observed; re-assign an attribute of the element if you need that one.
 
 Colours are inherited: every stroke is drawn with `currentColor`, so a dark theme needs no second stylesheet.
 
@@ -390,8 +399,8 @@ All components inherit `font-family`, `font-size`, and `color` from their surrou
 | `--act-status-drop` | `0.15` | Baseline of the lower scripts, in em below the principal's baseline. |
 | `--act-row-offset` | `0.36em` | Vertical clearance kept above and below the symbol so the corner scripts never collide with surrounding lines. |
 | `--act-stroke` | `max(1px, 0.065em)` | Line thickness for actuarial angles, roofs, overlines, and continuous bars. |
-| `--act-xh` | `1ex` | x-height of the host face; the element measures it from the font actually used and rewrites this, so angle rules, roofs, tildes, bars and annuity dots clear the letters in any typeface. |
-| `--act-cap` | `0.72em` | Cap height of the host face, measured the same way, for bars and roofs over a capital. |
+| `--act-xh` | `1ex` | x-height of the host face. The element measures it from the font actually used unless you set it, so angle rules, roofs, tildes, bars and annuity dots clear the letters in any typeface. |
+| `--act-cap` | `0.72em` | Cap height of the host face, measured the same way and overridable the same way, for bars and roofs over a capital. |
 | `--act-asc` | `0.73em` | Ascender height of the host face (`k`, `d`, `b`), measured the same way: an angle, roof or overline over an ascender clears its ink instead of cutting through it. |
 | `--act-twolet-kern` | `-0.07em` | Horizontal kerning between letters inside `\twoletsymb` (e.g., `(IA)`). |
 

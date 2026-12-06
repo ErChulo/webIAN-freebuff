@@ -19,13 +19,14 @@ export const css = `
     /* Room kept above and below the symbol so inline text never collides. */
     --act-row-offset: 0.36em;
     --act-stroke: max(1px, 0.065em);
-    /* Ink heights of the host face, in em of this element's font size. The
-       element measures them from the font actually used and overwrites these
-       fallbacks; a face whose ex unit is not its x-height would otherwise drop
-       the angle rule onto the letter it is supposed to clear. */
-    --act-xh: 1ex;
-    --act-cap: 0.72em;
-    --act-asc: 0.73em;
+    /* The ink heights of the host face -- --act-xh, --act-cap and --act-asc --
+       are deliberately not declared here. A custom property inherited from
+       :root loses to any declaration on the element, so a default in this
+       block would quietly beat the value an author sets; the element writes
+       them on itself only while they are unset, and every rule below that
+       reads them carries the fallback (1ex, 0.72em, 0.73em) inline. A face
+       whose ex unit is not its x-height would otherwise drop the angle rule
+       onto the letter it is supposed to clear. */
     --act-twolet-kern: -0.07em;
   }
 
@@ -131,7 +132,7 @@ export const css = `
        top; the height repeats the marker's offset so the box ends exactly on
        the enclosed baseline, which is where the right stroke has to start its
        tail. */
-    height: calc(var(--act-xh) + 0.12em + var(--act-stroke));
+    height: calc(var(--act-xh, 1ex) + 0.12em + var(--act-stroke));
     vertical-align: baseline;
     padding: 0 calc(0.14em + var(--act-stroke)) 0 0.04em;
     margin-left: 0.04em;
@@ -145,23 +146,23 @@ export const css = `
     display: inline-block;
     width: 0;
     height: 0;
-    vertical-align: calc(var(--act-xh) + 0.12em + var(--act-stroke));
+    vertical-align: calc(var(--act-xh, 1ex) + 0.12em + var(--act-stroke));
   }
   /* actuarialangle reads the height of the enclosed box, so a capital lifts the
      rule to the cap height instead of letting it cut through the letter, and a
      lowercase ascender (k, d, b…) lifts it to its own ink height, which in a
      text face reaches above the cap: at the x-height the rule cut through k. */
   .angl.cap {
-    height: calc(var(--act-cap) + 0.12em + var(--act-stroke));
+    height: calc(var(--act-cap, 0.72em) + 0.12em + var(--act-stroke));
   }
   .angl.cap::before {
-    vertical-align: calc(var(--act-cap) + 0.12em + var(--act-stroke));
+    vertical-align: calc(var(--act-cap, 0.72em) + 0.12em + var(--act-stroke));
   }
   .angl.asc {
-    height: calc(var(--act-asc) + 0.12em + var(--act-stroke));
+    height: calc(var(--act-asc, 0.73em) + 0.12em + var(--act-stroke));
   }
   .angl.asc::before {
-    vertical-align: calc(var(--act-asc) + 0.12em + var(--act-stroke));
+    vertical-align: calc(var(--act-asc, 0.73em) + 0.12em + var(--act-stroke));
   }
   /* The right stroke hangs from the rule down past the enclosed baseline, as
      actuarialangle's vrule does: the PDF puts its foot 0.34em below the
@@ -203,7 +204,7 @@ export const css = `
     display: inline-block;
     width: 0;
     height: 0;
-    vertical-align: calc(var(--act-xh) + 0.12em + var(--act-stroke));
+    vertical-align: calc(var(--act-xh, 1ex) + 0.12em + var(--act-stroke));
   }
   .roof::after,
   .overline::after {
@@ -243,7 +244,7 @@ export const css = `
      height, the way \\overbracket follows the box it covers. */
   .roof.cap::before,
   .overline.cap::before {
-    vertical-align: calc(var(--act-cap) + 0.12em + var(--act-stroke));
+    vertical-align: calc(var(--act-cap, 0.72em) + 0.12em + var(--act-stroke));
   }
   /* Wrapped around a whole symbol the rule rides the grid's padding box, a row
      offset above the ink; drop it to the usual clearance above the top script
@@ -304,10 +305,10 @@ export const css = `
     width: 0;
     height: 0;
     left: 50%;
-    vertical-align: calc(var(--act-xh) + 0.145em);
+    vertical-align: calc(var(--act-xh, 1ex) + 0.145em);
     pointer-events: none;
   }
-  .accent-tilde.cap { vertical-align: calc(var(--act-cap) + 0.075em); }
+  .accent-tilde.cap { vertical-align: calc(var(--act-cap, 0.72em) + 0.075em); }
   .accent-tilde::before {
     content: "~";
     position: absolute;
@@ -327,7 +328,7 @@ export const css = `
     width: 0;
     height: 0;
     left: 50%;
-    vertical-align: calc(var(--act-xh) + 0.07em);
+    vertical-align: calc(var(--act-xh, 1ex) + 0.07em);
     pointer-events: none;
   }
   .accent-ring::before {
@@ -352,10 +353,10 @@ export const css = `
     width: 0;
     height: 0;
     left: 50%;
-    vertical-align: calc(var(--act-xh) + 0.115em);
+    vertical-align: calc(var(--act-xh, 1ex) + 0.115em);
     pointer-events: none;
   }
-  .accent-bar.cap { vertical-align: calc(var(--act-cap) + 0.055em); }
+  .accent-bar.cap { vertical-align: calc(var(--act-cap, 0.72em) + 0.055em); }
   .accent-bar::before {
     content: "";
     position: absolute;
@@ -378,7 +379,7 @@ export const css = `
     width: 0;
     height: 0;
     left: 50%;
-    vertical-align: calc(var(--act-xh) + 0.09em);
+    vertical-align: calc(var(--act-xh, 1ex) + 0.09em);
     pointer-events: none;
   }
   .accent-due::before,

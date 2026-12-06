@@ -418,7 +418,9 @@ function styling() {
       <p>
         The metrics that differ between typefaces are exposed as CSS custom properties, so one rule on
         <code>:root</code> retunes every symbol on the page. Set them on a single element to tune only one
-        paragraph.
+        paragraph. The three ink heights — <code>--act-xh</code>, <code>--act-cap</code> and
+        <code>--act-asc</code> — are measured from the face actually used; a value you set stands instead of
+        the measurement.
       </p>
       ${table(
         ['Variable', 'Default', 'Description'],

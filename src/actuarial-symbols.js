@@ -4,12 +4,19 @@ import { escapeHtml, renderTex } from './parser.js';
 // Text faces disagree about what 1ex means: some report the x-height, others a
 // fraction of the em taken from a substituted fallback font. The angle rule,
 // the roof and every accent hang from the ink of the letter actually drawn, so
-// each element measures the host face once and publishes the three heights as
+// each element measures the host face and publishes the three heights as
 // --act-xh, --act-cap and --act-asc, in em of its own font size. The stylesheet
-// keeps 1ex, 0.72em and 0.73em as fallbacks for when canvas metrics are
-// unavailable. The ascender height matters because a rule over k, d or b sits
-// above that ink, not above the x-height.
+// carries 1ex, 0.72em and 0.73em as fallbacks at the rules that read them, not
+// on :host, so a value set further up the tree still wins: the element only
+// writes a property it wrote itself. The ascender height matters because a rule
+// over k, d or b sits above that ink, not above the x-height.
 const inkCache = new Map();
+const liveElements = new Set();
+const INK_PROPS = [
+  ['--act-xh', 'xh'],
+  ['--act-cap', 'cap'],
+  ['--act-asc', 'asc'],
+];
 let inkCanvas;
 
 function measureInk(font, glyph, fontSize) {
@@ -26,28 +33,76 @@ function measureInk(font, glyph, fontSize) {
   }
 }
 
+function inkMetrics(font, size) {
+  let metrics = inkCache.get(font);
+  if (!metrics) {
+    metrics = {
+      xh: measureInk(font, 'x', size),
+      cap: measureInk(font, 'H', size),
+      asc: measureInk(font, 'k', size),
+    };
+    inkCache.set(font, metrics);
+  }
+  return metrics;
+}
+
+/* Publish the measured ink heights, unless the author has already set one.
+   The element writes them inline, and an inline property shadows a rule on
+   :root or on an ancestor for good, so it has to take its own write back out
+   before it can see whether the cascade supplies a value. An inline value it
+   did not write is left alone, and so is any inherited one. */
 function publishInkMetrics(el) {
   try {
     const cs = getComputedStyle(el);
     const size = parseFloat(cs.fontSize);
     if (!Number.isFinite(size) || size <= 0) return;
     const font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-    let metrics = inkCache.get(font);
-    if (!metrics) {
-      metrics = {
-        xh: measureInk(font, 'x', size),
-        cap: measureInk(font, 'H', size),
-        asc: measureInk(font, 'k', size),
-      };
-      inkCache.set(font, metrics);
+    const state = el._actInk || (el._actInk = { values: {} });
+
+    for (const [prop] of INK_PROPS) {
+      const inline = el.style.getPropertyValue(prop).trim();
+      if (inline && inline !== state.values[prop]) continue;
+      if (inline) el.style.removeProperty(prop);
     }
-    if (metrics.xh) el.style.setProperty('--act-xh', `${metrics.xh.toFixed(4)}em`);
-    if (metrics.cap) el.style.setProperty('--act-cap', `${metrics.cap.toFixed(4)}em`);
-    if (metrics.asc) el.style.setProperty('--act-asc', `${metrics.asc.toFixed(4)}em`);
+
+    const metrics = inkMetrics(font, size);
+    state.values = {};
+    for (const [prop, glyph] of INK_PROPS) {
+      const value = metrics[glyph];
+      if (!value) continue;
+      if (getComputedStyle(el).getPropertyValue(prop).trim()) continue;
+      const text = `${value.toFixed(4)}em`;
+      el.style.setProperty(prop, text);
+      state.values[prop] = text;
+    }
   } catch {
-    /* no canvas: the stylesheet falls back to 1ex and 0.72em */
+    /* no canvas or no CSSOM: the rules fall back to 1ex, 0.72em and 0.73em */
   }
 }
+
+// A webfont arrives after the first render, and a face can be swapped while the
+// page is open: both change the ink. Drop the cached metrics and measure every
+// element again; a face swap that leaves the symbol's box alone is caught by
+// each element's ResizeObserver, not here.
+function refreshInkMetrics() {
+  inkCache.clear();
+  for (const el of liveElements) publishInkMetrics(el);
+}
+
+if (typeof document !== 'undefined' && document.fonts) {
+  document.fonts.ready?.then(refreshInkMetrics);
+  document.fonts.addEventListener?.('loadingdone', refreshInkMetrics);
+}
+
+// One observer for every element: the callback only runs after a relayout that
+// changed the box, and re-publishing the same values does not move the box, so
+// it cannot feed back into another layout.
+const inkObserver =
+  typeof ResizeObserver === 'function'
+    ? new ResizeObserver((entries) => {
+        for (const entry of entries) publishInkMetrics(entry.target);
+      })
+    : null;
 
 /* Import-safe on Node/SSR: outside a browser there is no HTMLElement, no
    customElements and no document, and renderTex() must still work. */
@@ -62,15 +117,19 @@ class BaseActuarialElement extends Base {
     }
   }
   connectedCallback() {
+    liveElements.add(this);
     publishInkMetrics(this);
     this.render();
-    // A webfont arrives after the first render; measure again once it is in.
-    globalThis.document?.fonts?.ready?.then(() => {
-      inkCache.clear();
-      publishInkMetrics(this);
-    });
+    inkObserver?.observe(this);
   }
-  attributeChangedCallback() { this.render(); }
+  disconnectedCallback() {
+    liveElements.delete(this);
+    inkObserver?.unobserve(this);
+  }
+  attributeChangedCallback() {
+    this.render();
+    publishInkMetrics(this);
+  }
 }
 
 export class ActAngl extends BaseActuarialElement {
@@ -204,18 +263,14 @@ function createShorthand(principalChar, defaultAccent = '') {
 
 export class ActMath extends BaseActuarialElement {
   connectedCallback() {
-    publishInkMetrics(this);
-    document.fonts?.ready?.then(() => {
-      inkCache.clear();
-      publishInkMetrics(this);
-    });
-    this.render();
+    super.connectedCallback();
     if (!this._observer) {
       this._observer = new MutationObserver(() => this.render());
       this._observer.observe(this, { childList: true, characterData: true, subtree: true });
     }
   }
   disconnectedCallback() {
+    super.disconnectedCallback();
     this._observer?.disconnect();
   }
   render() {

@@ -437,6 +437,9 @@ export const cssVariables = [
   { name: '--act-status-drop', fallback: '0.15', description: "Baseline of the lower scripts, in em below the principal's baseline." },
   { name: '--act-row-offset', fallback: '0.36em', description: 'Vertical clearance above and below the symbol for the corner scripts.' },
   { name: '--act-stroke', fallback: 'max(1px, 0.065em)', description: 'Stroke thickness for angles, roofs, overlines and bars.' },
+  { name: '--act-xh', fallback: '1ex', description: 'x-height of the host face. Measured from the font actually used unless you set it; the angle rule, roofs, tildes, bars and annuity dots hang off it.' },
+  { name: '--act-cap', fallback: '0.72em', description: 'Cap height of the host face, measured the same way and overridable the same way: bars and roofs over a capital ride it.' },
+  { name: '--act-asc', fallback: '0.73em', description: 'Ascender ink height (k, d, b), measured the same way: a rule over an ascender clears it instead of cutting through it.' },
   { name: '--act-twolet-kern', fallback: '-0.07em', description: 'Kerning between the letters of a two-letter symbol.' },
 ];
 
