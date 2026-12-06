@@ -226,8 +226,10 @@ sheet.replaceSync(`
   .preced-wrap > .preced-num:first-child { bottom: calc(100% - 0.34em); }
   .preced-wrap > .preced-num:last-child { top: 100%; }
   /* Over an actuarial angle the index clears the bracket's top rule instead
-     of resting on it. */
-  .preced-wrap:has(.angl) > .preced-num:first-child { bottom: calc(100% - 0.13em); }
+     of resting on it. The rule now hangs off the x-height, a \overbarkern
+     higher than the box top used to be, so the number is lowered by the same
+     amount to keep its clearance. */
+  .preced-wrap:has(.angl) > .preced-num:first-child { bottom: calc(100% - 0.22em); }
 
   /* Top accents (continuous bar, paid-up tilde, ring). Each glyph has its own
      ink height, so each one is offset to land just above the cap line. */

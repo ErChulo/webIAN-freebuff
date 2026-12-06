@@ -115,7 +115,7 @@ test('accents: the paid-up tilde is anchored to the x-height like the bar', () =
 test('precedence: an index over an actuarial angle clears the top rule', () => {
   const over = css.match(/\.preced-wrap:has\(\.angl\) > \.preced-num:first-child\s*\{([^}]*)\}/);
   assert.ok(over, 'index-over-angle rule missing');
-  assert.match(over[1], /bottom:\s*calc\(100% - 0\.13em\)/);
+  assert.match(over[1], /bottom:\s*calc\(100% - 0\.22em\)/);
 });
 
 test('precedence: the stacked number is tucked toward the status letter', () => {
