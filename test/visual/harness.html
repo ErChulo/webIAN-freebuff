@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>actuarial-symbols visual harness</title>
+<style>
+  :root { color-scheme: light; }
+  body {
+    margin: 0;
+    padding: 24px 28px 64px;
+    background: #fff;
+    color: #111;
+  }
+  h2 { font: 600 13px/1.4 system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: #555; margin: 28px 0 8px; }
+  .group { display: flex; flex-wrap: wrap; gap: 26px 34px; align-items: baseline; }
+  /* Padding gives every sample its own capture box, so an accent or status
+     that overflows the element's own box is still photographed in full. */
+  .case { white-space: nowrap; padding: 1.35em 0.4em; }
+  .sans { font-family: system-ui, "DejaVu Sans", Arial, sans-serif; }
+  .mono { font-family: ui-monospace, "DejaVu Sans Mono", "Liberation Mono", monospace; }
+  .s16 { font-size: 16px; }
+  .s24 { font-size: 24px; }
+  /* A zero-height inline-block draws its top border exactly on the text
+     baseline, so every row can be checked for equal main-letter baselines. */
+  .baseline {
+    display: inline-block;
+    width: 150px;
+    height: 0;
+    border-top: 1px dashed rgba(255, 0, 170, .75);
+    vertical-align: baseline;
+  }
+  #probe { font-size: 48px; margin-top: 40px; }
+  #probe .case { display: block; padding: 1.6em 0.4em; }
+  #probe .case + .case { border-top: 1px solid #eee; }
+  #probe.mono { font-family: ui-monospace, "DejaVu Sans Mono", "Liberation Mono", monospace; }
+</style>
+</head>
+<body>
+<p class="sans s16">Inline text, 16 px: <act-math>\ax**{x:\angln}</act-math> between words and
+  <act-math>\Ax{\termxn}</act-math> plus <act-math>\Ax{\pureendowxn}</act-math>.<span class="baseline"></span></p>
+
+<h2>Sans-serif 16 px</h2>
+<section class="group sans s16" data-group="sans16">
+  <div class="case" data-case="c1"><act-math>\ax{x:\angln}</act-math></div>
+  <div class="case" data-case="c2"><act-math>\ax**{x:\angln}</act-math></div>
+  <div class="case" data-case="c3"><act-math>\ax**{\endowxn}</act-math></div>
+  <div class="case" data-case="c4"><act-math>\Ax{\termxn}</act-math></div>
+  <div class="case" data-case="c5"><act-math>\Ax{\pureendowxn}</act-math></div>
+</section>
+
+<h2>Sans-serif 24 px</h2>
+<section class="group sans s24" data-group="sans24">
+  <div class="case" data-case="c1"><act-math>\ax{x:\angln}</act-math></div>
+  <div class="case" data-case="c2"><act-math>\ax**{x:\angln}</act-math></div>
+  <div class="case" data-case="c3"><act-math>\ax**{\endowxn}</act-math></div>
+  <div class="case" data-case="c4"><act-math>\Ax{\termxn}</act-math></div>
+  <div class="case" data-case="c5"><act-math>\Ax{\pureendowxn}</act-math></div>
+</section>
+
+<h2>Monospace 16 px</h2>
+<section class="group mono s16" data-group="mono16">
+  <div class="case" data-case="c1"><act-math>\ax{x:\angln}</act-math></div>
+  <div class="case" data-case="c2"><act-math>\ax**{x:\angln}</act-math></div>
+  <div class="case" data-case="c3"><act-math>\ax**{\endowxn}</act-math></div>
+  <div class="case" data-case="c4"><act-math>\Ax{\termxn}</act-math></div>
+  <div class="case" data-case="c5"><act-math>\Ax{\pureendowxn}</act-math></div>
+</section>
+
+<h2>Monospace 24 px</h2>
+<section class="group mono s24" data-group="mono24">
+  <div class="case" data-case="c1"><act-math>\ax{x:\angln}</act-math></div>
+  <div class="case" data-case="c2"><act-math>\ax**{x:\angln}</act-math></div>
+  <div class="case" data-case="c3"><act-math>\ax**{\endowxn}</act-math></div>
+  <div class="case" data-case="c4"><act-math>\Ax{\termxn}</act-math></div>
+  <div class="case" data-case="c5"><act-math>\Ax{\pureendowxn}</act-math></div>
+</section>
+
+<h2>Public component API (built bundle)</h2>
+<section class="group sans s24" data-group="api">
+  <div class="case" data-case="api-annuity-due"><act-annuity x="x" n="n" due></act-annuity></div>
+  <div class="case" data-case="api-annuity-due-ur"><act-annuity x="x" n="n" due ur="(12)"></act-annuity></div>
+  <div class="case" data-case="api-symb-due"><act-symb principal="a" lr="x:\angln" accent="due"></act-symb></div>
+  <div class="case" data-case="api-symb-bar"><act-symb principal="A" lr="x:\angln" accent="bar"></act-symb></div>
+  <div class="case" data-case="api-twolet-due"><act-twolet first="I" second="a" accent="due"></act-twolet></div>
+  <div class="case" data-case="api-preced"><act-preced pos="top" num="1">x</act-preced>:<act-angl>n</act-angl></div>
+</section>
+
+<section id="probe" class="sans">
+  <div class="case" data-case="p1"><act-math>\ax{x:\angln}</act-math></div>
+  <div class="case" data-case="p2"><act-math>\ax**{x:\angln}</act-math></div>
+  <div class="case" data-case="p3"><act-math>\ax**{\endowxn}</act-math></div>
+  <div class="case" data-case="p4"><act-math>\Ax{\termxn}</act-math></div>
+  <div class="case" data-case="p5"><act-math>\Ax{\pureendowxn}</act-math></div>
+</section>
+
+<script type="module" src="../../dist/actuarial-symbols.esm.js"></script>
+</body>
+</html>
