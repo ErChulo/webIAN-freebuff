@@ -9,16 +9,21 @@ the constructs whose rendering differed visibly were fixed.
 
 - **Reference.** `mutool draw -F stext` gives every glyph's baseline and font size, so the crop is
   taken from the page raster (600 dpi) around the row whose *code* cell matches the manual's own
-  example, and its em is the principal glyph's size. The baseline is the code text's baseline: a
-  `<line>` element can hold the whole display row, and a raised script would otherwise be mistaken
-  for the row's baseline. Rules (the angle bracket, the roof, bars) are vector paths with no glyph,
-  so their positions come from the raster, not the text layer.
+  example, and its em is the principal glyph's size. The baseline is the symbol's own: the
+  principal-size letters and digits of the selected cell vote, which keeps out a bar or a tilde
+  typeset as a character (it sits on a raised baseline of its own) and a script (smaller, and off
+  the baseline). A table cell that centres its content moves the whole symbol, so the code cell's
+  baseline is 0.13 em out on several rows and now only locates the cell. Ink from the line above or
+  below is painted out from that line's glyph boxes, and a rule spanning the crop is dropped, so
+  neither is read as the symbol's own. Rules (the angle bracket, the roof, bars) are vector paths
+  with no glyph, so their positions come from the raster, not the text layer.
 - **Browser.** `renderTex()` output in `<act-math>` at `font-size: 200px`, screenshot per case, with
   a zero-height inline block to mark the baseline. Em is the font size, so `1em = 200px`.
-- **Measurement.** Ink is thresholded and reported relative to the baseline in em,   restricted to a
-  1.6 em band around the baseline so a neighbouring row can never be counted as part of the symbol.
-  A row that ends with its footnote mark (`\Lx` and `\Dx` carry a dagger in Table 1) is cropped to
-  the notation: the mark is page furniture in the upright text face, not part of the symbol.
+- **Measurement.** Ink is thresholded and reported relative to the baseline in em, inside the band
+  the reference crop was taken with — the browser shot, which has no neighbour to exclude, uses the
+  same offsets. A row that ends with its footnote mark (`\Lx` and `\Dx` carry a dagger in Table 1)
+  is cropped to the notation: the mark is page furniture in the upright text face, not part of the
+  symbol.
 
 The side-by-side layout is in `test/visual/screenshots/pdf-deltas.png`. Four narrower sheets use
 the same comparison with the pre-fix build as a second column, so a fix can be seen rather than
@@ -69,83 +74,84 @@ the calligraphic letters come from whichever math face the platform ships.
 | `\Wx` | `\Wx[k]{x}` | +0.70 | +0.71 | +0.01 | -0.05 |
 | `\premium` | `\premium[t]{\Ax*{x}}` | +0.80 | +0.83 | +0.04 | -0.10 |
 | `\reserve` | `\reserve[t]{\ax**{x}}` | +0.74 | +0.71 | -0.03 | -0.10 |
-| `\paidup` | `\paidup[k]{\Ax*{x}}` | +0.80 | +0.83 | +0.04 | -0.44* |
+| `\paidup` | `\paidup[k]{\Ax*{x}}` | +0.80 | +0.83 | +0.04 | -0.10 |
 | `\term` | `\Ax{\term{x}{n}}` | +0.89 | +0.89 | -0.01 | -0.03 |
-| `\termxn` | `\Ax{\termxn}` | +0.89 | +0.89 | -0.00 | -0.29* |
-| `\pureendow` | `\Ax{\pureendow{x}{n}}` | +1.01 | +0.96 | -0.05 | -0.28* |
+| `\termxn` | `\Ax{\termxn}` | +0.89 | +0.89 | -0.00 | -0.03 |
+| `\pureendow` | `\Ax{\pureendow{x}{n}}` | +1.01 | +0.96 | -0.05 | -0.03 |
 | `\pureendowxn` | `\Ax{\pureendowxn}` | +1.02 | +0.96 | -0.05 | -0.03 |
 | `\endow` | `\ax**{\endow{x}{n}}` | +0.65 | +0.71 | +0.06 | -0.03 |
 | `\endowxn` | `\ax**{\endowxn}` | +0.66 | +0.71 | +0.06 | -0.03 |
 | `\joint` | `\Ax*{\joint{xy}z}` | +0.83 | +0.83 | +0.01 | -0.05 |
-| `\DA` | `\DA{\termxn}` | +0.86 | +0.89 | +0.03 | -0.29* |
+| `\DA` | `\DA{\termxn}` | +0.86 | +0.89 | +0.03 | -0.02 |
 | `\Da` | `\Da{x}` | +0.75 | +0.71 | -0.04 | -0.09 |
 | `\DbA` | `\DbA{x}` | +0.79 | +0.83 | +0.05 | -0.10 |
-| `\DmA` | `\DmA{x}` | +0.89 | +0.84 | -0.05 | -0.44* |
+| `\DmA` | `\DmA{x}` | +0.89 | +0.84 | -0.05 | -0.10 |
 | `\Ds` | `\Ds{x}` | +0.75 | +0.71 | -0.03 | -0.10 |
 | `\IA` | `\IA{x}` | +0.75 | +0.71 | -0.03 | -0.10 |
 | `\Ia` | `\Ia{x}` | +0.75 | +0.71 | -0.04 | -0.09 |
 | `\IbA` | `\IbA{x}` | +0.79 | +0.83 | +0.05 | -0.10 |
-| `\ImA` | `\ImA{x}` | +0.89 | +0.84 | -0.05 | -0.44* |
+| `\ImA` | `\ImA{x}` | +0.89 | +0.84 | -0.05 | -0.10 |
 | `\Is` | `\Is{x}` | +0.75 | +0.71 | -0.03 | -0.10 |
-| `\twoletsymb` | `\twoletsymb{\bar{D}}{\bar{A}}` | +0.76 | +0.83 | +0.08 | -0.13 |
-| `\nthtop` | `\actsymb{A}{\nthtop{1}{x}:\angln}` | +0.76 | +0.89 | +0.13* | -0.16 |
-| `\nthbottom` | `\actsymb{A}{\nthtop{3}{x}\nthbottom{1}{y}\nthbottom{2}{z}}` | — | +0.89 | — | 0.00 |
-| `\angl` | `\ax{\angl{K}}` | +0.48 | +0.55 | +0.06* | -0.17* |
-| `\joint` | `\Ax{\joint{xy}}` | +0.71 | +0.71 | +0.01 | -0.28* |
+| `\twoletsymb` | `\twoletsymb{\bar{D}}{\bar{A}}` | +0.79 | +0.83 | +0.04 | -0.09 |
+| `\nthtop` | `\actsymb{A}{\nthtop{1}{x}:\angln}` | +0.89 | +0.89 | -0.00 | -0.03 |
+| `\nthbottom` | `\actsymb{A}{\nthtop{3}{x}\nthbottom{1}{y}\nthbottom{2}{z}}` | — | — | — | — |
+| `\angl` | `\ax{\angl{K}}` | +0.48 | +0.55 | +0.06 | -0.17 |
+| `\joint` | `\Ax{\joint{xy}}` | +0.71 | +0.71 | +0.01 | -0.05 |
 | `\tilde` | `\actsymb{\tilde{A}}{\termxn}` | +0.89 | +0.90 | +0.00 | -0.03 |
 | `\bar` | `\actsymb[t]{\bar{k}}{x}` | +0.85 | +0.83 | -0.02 | -0.01 |
-| `\group` | `\Vx[t]{\itop{\group{xy}}:\angln}` | +0.89 | +0.89 | -0.01 | -0.28* |
-| `\ax**` | `\ax**{x}[(m)]` | +1.03 | +1.02 | -0.01 | -0.45* |
-| `\aringx` (ring) | `\aringx{x}[(m)]` | +1.03 | +1.02 | -0.01 | -0.45* |
-| `\actsymb` | `\actsymb[n][2]{A}{x}[(m)]` | +0.88 | +1.02 | +0.14* | -0.25* |
-| `\paidup*[k][h]` | `\paidup*[k][h]{\Ax*{x}}` | +0.87 | +1.02 | +0.15* | -0.18* |
+| `\group` | `\Vx[t]{\itop{\group{xy}}:\angln}` | +0.89 | +0.89 | -0.01 | -0.05 |
+| `\ax**` | `\ax**{x}[(m)]` | +1.05 | +1.02 | -0.03 | -0.03 |
+| `\aringx` (ring)| `\aringx{x}[(m)]` | +1.05 | +1.02 | -0.03 | -0.03 |
+| `\actsymb` | `\actsymb[n][2]{A}{x}[(m)]` | +1.06 | +1.02 | -0.04 | -0.04 |
+| `\paidup*[k][h]` | `\paidup*[k][h]{\Ax*{x}}` | +0.87 | +1.02 | +0.15 | -0.18 |
 
 `\Bx` has no typeset example anywhere in the manual (it appears only in prose, as an example of
 defining a shortcut), so it has no crop; it is `\@actinssc{B}`, the same macro as `\Ax`.
 
 ## Reading the remaining numbers
 
-- **`*` on Δbottom.** The PDF crop keeps a 1.6 em band, and the row below can leave its ascender
-  inside that band; the browser shot has no neighbour. Those numbers are the neighbour's ink, not
-  the symbol's.
-- **`*` on Δtop for `\nthtop`, `\angl`, `\actsymb`.** Their rows sit in body displays, where the
-  `\nthtop`/`\angl`/`(m)` output shares a `<line>` element with code that is set on a different
-  baseline; the PDF baseline taken from that element is 0.13–0.14 em low. Verified against the text
-  layer instead: the superscript rise is 0.54 em (pp. 5 and 14), the precedence baseline 0.39 em
-  above the principal (p. 12), and the stroke foot 0.34 em below the baseline (six rows) — all of
-  which the browser now matches.
-- **The ascender angle has no PDF pair.** Every angle the manual sets encloses a capital
-  (`\angl{K}`, `\angl{T}`, `\angl{K + 1}`), and `actuarialangle` measures the box it is handed, so
-  no crop in the sheet shows the rule over an ascender. That case is checked against the face's own
-  ink instead: `--act-asc` is the rendered height of `k`, and the rule's underside clears the `k` by
-  0.12 em without the crop being involved.
+`top` and `bottom` are now the symbol's own ink on both sides: the reference crop is taken on the
+baseline the symbol is set on, its neighbours and the table rules are removed, and the browser shot
+has no neighbour to remove. What is left is the differences below.
+
+- **x-height rows (`\ax`, `\px`, `\qx`, `\sx`, `\endow*`, `\aringx`).** Δtop is +0.06 em (+0.13 for
+  the ring, which adds its radius on top of the same anchor) because the browser's x-height is
+  0.535 em against Palladio's 0.43 em. Every rule here hangs off the measured x-height, which is the
+  point of `--act-xh`, so the absolute height legitimately differs while the clearance is the same.
+- **`\angl` Δbottom, −0.17.** The PDF's stroke ends 0.48 em below the principal's baseline, the
+  browser's 0.31. On this display `K` is set at script size on its own baseline, and
+  `actuarialangle`'s stroke ends 0.20 em below *that*; the browser gives 0.34 em below the baseline
+  it clears. The six status rows that set the 0.34 em value agree with the browser, so this one
+  display is left as measured rather than retuned.
+- **`\paidup*[k][h]` Δtop +0.15, Δbottom −0.18.** Palladio sets the prescript `k` lower and the `h`
+  0.37 em above it; DejaVu's `k` at the same script size reaches 0.50 em, so the browser's corner
+  sits higher and its `k` does not hang as low. Both put the `h` just above the `k`; the absolute
+  height follows the face, as with every rule anchored to measured metrics.
 - **`\Dx`, `\Lx`.** Their glyph widths differ from Palladio's calligraphic letters (`\Lx` 0.11 em
-  narrower, `\Dx` 0.10 em wider, now that the row's footnote dagger is cropped away); the layout —
-  scripts, status, bar — matches, and their tops now agree to 0.03 em.
-- **`\paidup*[k][h]`** has the same 0.15 em Δtop for the same reason: the PDF sets that `h` 0.37 em up
-  because Palladio's script `k` reaches only about 0.45 em, while DejaVu's reaches 0.50 em, so the
-  clearance the corner needs is 0.54 em. Both put the `h` just above the `k`; the absolute height
-  follows the face, as with every other rule anchored to measured metrics.
-- **`\aringx`, `\ax`, `\px`, `\qx`, `\sx`, `\endow*`** differ in Δtop by 0.06 em because the
-  browser's x-height is 0.535 em against Palladio's 0.43 em: every rule and accent here hangs off the
-  measured x-height, which is the point of `--act-xh`, so the absolute height legitimately differs
-  while the clearance stays the same.
+  narrower, `\Dx` 0.10 em wider); the layout — scripts, status, bar — matches, and their tops agree
+  to 0.03 em.
 - **Widths** are not compared as deltas: the reference is Palladio Italic and the browser is
   whatever sans the page uses. Two width defects were fixed and read in the sheet: `\twoletsymb`'s
   two bars no longer merge into one rule, and `\group`'s roof no longer overhangs its letters. After
   the trim that row is 2.56 em wide against the PDF's 2.71 (Δw −0.15, from −0.04); what remains is
   the sans `x` and `y`, which are wider than Palladio's italic.
+- **`\nthbottom` has no crop.** Its row in the manual is a two-line display that the code-cell
+  matcher cannot pin, so it is listed without a reference rather than measured against the wrong
+  cell.
 
 ## Reproducing
 
-The scripts are not part of the package (Playwright is not a dependency, and the reference crops are
-CTAN material). They live outside the repository and need `pdftoppm`, `mutool`, `Pillow`, `numpy`
-and Playwright:
+The pipeline lives in [`test/visual/pdf/`](../test/visual/pdf/), outside the package and out of CI:
+Playwright is not a dependency, and the script needs `mutool`, `pdftoppm`, Pillow and numpy. Point
+`PDF_DELTAS_DIR` at any writable directory and `PLAYWRIGHT_MODULE` at an installed copy of
+Playwright:
 
 ```bash
-mutool draw -F stext -o /tmp/actest/p6/f%d.xml refs/actuarialsymbol.pdf 1-37
-python3 extract.py      # crop each construct at its em, record its baseline
-npm run build && node capture.mjs   # browser render at 200px em, same constructs
-python3 analyze.py      # metrics.json + compare.png
-                        # committed as test/visual/screenshots/pdf-deltas.png, scaled to 0.62
+export PDF_DELTAS_DIR=/tmp/pdf-deltas && mkdir -p "$PDF_DELTAS_DIR"
+mutool draw -F stext -o "$PDF_DELTAS_DIR/f%d.xml" refs/actuarialsymbol.pdf 1-37
+python3 test/visual/pdf/extract.py    # crop each construct on its own baseline
+npm run build && python3 -m http.server 5599 --bind 127.0.0.1 &
+node test/visual/pdf/capture.mjs      # browser render at 200px em, same constructs
+python3 test/visual/pdf/analyze.py    # metrics.json + compare.png
+                                      # committed as pdf-deltas.png, scaled to 0.62
 ```

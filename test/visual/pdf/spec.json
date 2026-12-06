@@ -1,0 +1,354 @@
+[
+ {
+  "slug": "aringx",
+  "macro": "\\aringx",
+  "tex": "\\aringx{x:\\angln}",
+  "page": 9,
+  "key": "\\aringx{x:\\angln}"
+ },
+ {
+  "slug": "Ax",
+  "macro": "\\Ax",
+  "tex": "\\Ax{x:\\angln}",
+  "page": 9,
+  "key": "\\Ax{x:\\angln}"
+ },
+ {
+  "slug": "ax",
+  "macro": "\\ax",
+  "tex": "\\ax{x:\\angln}",
+  "page": 9,
+  "key": "\\ax{x:\\angln}"
+ },
+ {
+  "slug": "dx",
+  "macro": "\\dx",
+  "tex": "\\dx[n]{x}",
+  "page": 9,
+  "key": "\\dx[n]{x}"
+ },
+ {
+  "slug": "Dx",
+  "macro": "\\Dx",
+  "tex": "\\Dx[n]{x}",
+  "page": 9,
+  "key": "\\Dx[n]{x}"
+ },
+ {
+  "slug": "Ex",
+  "macro": "\\Ex",
+  "tex": "\\Ex[n]{x}",
+  "page": 9,
+  "key": "\\Ex[n]{x}"
+ },
+ {
+  "slug": "lx",
+  "macro": "\\lx",
+  "tex": "\\lx{x}",
+  "page": 9,
+  "key": "\\lx{x}"
+ },
+ {
+  "slug": "Lx",
+  "macro": "\\Lx",
+  "tex": "\\Lx{x}",
+  "page": 9,
+  "key": "\\Lx{x}"
+ },
+ {
+  "slug": "px",
+  "macro": "\\px",
+  "tex": "\\px[t]{x}",
+  "page": 9,
+  "key": "\\px[t]{x}"
+ },
+ {
+  "slug": "qx",
+  "macro": "\\qx",
+  "tex": "\\qx[t]{x}",
+  "page": 9,
+  "key": "\\qx[t]{x}"
+ },
+ {
+  "slug": "sx",
+  "macro": "\\sx",
+  "tex": "\\sx{x:\\angln}",
+  "page": 9,
+  "key": "\\sx{x:\\angln}"
+ },
+ {
+  "slug": "Px",
+  "macro": "\\Px",
+  "tex": "\\Px[h]{x}",
+  "page": 11,
+  "key": "\\Px[h]{x}"
+ },
+ {
+  "slug": "Vx",
+  "macro": "\\Vx",
+  "tex": "\\Vx[k]{x}",
+  "page": 11,
+  "key": "\\Vx[k]{x}"
+ },
+ {
+  "slug": "Wx",
+  "macro": "\\Wx",
+  "tex": "\\Wx[k]{x}",
+  "page": 11,
+  "key": "\\Wx[k]{x}"
+ },
+ {
+  "slug": "premium",
+  "macro": "\\premium",
+  "tex": "\\premium[t]{\\Ax*{x}}",
+  "page": 11,
+  "key": "\\premium[t]{\\Ax*{x}}"
+ },
+ {
+  "slug": "reserve",
+  "macro": "\\reserve",
+  "tex": "\\reserve[t]{\\ax**{x}}",
+  "page": 11,
+  "key": "\\reserve[t]{\\ax**{x}}"
+ },
+ {
+  "slug": "paidup",
+  "macro": "\\paidup",
+  "tex": "\\paidup[k]{\\Ax*{x}}",
+  "page": 11,
+  "key": "\\paidup[k]{\\Ax*{x}}"
+ },
+ {
+  "slug": "term",
+  "macro": "\\term",
+  "tex": "\\Ax{\\term{x}{n}}",
+  "page": 12,
+  "key": "\\Ax{\\term{x}{n}}"
+ },
+ {
+  "slug": "termxn",
+  "macro": "\\termxn",
+  "tex": "\\Ax{\\termxn}",
+  "page": 12,
+  "key": "\\Ax{\\termxn}"
+ },
+ {
+  "slug": "pureendow",
+  "macro": "\\pureendow",
+  "tex": "\\Ax{\\pureendow{x}{n}}",
+  "page": 12,
+  "key": "\\Ax{\\pureendow{x}{n}}"
+ },
+ {
+  "slug": "pureendowxn",
+  "macro": "\\pureendowxn",
+  "tex": "\\Ax{\\pureendowxn}",
+  "page": 12,
+  "key": "\\Ax{\\pureendowxn}"
+ },
+ {
+  "slug": "endow",
+  "macro": "\\endow",
+  "tex": "\\ax**{\\endow{x}{n}}",
+  "page": 12,
+  "key": "\\ax**{\\endow{x}{n}}"
+ },
+ {
+  "slug": "endowxn",
+  "macro": "\\endowxn",
+  "tex": "\\ax**{\\endowxn}",
+  "page": 12,
+  "key": "\\ax**{\\endowxn}"
+ },
+ {
+  "slug": "joint",
+  "macro": "\\joint",
+  "tex": "\\Ax*{\\joint{xy}z}",
+  "page": 12,
+  "key": "\\Ax*{\\joint{xy}z}"
+ },
+ {
+  "slug": "DA",
+  "macro": "\\DA",
+  "tex": "\\DA_{\\termxn}",
+  "page": 17,
+  "key": "\\DA_{\\termxn}",
+  "web": "\\DA{\\termxn}"
+ },
+ {
+  "slug": "Da",
+  "macro": "\\Da",
+  "tex": "\\Da{x}",
+  "page": 12,
+  "key": "\\Da",
+  "side": "right"
+ },
+ {
+  "slug": "DbA",
+  "macro": "\\DbA",
+  "tex": "\\DbA_x",
+  "page": 12,
+  "key": "\\DbA",
+  "side": "right",
+  "web": "\\DbA{x}"
+ },
+ {
+  "slug": "DmA",
+  "macro": "\\DmA",
+  "tex": "\\DmA_x",
+  "page": 12,
+  "key": "\\DmA",
+  "side": "right",
+  "web": "\\DmA{x}"
+ },
+ {
+  "slug": "Ds",
+  "macro": "\\Ds",
+  "tex": "\\Ds{x}",
+  "page": 12,
+  "key": "\\Ds",
+  "side": "right"
+ },
+ {
+  "slug": "IA",
+  "macro": "\\IA",
+  "tex": "\\IA_x",
+  "page": 19,
+  "key": "\\IA_x",
+  "web": "\\IA{x}"
+ },
+ {
+  "slug": "Ia",
+  "macro": "\\Ia",
+  "tex": "\\Ia{x}",
+  "page": 12,
+  "key": "\\Ia",
+  "side": "right"
+ },
+ {
+  "slug": "IbA",
+  "macro": "\\IbA",
+  "tex": "\\IbA_x",
+  "page": 12,
+  "key": "\\IbA",
+  "side": "right",
+  "web": "\\IbA{x}"
+ },
+ {
+  "slug": "ImA",
+  "macro": "\\ImA",
+  "tex": "\\ImA_x",
+  "page": 12,
+  "key": "\\ImA",
+  "side": "right",
+  "web": "\\ImA{x}"
+ },
+ {
+  "slug": "Is",
+  "macro": "\\Is",
+  "tex": "\\Is{x}",
+  "page": 12,
+  "key": "\\Is",
+  "side": "right"
+ },
+ {
+  "slug": "twoletsymb",
+  "macro": "\\twoletsymb",
+  "tex": "\\twoletsymb{\\bar{D}}{\\bar{A}}",
+  "page": 6,
+  "key": "\\twoletsymb{\\bar{D}}{\\bar{A}}",
+  "side": "right",
+  "band": 1.0
+ },
+ {
+  "slug": "nthtop",
+  "macro": "\\nthtop",
+  "tex": "\\actsymb{A}{\\nthtop{1}{x}:\\angln}",
+  "page": 6,
+  "key": "\\actsymb{A}{\\nthtop{1}{x}:\\angln}",
+  "side": "right",
+  "band": 1.0
+ },
+ {
+  "slug": "nthbottom",
+  "macro": "\\nthbottom",
+  "tex": "\\actsymb{A}{\\nthtop{3}{x}\\nthbottom{1}{y}\\nthbottom{2}{z}}",
+  "page": 7,
+  "key": "\\actsymb{A}{\\nthtop{3}{x}%",
+  "side": "right",
+  "band": 1.0,
+  "skip": true
+ },
+ {
+  "slug": "angl",
+  "macro": "\\angl",
+  "tex": "\\ax{\\angl{K}}",
+  "page": 14,
+  "key": "\\ax{\\angl{K}}"
+ },
+ {
+  "slug": "joint2",
+  "macro": "\\joint",
+  "tex": "\\Ax{\\joint{xy}}",
+  "page": 16,
+  "key": "\\Ax{\\joint{xy}}"
+ },
+ {
+  "slug": "tilde",
+  "macro": "\\tilde",
+  "tex": "\\actsymb{\\tilde{A}}{\\termxn}",
+  "page": 16,
+  "key": "\\actsymb{\\tilde{A}}{\\termxn}"
+ },
+ {
+  "slug": "joint3",
+  "macro": "\\joint",
+  "tex": "\\Ax*{\\joint{x_1 x_2 x_3}}",
+  "page": 16,
+  "key": "\\Ax*{\\joint{x_1 x_2 x_3}}"
+ },
+ {
+  "slug": "bark",
+  "macro": "\\bar",
+  "tex": "\\actsymb[t]{\\bar{k}}{x}",
+  "page": 19,
+  "key": "\\actsymb[t]{\\bar{k}}{x}"
+ },
+ {
+  "slug": "group",
+  "macro": "\\group",
+  "tex": "\\Vx[t]{\\itop{\\group{xy}}:\\angln}",
+  "page": 23,
+  "key": "\\Vx[t]{\\itop{\\group{xy}}:\\angln}"
+ },
+ {
+  "slug": "due",
+  "macro": "\\ax**",
+  "tex": "\\ax**{x}[(m)]",
+  "page": 14,
+  "key": "\\ax**{x}[(m)]"
+ },
+ {
+  "slug": "ring",
+  "macro": "\\aringx",
+  "tex": "\\aringx{x}[(m)]",
+  "page": 14,
+  "key": "\\aringx{x}[(m)]"
+ },
+ {
+  "slug": "actions",
+  "macro": "\\actsymb",
+  "tex": "\\actsymb[n][2]{A}{x}[(m)]",
+  "page": 5,
+  "key": "\\actsymb[n][2]{A}{x}[(m)]",
+  "side": "right",
+  "band": 1.0
+ },
+ {
+  "slug": "paidupstar",
+  "macro": "\\paidup",
+  "tex": "\\paidup*[k][h]{\\Ax*{x}}",
+  "page": 11,
+  "key": "\\paidup*[k][h]{\\Ax*{x}}"
+ }
+]

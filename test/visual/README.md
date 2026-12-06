@@ -35,5 +35,6 @@ build in Chromium and in WebKit, all seated on one baseline:
 - `pdf-deltas.png` — every definition in the package, browser beside PDF crop, baseline across both;
   [`refs/render-deltas.md`](../../refs/render-deltas.md) records the measured deltas.
 
-Playwright is deliberately not a dependency of this package, so the capture scripts stay out of the
-repository.
+Playwright is deliberately not a dependency of this package, so the capture scripts live in
+`pdf/` and are run by hand: [`pdf/README.md`](pdf/README.md) lists the steps, and
+[`../../refs/render-deltas.md`](../../refs/render-deltas.md) records what the numbers mean.
