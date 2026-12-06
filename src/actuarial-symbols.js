@@ -42,16 +42,23 @@ function publishInkMetrics(el) {
   }
 }
 
-class BaseActuarialElement extends HTMLElement {
+/* Import-safe on Node/SSR: outside a browser there is no HTMLElement, no
+   customElements and no document, and renderTex() must still work. */
+const Base = typeof HTMLElement === 'undefined' ? class {} : HTMLElement;
+
+class BaseActuarialElement extends Base {
   constructor() {
     super();
-    this.attachShadow({ mode: 'open' }).adoptedStyleSheets = [sheet];
+    if (typeof this.attachShadow === 'function') {
+      const root = this.attachShadow({ mode: 'open' });
+      if (sheet) root.adoptedStyleSheets = [sheet];
+    }
   }
   connectedCallback() {
     publishInkMetrics(this);
     this.render();
     // A webfont arrives after the first render; measure again once it is in.
-    document.fonts?.ready?.then(() => {
+    globalThis.document?.fonts?.ready?.then(() => {
       inkCache.clear();
       publishInkMetrics(this);
     });
@@ -144,13 +151,17 @@ export class ActSymb extends BaseActuarialElement {
   }
 }
 
-function createShorthand(principalChar, defaultAccent = '') {
-  return class extends ActSymb {
-    static get observedAttributes() {
-      return ['x', 'n', 't', 'm', 'top', 'ur', 'due', 'continuous', 'paidup', 'ring', 'prefix'];
-    }
-    getConfig() {
-      const x = this.getAttribute('x') || '';
+/* The documented export (README2, index.d.ts): one class for the <act-ax>,
+   <act-annuity>, <act-sx>… shorthands, each tag subclassing it with its own
+   principal letter. */
+export class ActShorthand extends ActSymb {
+  static get observedAttributes() {
+    return ['x', 'n', 't', 'm', 'top', 'ur', 'due', 'continuous', 'paidup', 'ring', 'prefix'];
+  }
+  getConfig() {
+    const principalChar = this.constructor.symbol || '';
+    const defaultAccent = this.constructor.accent || '';
+    const x = this.getAttribute('x') || '';
       const n = this.getAttribute('n') || '';
       const t = this.getAttribute('t') || '';
       const m = this.getAttribute('m') || '';
@@ -174,8 +185,14 @@ function createShorthand(principalChar, defaultAccent = '') {
         accent,
         prefix
       };
-    }
-  };
+  }
+}
+
+function createShorthand(principalChar, defaultAccent = '') {
+  const Shorthand = class extends ActShorthand {};
+  Shorthand.symbol = principalChar;
+  Shorthand.accent = defaultAccent;
+  return Shorthand;
 }
 
 export class ActMath extends BaseActuarialElement {
@@ -218,9 +235,11 @@ const registry = {
   'act-math': ActMath
 };
 
-for (const [tag, ctor] of Object.entries(registry)) {
-  if (!customElements.get(tag)) {
-    customElements.define(tag, ctor);
+if (typeof customElements !== 'undefined') {
+  for (const [tag, ctor] of Object.entries(registry)) {
+    if (!customElements.get(tag)) {
+      customElements.define(tag, ctor);
+    }
   }
 }
 

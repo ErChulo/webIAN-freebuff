@@ -1,5 +1,7 @@
-export const sheet = new CSSStyleSheet();
-sheet.replaceSync(`
+/* The shadow stylesheet is only needed once a component runs in a browser: a
+   bundle imported in plain Node (SSR, a build step, the dist import test) has
+   no CSSStyleSheet and must still hand out renderTex() and the classes. */
+export const css = `
   :host {
     display: inline-flex;
     align-items: baseline;
@@ -353,4 +355,8 @@ sheet.replaceSync(`
       "DejaVu Math TeX Gyre", "Noto Sans Symbols 2", "DejaVu Sans", serif;
     font-style: normal;
   }
-`);
+`;
+
+export const sheet =
+  typeof CSSStyleSheet === 'undefined' ? null : new CSSStyleSheet();
+if (sheet) sheet.replaceSync(css);
