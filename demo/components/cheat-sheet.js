@@ -19,7 +19,7 @@ function macroIndexSamples() {
 
 function rowMarkup(row, index) {
   return `
-    <button type="button" class="cs-row" data-insert="${index}">
+    <button type="button" class="cs-row" data-insert="${index}" title="Insert ${esc(row.name)} at the cursor">
       <span class="cs-name"><code>${esc(row.name)}</code></span>
       <span class="cs-syntax"><code>${esc(row.syntax)}</code></span>
       <span class="cs-desc">${esc(row.description)}</span>
@@ -36,7 +36,7 @@ function build() {
     <article>
       <header class="cs-head">
         <h2 id="cs-title">LaTeX cheat sheet</h2>
-        <button type="button" class="small outline" data-close>Close</button>
+        <button type="button" class="small outline" data-close title="Close the cheat sheet">Close</button>
       </header>
 
       <p class="cs-intro">

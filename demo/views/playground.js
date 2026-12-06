@@ -21,7 +21,7 @@ export function mountPlayground(root) {
       <div class="pg-toolbar">
         <label class="pg-example">
           <span>Example</span>
-          <select id="pg-example">
+          <select id="pg-example" title="Load a worked example">
             <option value="">Custom</option>
             ${examples.map((example) => `<option value="${example.id}">${esc(example.title)}</option>`).join('')}
           </select>
@@ -29,20 +29,20 @@ export function mountPlayground(root) {
 
         <div class="pg-tools">
           <div class="pg-tabs" role="group" aria-label="Show pane">
-            <button type="button" class="small" data-view="code" aria-pressed="true">Macros</button>
-            <button type="button" class="small" data-view="preview" aria-pressed="false">Preview</button>
+            <button type="button" class="small" data-view="code" aria-pressed="true" title="Edit the LaTeX source">LaTeX</button>
+            <button type="button" class="small" data-view="preview" aria-pressed="false" title="Show the rendered preview">Preview</button>
           </div>
-          <button type="button" class="small outline" id="pg-cheatsheet">LaTeX cheat sheet</button>
-          <button type="button" class="small outline" id="pg-copy">Copy</button>
-          <button type="button" class="small outline" id="pg-copy-html">Copy &lt;act-math&gt;</button>
-          <button type="button" class="small outline" id="pg-reset">Reset</button>
+          <button type="button" class="small outline" id="pg-cheatsheet" title="Open the LaTeX cheat sheet">LaTeX cheat sheet</button>
+          <button type="button" class="small outline" id="pg-copy" title="Copy the LaTeX source">Copy</button>
+          <button type="button" class="small outline" id="pg-copy-html" title="Copy the source as an &lt;act-math&gt; element">Copy &lt;act-math&gt;</button>
+          <button type="button" class="small outline" id="pg-reset" title="Reset to the example source">Reset</button>
         </div>
       </div>
 
       <div class="panes" id="pg-panes" data-view="code">
         <section class="pane pane-code">
           <div class="pane-head">
-            <h2>Macros</h2>
+            <h2>LaTeX</h2>
             <span class="pane-meta" id="pg-meta"></span>
           </div>
           <label class="sr-only" for="pg-source">Macro source</label>
@@ -65,6 +65,7 @@ export function mountPlayground(root) {
           tabindex="0"
           aria-orientation="vertical"
           aria-label="Resize the code and preview panes"
+          title="Drag to resize the code and preview panes"
           aria-valuemin="30"
           aria-valuemax="70"
           aria-valuenow="50"
@@ -75,13 +76,13 @@ export function mountPlayground(root) {
             <h2>Preview</h2>
             <div class="pane-actions">
               <label>Type
-                <select id="pg-font">
+                <select id="pg-font" title="Typeface used in the preview">
                   <option value="sans">Sans</option>
                   <option value="mono">Mono</option>
                 </select>
               </label>
               <label>Size
-                <input id="pg-size" type="range" min="1" max="2.4" step="0.05" value="1.35" />
+                <input id="pg-size" type="range" title="Preview size" min="1" max="2.4" step="0.05" value="1.35" />
               </label>
             </div>
           </div>

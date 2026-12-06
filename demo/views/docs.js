@@ -21,7 +21,7 @@ const SECTIONS = [
   { id: 'quick-start', label: 'Quick start' },
   { id: 'authoring', label: 'Authoring guide' },
   { id: 'elements', label: 'Elements' },
-  { id: 'macros', label: 'Macros' },
+  { id: 'macros', label: 'LaTeX' },
   { id: 'styling', label: 'Styling' },
   { id: 'javascript', label: 'JavaScript API' },
   { id: 'accessibility', label: 'Accessibility' },
@@ -41,8 +41,8 @@ function codeBlock(code, { open = false } = {}) {
     <div class="ds-code">
       <pre><code>${esc(code)}</code></pre>
       <div class="ds-code-actions">
-        ${open ? `<button type="button" class="small outline" data-open="${index}">Open in playground</button>` : ''}
-        <button type="button" class="small outline" data-copy="${index}">Copy</button>
+        ${open ? `<button type="button" class="small outline" data-open="${index}" title="Open this snippet in the playground">Open in playground</button>` : ''}
+        <button type="button" class="small outline" data-copy="${index}" title="Copy this snippet">Copy</button>
       </div>
     </div>
   `;
@@ -64,7 +64,7 @@ function table(headers, rows, className = '') {
 function overview() {
   return raw`
     <section id="overview" class="ds-section">
-      <h1>actuarial-symbols</h1>
+      <h1>web IAN</h1>
       <p class="ds-lead">
         Actuarial notation for the web, written with the macros actuaries already know from LaTeX.
         <act-math>\Ax{\endowxn}</act-math>, <act-math>\ax**{x:\angln}</act-math> and
@@ -307,7 +307,7 @@ function elementCard(element) {
       <div class="ds-code">
         <pre><code>${esc(markup)}</code></pre>
         <div class="ds-code-actions">
-          <button type="button" class="small outline" data-copy="${index}">Copy</button>
+          <button type="button" class="small outline" data-copy="${index}" title="Copy this snippet">Copy</button>
         </div>
       </div>
       ${attributes}

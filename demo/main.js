@@ -4,8 +4,8 @@ import { mountPlayground } from './views/playground.js';
 import { mountDocs } from './views/docs.js';
 
 const TITLES = {
-  playground: 'Playground · actuarial-symbols',
-  docs: 'Documentation · actuarial-symbols',
+  playground: 'Playground · web IAN',
+  docs: 'Documentation · web IAN',
 };
 
 initTheme();
