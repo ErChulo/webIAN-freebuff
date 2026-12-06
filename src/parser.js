@@ -60,11 +60,21 @@ const SCRIPT_LETTERS = ['\u2113', '\u2112', '\u{1D49F}'];
 const scriptClass = (principal) =>
   (SCRIPT_LETTERS.includes(principal) ? ' life-script' : '');
 
-function renderSymbolGrid({ prefix = '', ul = '', ll = '', principal = '', ur = '', lr = '', accent = '' }, depth) {
+/** A \\bar over a capital clears the cap height, not the x-height. */
+const barClass = (glyph) => (/^[A-Z]$/.test(glyph) ? ' cap' : '');
+
+/** A rule over a status that holds a capital clears the cap height too.
+ *  Only the head of the argument is inspected: a nested \\group{ carries the
+ *  rest of the input in its argument, and scanning that at every level turns
+ *  the parser quadratic. */
+const ruleCapClass = (tex) =>
+  (/[A-Z]/.test(tex.slice(0, 120).replace(/\\[a-zA-Z]+/g, '')) ? ' cap' : '');
+
+function renderSymbolGrid({ prefix = '', ul = '', ll = '', principal = '', ur = '', lr = '', accent = '', accentCap = false }, depth) {
   let accentHtml = '';
   if (accent === 'due') accentHtml = `<span class="accent-due"></span>`;
-  else if (accent === 'bar') accentHtml = `<span class="accent-bar"></span>`;
-  else if (accent === 'tilde') accentHtml = `<span class="accent-mark accent-tilde">&tilde;</span>`;
+  else if (accent === 'bar') accentHtml = `<span class="accent-bar${accentCap ? ' cap' : ''}"></span>`;
+  else if (accent === 'tilde') accentHtml = `<span class="accent-mark accent-tilde${accentCap ? ' cap' : ''}">&tilde;</span>`;
   else if (accent === 'ring') accentHtml = `<span class="accent-ring">&deg;</span>`;
 
   // No whitespace between the three inline-level cells: a text node there
@@ -163,13 +173,13 @@ function render(input, depth) {
     if (cmd === 'overanglebracket' || cmd === 'group') {
       const arg = readBrace(input, i);
       if (arg) i = arg.nextPos;
-      out += `<span class="roof">${render(arg?.value || '', depth + 1)}</span>`;
+      out += `<span class="roof${ruleCapClass(arg?.value || '')}"><span class="roof-leg roof-leg-l"></span><span class="roof-leg roof-leg-r"></span>${render(arg?.value || '', depth + 1)}</span>`;
       continue;
     }
     if (cmd === 'joint' || cmd === 'overline' || cmd === 'bar') {
       const arg = readBrace(input, i);
       if (arg) i = arg.nextPos;
-      out += `<span class="overline">${render(arg?.value || '', depth + 1)}</span>`;
+      out += `<span class="overline${ruleCapClass(arg?.value || '')}">${render(arg?.value || '', depth + 1)}</span>`;
       continue;
     }
 
@@ -272,7 +282,8 @@ function render(input, depth) {
         principal: spec.sym,
         lr: lrArg?.value || '',
         ur: urOpt?.value || '',
-        accent
+        accent,
+        accentCap: barClass(spec.sym) !== ''
       }, depth);
       continue;
     }
@@ -309,7 +320,7 @@ function render(input, depth) {
       if (urOpt) i = urOpt.nextPos;
 
       let secondHtml = spec.second;
-      if (accent === 'bar') secondHtml = `<span class="accent-wrap"><span class="accent-bar"></span>${spec.second}</span>`;
+      if (accent === 'bar') secondHtml = `<span class="accent-wrap"><span class="accent-bar${barClass(spec.second)}"></span>${spec.second}</span>`;
       if (accent === 'due') secondHtml = `<span class="accent-wrap"><span class="accent-due"></span>${spec.second}</span>`;
 
       const twoLetHtml = `<span class="twolet">(${spec.first}<span class="twolet-second">${secondHtml}</span>)</span>`;
@@ -347,7 +358,9 @@ function render(input, depth) {
         principal: render(symArg?.value || '', depth + 1),
         lr: '',
         ur: urOpt?.value || '',
-        accent
+        accent,
+        // \\premium*, \\reserve* and \\paidup* bar the capital prefix.
+        accentCap: true
       }, depth);
       continue;
     }

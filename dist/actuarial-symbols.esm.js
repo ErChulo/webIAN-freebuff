@@ -96,27 +96,67 @@ var H=new CSSStyleSheet;H.replaceSync(`
     margin-left: 0.04em;
   }
 
-  /* Joint status roof (\\overanglebracket / \\group) */
-  .roof {
-    display: inline-block;
-    box-sizing: border-box;
-    height: 0.69em;
-    line-height: 0.69em;
-    vertical-align: baseline;
-    border-top: var(--act-stroke) solid currentColor;
-    border-left: var(--act-stroke) solid currentColor;
-    border-right: var(--act-stroke) solid currentColor;
-    padding: 0 0.08em;
-  }
-
-  /* Joint overline (\\joint) */
+  /* Joint overline (\\joint) and joint-status roof (\\overanglebracket /
+     \\group). actuarialangle hangs its rule one \\overbarkern above the
+     enclosed symbol, so the rule follows the x-height and not the font's
+     ascent: the zero-size marker is raised by 1ex plus that gap, and the
+     content's own line boxes are zero-height so nothing else lifts the top of
+     the box above the marker. */
+  .roof,
   .overline {
+    position: relative;
     display: inline-block;
-    box-sizing: border-box;
-    height: 0.69em;
-    line-height: 0.69em;
+    line-height: 0;
     vertical-align: baseline;
+    padding: 0 0.05em;
+  }
+  /* A joint status fills its box edge to edge in a text face, unlike the
+     narrow math italic x, so the roof is given room to carry its legs outside
+     the letters instead of through them. */
+  .roof { padding: 0 0.18em; }
+  .roof::before,
+  .overline::before {
+    content: "";
+    display: inline-block;
+    width: 0;
+    height: 0;
+    vertical-align: calc(1ex + 0.12em + var(--act-stroke));
+  }
+  .roof::after,
+  .overline::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
     border-top: var(--act-stroke) solid currentColor;
+    pointer-events: none;
+  }
+  /* The roof's legs splay outwards under the rule the way \\overanglebracket
+     draws them: 0.3ex across for 0.8ex down, the foot level with the rule's
+     end and the head clear of the letters. */
+  .roof-leg {
+    position: absolute;
+    top: 0;
+    width: var(--act-stroke);
+    height: 0.8544ex;
+    background: currentColor;
+    transform-origin: top center;
+    pointer-events: none;
+  }
+  .roof-leg-l {
+    left: 0.3ex;
+    transform: rotate(20.6deg);
+  }
+  .roof-leg-r {
+    right: 0.3ex;
+    transform: rotate(-20.6deg);
+  }
+  /* A status that holds a capital lifts the rule from the x-height to the cap
+     height, the way \\overbracket follows the box it covers. */
+  .roof.cap::before,
+  .overline.cap::before {
+    vertical-align: calc(0.72em + 0.12em + var(--act-stroke));
   }
 
   /* Precedence Stacking (\\nthtop / \\nthbottom): the status keeps its own
@@ -160,7 +200,8 @@ var H=new CSSStyleSheet;H.replaceSync(`
     line-height: 1;
     pointer-events: none;
   }
-  .accent-tilde { bottom: 0.47em; }
+  .accent-tilde { bottom: 0.245em; }
+  .accent-tilde.cap { bottom: 0.425em; }
   .accent-ring {
     position: absolute;
     left: 50%;
@@ -170,13 +211,29 @@ var H=new CSSStyleSheet;H.replaceSync(`
     line-height: 1;
     pointer-events: none;
   }
+  /* \\bar (continuous, premium, reserve, paid-up) is a fixed-length rule, not
+     a letter-width one: 0.36em of rule whose bottom clears the x-height by
+     0.115em, or a capital by 0.095em. The zero-size marker is raised by
+     vertical-align, so the rule sits above the glyph itself instead of the
+     line box, which is what drifted over a lowercase letter. */
   .accent-bar {
-    position: absolute;
-    left: 0.02em;
-    right: 0.02em;
-    bottom: 0.89em;
-    border-top: var(--act-stroke) solid currentColor;
+    position: relative;
+    display: inline-block;
+    width: 0;
+    height: 0;
+    left: 50%;
+    vertical-align: calc(1ex + 0.115em);
     pointer-events: none;
+  }
+  .accent-bar.cap { vertical-align: calc(0.72em + 0.095em); }
+  .accent-bar::before {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0.36em;
+    transform: translateX(-50%);
+    border-top: var(--act-stroke) solid currentColor;
   }
 
   /* Annuity-due diaeresis (\\ax**). The two dots are drawn instead of taking
@@ -215,4 +272,4 @@ var H=new CSSStyleSheet;H.replaceSync(`
       "DejaVu Math TeX Gyre", "Noto Sans Symbols 2", "DejaVu Sans", serif;
     font-style: normal;
   }
-`);function k(t){return String(t??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}var O=200;function b(t,a){for(;a<t.length&&/\s/.test(t[a]);)a++;if(t[a]!=="{")return null;let n=0,e=a+1;for(let o=a;o<t.length;o++)if(t[o]==="{")n++;else if(t[o]==="}"&&(n--,n===0))return{value:t.slice(e,o),nextPos:o+1};return{value:t.slice(e),nextPos:t.length}}function m(t,a){let n=a;for(;n<t.length&&/\s/.test(t[n]);)n++;if(t[n]!=="[")return null;let e=0,o=n+1;for(let s=n;s<t.length;s++)if(t[s]==="[")e++;else if(t[s]==="]"&&(e--,e===0))return{value:t.slice(o,s),nextPos:s+1};return null}function M(t,a){return t.startsWith("**",a)?{stars:"**",nextPos:a+2}:t[a]==="*"?{stars:"*",nextPos:a+1}:{stars:"",nextPos:a}}var j=["\u2113","\u2112","\u{1D49F}"],X=t=>j.includes(t)?" life-script":"";function T({prefix:t="",ul:a="",ll:n="",principal:e="",ur:o="",lr:s="",accent:x=""},h){let p="";x==="due"?p='<span class="accent-due"></span>':x==="bar"?p='<span class="accent-bar"></span>':x==="tilde"?p='<span class="accent-mark accent-tilde">&tilde;</span>':x==="ring"&&(p='<span class="accent-ring">&deg;</span>');let y=`<span class="grid" part="grid"><span class="scripts left"><span class="script ul" part="ul">${d(a,h+1)}</span><span class="script ll" part="ll">${d(n,h+1)}</span></span><span class="principal${X(e)}" part="principal"><span class="accent-wrap">${t?"":p}${e}</span></span><span class="scripts right"><span class="script ur" part="ur">${d(o,h+1)}</span><span class="script lr" part="lr">${d(s,h+1)}</span></span></span>`;return t?`<span class="prefix-wrap"><span class="prefix-char">${p?`<span class="accent-wrap">${p}${d(t,h+1)}</span>`:d(t,h+1)}</span>(${y})</span>`:y}function d(t,a){if(!t)return"";if(a>O)return k(t);let n="",e=0;for(;e<t.length;){if(t[e]!=="\\"){t[e]!=="{"&&t[e]!=="}"&&(n+=k(t[e])),e++;continue}let o=t.slice(e+1).match(/^[a-zA-Z]+/);if(!o){n+=k(t[e]),e++;continue}let s=o[0];if(e+=1+s.length,s==="actsymb"){let r=m(t,e);r&&(e=r.nextPos);let i=r?m(t,e):null;i&&(e=i.nextPos);let c=i?m(t,e):null;c&&(e=c.nextPos);let l=b(t,e),u=l?d(l.value,a+1):"";l&&(e=l.nextPos);let f=b(t,e),v=f?f.value:"";f&&(e=f.nextPos);let g=m(t,e),C=g?g.value:"";g&&(e=g.nextPos),n+=T({ll:r?.value||"",ul:i?.value||"",prefix:c?.value||"",principal:u,lr:v,ur:C},a);continue}if(s==="twoletsymb"){let r=m(t,e);r&&(e=r.nextPos);let i=b(t,e);i&&(e=i.nextPos);let c=b(t,e);c&&(e=c.nextPos),n+=`<span class="twolet">(${d(i?.value||"",a+1)}<span class="twolet-second">${d(c?.value||"",a+1)}</span>)</span>`;continue}if(s==="angl"||s==="actuarialangle"){let r=b(t,e);r&&(e=r.nextPos),n+=`<span class="angl">${d(r?.value||"",a+1)}</span>`;continue}if(s==="angln"||s==="anglr"||s==="anglk"){n+=`<span class="angl">${s.slice(-1)}</span>`;continue}if(s==="overanglebracket"||s==="group"){let r=b(t,e);r&&(e=r.nextPos),n+=`<span class="roof">${d(r?.value||"",a+1)}</span>`;continue}if(s==="joint"||s==="overline"||s==="bar"){let r=b(t,e);r&&(e=r.nextPos),n+=`<span class="overline">${d(r?.value||"",a+1)}</span>`;continue}if(s==="nthtop"||s==="nthbottom"){let r=m(t,e);r&&(e=r.nextPos);let i=b(t,e);i&&(e=i.nextPos);let c=b(t,e);c&&(e=c.nextPos);let l=`<span class="preced-num">${d(i?.value||"",a+1)}</span>`,u=`<span>${d(c?.value||"",a+1)}</span>`;n+=s==="nthtop"?`<span class="preced-wrap">${l}${u}</span>`:`<span class="preced-wrap">${u}${l}</span>`;continue}let x={first:"1",second:"2",third:"3"},h=s.match(/^(first|second|third)(top|bottom)$/);if(h){let r=b(t,e);r&&(e=r.nextPos);let i=`<span class="preced-num">${x[h[1]]}</span>`,c=`<span>${d(r?.value||"",a+1)}</span>`;n+=h[2]==="top"?`<span class="preced-wrap">${i}${c}</span>`:`<span class="preced-wrap">${c}${i}</span>`;continue}if(s==="term"||s==="pureendow"||s==="endow"){let r=b(t,e);r&&(e=r.nextPos);let i=b(t,e);i&&(e=i.nextPos);let c=d(r?.value||"",a+1),l=d(i?.value||"",a+1);s==="term"&&(n+=`<span class="preced-wrap"><span class="preced-num">1</span><span>${c}</span></span>:<span class="angl">${l}</span>`),s==="pureendow"&&(n+=`${c}:<span class="preced-wrap"><span class="preced-num">1</span><span class="angl">${l}</span></span>`),s==="endow"&&(n+=`${c}:<span class="angl">${l}</span>`);continue}if(s==="termxn"){n+='<span class="preced-wrap"><span class="preced-num">1</span><span>x</span></span>:<span class="angl">n</span>';continue}if(s==="pureendowxn"){n+='x:<span class="preced-wrap"><span class="preced-num">1</span><span class="angl">n</span></span>';continue}if(s==="endowxn"){n+='x:<span class="angl">n</span>';continue}let p={lx:{sym:"\u2113",type:"other"},Lx:{sym:"\u2112",type:"other"},dx:{sym:"d",type:"other"},Dx:{sym:"\u{1D49F}",type:"other"},px:{sym:"p",type:"other"},qx:{sym:"q",type:"other"},Ax:{sym:"A",type:"ins"},Ex:{sym:"E",type:"ins"},ax:{sym:"a",type:"ann"},sx:{sym:"s",type:"ann"},aringx:{sym:"a",accent:"ring",type:"other"},eringx:{sym:"e",accent:"ring",type:"other"},Px:{sym:"P",type:"other"},Vx:{sym:"V",type:"other"},Wx:{sym:"W",type:"other"}};if(p[s]){let r=p[s],{stars:i,nextPos:c}=M(t,e);e=c;let l=r.accent||"";r.type==="ins"&&i==="*"&&(l="bar"),r.type==="ann"&&(i==="*"&&(l="bar"),i==="**"&&(l="due"));let u=m(t,e);u&&(e=u.nextPos);let f=u?m(t,e):null;f&&(e=f.nextPos);let v=b(t,e);v&&(e=v.nextPos);let g=m(t,e);g&&(e=g.nextPos),n+=T({ll:u?.value||"",ul:f?.value||"",principal:r.sym,lr:v?.value||"",ur:g?.value||"",accent:l},a);continue}let y={IA:{first:"I",second:"A",type:"ins"},DA:{first:"D",second:"A",type:"ins"},Ia:{first:"I",second:"a",type:"ann"},Is:{first:"I",second:"s",type:"ann"},Da:{first:"D",second:"a",type:"ann"},Ds:{first:"D",second:"s",type:"ann"}};if(y[s]){let r=y[s],{stars:i,nextPos:c}=M(t,e);e=c;let l="";r.type==="ins"&&i==="*"&&(l="bar"),r.type==="ann"&&(i==="*"&&(l="bar"),i==="**"&&(l="due"));let u=m(t,e);u&&(e=u.nextPos);let f=u?m(t,e):null;f&&(e=f.nextPos);let v=b(t,e);v&&(e=v.nextPos);let g=m(t,e);g&&(e=g.nextPos);let C=r.second;l==="bar"&&(C=`<span class="accent-wrap"><span class="accent-bar"></span>${r.second}</span>`),l==="due"&&(C=`<span class="accent-wrap"><span class="accent-due"></span>${r.second}</span>`);let R=`<span class="twolet">(${r.first}<span class="twolet-second">${C}</span>)</span>`;n+=T({ll:u?.value||"",ul:f?.value||"",principal:R,lr:v?.value||"",ur:g?.value||""},a);continue}let A={premium:"P",reserve:"V",paidup:"W"};if(A[s]){let r=A[s],{stars:i,nextPos:c}=M(t,e);e=c;let l=i==="*"?"bar":"",u=m(t,e);u&&(e=u.nextPos);let f=u?m(t,e):null;f&&(e=f.nextPos);let v=b(t,e);v&&(e=v.nextPos);let g=m(t,e);g&&(e=g.nextPos),n+=T({prefix:r,ll:u?.value||"",ul:f?.value||"",principal:d(v?.value||"",a+1),lr:"",ur:g?.value||"",accent:l},a);continue}if(s==="infty"){n+="&infin;";continue}n+=k("\\"+s)}return n}function $(t){return d(t,0)}var P=class extends HTMLElement{constructor(){super(),this.attachShadow({mode:"open"}).adoptedStyleSheets=[H]}connectedCallback(){this.render()}attributeChangedCallback(){this.render()}},D=class extends P{render(){this.shadowRoot.innerHTML='<span class="angl"><slot></slot></span>'}},L=class extends P{render(){this.shadowRoot.innerHTML='<span class="roof"><slot></slot></span>'}},z=class extends P{static get observedAttributes(){return["pos","num"]}render(){let a=this.getAttribute("pos")||"top",e=`<span class="preced-num">${k(this.getAttribute("num")||"")}</span>`;this.shadowRoot.innerHTML=a==="bottom"?`<span class="preced-wrap"><slot></slot>${e}</span>`:`<span class="preced-wrap">${e}<slot></slot></span>`}},E=class extends P{static get observedAttributes(){return["first","second","accent"]}render(){let a=k(this.getAttribute("first")||"I"),n=k(this.getAttribute("second")||"A"),e=this.getAttribute("accent")||"",o=n;e==="bar"&&(o=`<span class="accent-wrap"><span class="accent-bar"></span>${n}</span>`),e==="due"&&(o=`<span class="accent-wrap"><span class="accent-due"></span>${n}</span>`),this.shadowRoot.innerHTML=`<span class="twolet">(${a}<span class="twolet-second">${o}</span>)</span>`}},_=["\u2113","\u2112","\u{1D49F}"],V=t=>_.includes(t)?" life-script":"",S=class extends P{static get observedAttributes(){return["principal","ul","ll","ur","lr","accent","prefix"]}getConfig(){return{principal:this.getAttribute("principal")||"",ul:this.getAttribute("ul")||"",ll:this.getAttribute("ll")||"",ur:this.getAttribute("ur")||"",lr:this.getAttribute("lr")||"",accent:this.getAttribute("accent")||"",prefix:this.getAttribute("prefix")||""}}render(){let{principal:a,ul:n,ll:e,ur:o,lr:s,accent:x,prefix:h}=this.getConfig(),p="";x==="due"?p='<span class="accent-due"></span>':x==="bar"?p='<span class="accent-bar"></span>':x==="tilde"?p='<span class="accent-mark accent-tilde">&tilde;</span>':x==="ring"&&(p='<span class="accent-ring">&deg;</span>');let y=`<span class="grid" part="grid"><span class="scripts left"><span class="script ul" part="ul">${$(n)}</span><span class="script ll" part="ll">${$(e)}</span></span><span class="principal${V(a)}" part="principal"><span class="accent-wrap">${h?"":p}${$(a)}</span></span><span class="scripts right"><span class="script ur" part="ur">${$(o)}</span><span class="script lr" part="lr">${$(s)}</span></span></span>`,A=x?`<span class="accent-wrap">${p}${$(h)}</span>`:$(h);this.shadowRoot.innerHTML=h?`<span class="prefix-wrap"><span class="prefix-char">${A}</span>(${y})</span>`:y}};function w(t,a=""){return class extends S{static get observedAttributes(){return["x","n","t","m","top","ur","due","continuous","paidup","ring","prefix"]}getConfig(){let n=this.getAttribute("x")||"",e=this.getAttribute("n")||"",o=this.getAttribute("t")||"",s=this.getAttribute("m")||"",x=this.getAttribute("top")||"",h=this.getAttribute("ur")||"",p=this.getAttribute("prefix")||"",y=a;this.hasAttribute("due")&&(y="due"),this.hasAttribute("continuous")&&(y="bar"),this.hasAttribute("paidup")&&(y="tilde"),this.hasAttribute("ring")&&(y="ring");let A=e?`${n?":":""}\\angl{${e}}`:"";return{principal:t,ul:x,ll:o||s,ur:h,lr:`${n}${A}`,accent:y,prefix:p}}}}var I=class extends P{connectedCallback(){this.render(),this._observer||(this._observer=new MutationObserver(()=>this.render()),this._observer.observe(this,{childList:!0,characterData:!0,subtree:!0}))}disconnectedCallback(){this._observer?.disconnect()}render(){this.shadowRoot.innerHTML=$(this.textContent.trim())}},W={"act-angl":D,"act-roof":L,"act-preced":z,"act-twolet":E,"act-symb":S,"act-ax":w("A"),"act-annuity":w("a"),"act-sx":w("s"),"act-ex":w("E"),"act-px":w("p"),"act-qx":w("q"),"act-lx":w("\u2113"),"act-dx":w("d"),"act-vx":w("V"),"act-wx":w("W"),"act-math":I};for(let[t,a]of Object.entries(W))customElements.get(t)||customElements.define(t,a);export{D as ActAngl,I as ActMath,z as ActPreced,L as ActRoof,S as ActSymb,E as ActTwoLet,$ as renderTex};
+`);function A(t){return String(t??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}var _=200;function m(t,n){for(;n<t.length&&/\s/.test(t[n]);)n++;if(t[n]!=="{")return null;let r=0,e=n+1;for(let c=n;c<t.length;c++)if(t[c]==="{")r++;else if(t[c]==="}"&&(r--,r===0))return{value:t.slice(e,c),nextPos:c+1};return{value:t.slice(e),nextPos:t.length}}function x(t,n){let r=n;for(;r<t.length&&/\s/.test(t[r]);)r++;if(t[r]!=="[")return null;let e=0,c=r+1;for(let a=r;a<t.length;a++)if(t[a]==="[")e++;else if(t[a]==="]"&&(e--,e===0))return{value:t.slice(c,a),nextPos:a+1};return null}function z(t,n){return t.startsWith("**",n)?{stars:"**",nextPos:n+2}:t[n]==="*"?{stars:"*",nextPos:n+1}:{stars:"",nextPos:n}}var V=["\u2113","\u2112","\u{1D49F}"],W=t=>V.includes(t)?" life-script":"",j=t=>/^[A-Z]$/.test(t)?" cap":"",O=t=>/[A-Z]/.test(t.slice(0,120).replace(/\\[a-zA-Z]+/g,""))?" cap":"";function T({prefix:t="",ul:n="",ll:r="",principal:e="",ur:c="",lr:a="",accent:v="",accentCap:b=!1},f){let p="";v==="due"?p='<span class="accent-due"></span>':v==="bar"?p=`<span class="accent-bar${b?" cap":""}"></span>`:v==="tilde"?p=`<span class="accent-mark accent-tilde${b?" cap":""}">&tilde;</span>`:v==="ring"&&(p='<span class="accent-ring">&deg;</span>');let $=`<span class="grid" part="grid"><span class="scripts left"><span class="script ul" part="ul">${u(n,f+1)}</span><span class="script ll" part="ll">${u(r,f+1)}</span></span><span class="principal${W(e)}" part="principal"><span class="accent-wrap">${t?"":p}${e}</span></span><span class="scripts right"><span class="script ur" part="ur">${u(c,f+1)}</span><span class="script lr" part="lr">${u(a,f+1)}</span></span></span>`;return t?`<span class="prefix-wrap"><span class="prefix-char">${p?`<span class="accent-wrap">${p}${u(t,f+1)}</span>`:u(t,f+1)}</span>(${$})</span>`:$}function u(t,n){if(!t)return"";if(n>_)return A(t);let r="",e=0;for(;e<t.length;){if(t[e]!=="\\"){t[e]!=="{"&&t[e]!=="}"&&(r+=A(t[e])),e++;continue}let c=t.slice(e+1).match(/^[a-zA-Z]+/);if(!c){r+=A(t[e]),e++;continue}let a=c[0];if(e+=1+a.length,a==="actsymb"){let s=x(t,e);s&&(e=s.nextPos);let i=s?x(t,e):null;i&&(e=i.nextPos);let o=i?x(t,e):null;o&&(e=o.nextPos);let l=m(t,e),h=l?u(l.value,n+1):"";l&&(e=l.nextPos);let d=m(t,e),y=d?d.value:"";d&&(e=d.nextPos);let g=x(t,e),C=g?g.value:"";g&&(e=g.nextPos),r+=T({ll:s?.value||"",ul:i?.value||"",prefix:o?.value||"",principal:h,lr:y,ur:C},n);continue}if(a==="twoletsymb"){let s=x(t,e);s&&(e=s.nextPos);let i=m(t,e);i&&(e=i.nextPos);let o=m(t,e);o&&(e=o.nextPos),r+=`<span class="twolet">(${u(i?.value||"",n+1)}<span class="twolet-second">${u(o?.value||"",n+1)}</span>)</span>`;continue}if(a==="angl"||a==="actuarialangle"){let s=m(t,e);s&&(e=s.nextPos),r+=`<span class="angl">${u(s?.value||"",n+1)}</span>`;continue}if(a==="angln"||a==="anglr"||a==="anglk"){r+=`<span class="angl">${a.slice(-1)}</span>`;continue}if(a==="overanglebracket"||a==="group"){let s=m(t,e);s&&(e=s.nextPos),r+=`<span class="roof${O(s?.value||"")}"><span class="roof-leg roof-leg-l"></span><span class="roof-leg roof-leg-r"></span>${u(s?.value||"",n+1)}</span>`;continue}if(a==="joint"||a==="overline"||a==="bar"){let s=m(t,e);s&&(e=s.nextPos),r+=`<span class="overline${O(s?.value||"")}">${u(s?.value||"",n+1)}</span>`;continue}if(a==="nthtop"||a==="nthbottom"){let s=x(t,e);s&&(e=s.nextPos);let i=m(t,e);i&&(e=i.nextPos);let o=m(t,e);o&&(e=o.nextPos);let l=`<span class="preced-num">${u(i?.value||"",n+1)}</span>`,h=`<span>${u(o?.value||"",n+1)}</span>`;r+=a==="nthtop"?`<span class="preced-wrap">${l}${h}</span>`:`<span class="preced-wrap">${h}${l}</span>`;continue}let v={first:"1",second:"2",third:"3"},b=a.match(/^(first|second|third)(top|bottom)$/);if(b){let s=m(t,e);s&&(e=s.nextPos);let i=`<span class="preced-num">${v[b[1]]}</span>`,o=`<span>${u(s?.value||"",n+1)}</span>`;r+=b[2]==="top"?`<span class="preced-wrap">${i}${o}</span>`:`<span class="preced-wrap">${o}${i}</span>`;continue}if(a==="term"||a==="pureendow"||a==="endow"){let s=m(t,e);s&&(e=s.nextPos);let i=m(t,e);i&&(e=i.nextPos);let o=u(s?.value||"",n+1),l=u(i?.value||"",n+1);a==="term"&&(r+=`<span class="preced-wrap"><span class="preced-num">1</span><span>${o}</span></span>:<span class="angl">${l}</span>`),a==="pureendow"&&(r+=`${o}:<span class="preced-wrap"><span class="preced-num">1</span><span class="angl">${l}</span></span>`),a==="endow"&&(r+=`${o}:<span class="angl">${l}</span>`);continue}if(a==="termxn"){r+='<span class="preced-wrap"><span class="preced-num">1</span><span>x</span></span>:<span class="angl">n</span>';continue}if(a==="pureendowxn"){r+='x:<span class="preced-wrap"><span class="preced-num">1</span><span class="angl">n</span></span>';continue}if(a==="endowxn"){r+='x:<span class="angl">n</span>';continue}let f={lx:{sym:"\u2113",type:"other"},Lx:{sym:"\u2112",type:"other"},dx:{sym:"d",type:"other"},Dx:{sym:"\u{1D49F}",type:"other"},px:{sym:"p",type:"other"},qx:{sym:"q",type:"other"},Ax:{sym:"A",type:"ins"},Ex:{sym:"E",type:"ins"},ax:{sym:"a",type:"ann"},sx:{sym:"s",type:"ann"},aringx:{sym:"a",accent:"ring",type:"other"},eringx:{sym:"e",accent:"ring",type:"other"},Px:{sym:"P",type:"other"},Vx:{sym:"V",type:"other"},Wx:{sym:"W",type:"other"}};if(f[a]){let s=f[a],{stars:i,nextPos:o}=z(t,e);e=o;let l=s.accent||"";s.type==="ins"&&i==="*"&&(l="bar"),s.type==="ann"&&(i==="*"&&(l="bar"),i==="**"&&(l="due"));let h=x(t,e);h&&(e=h.nextPos);let d=h?x(t,e):null;d&&(e=d.nextPos);let y=m(t,e);y&&(e=y.nextPos);let g=x(t,e);g&&(e=g.nextPos),r+=T({ll:h?.value||"",ul:d?.value||"",principal:s.sym,lr:y?.value||"",ur:g?.value||"",accent:l,accentCap:j(s.sym)!==""},n);continue}let p={IA:{first:"I",second:"A",type:"ins"},DA:{first:"D",second:"A",type:"ins"},Ia:{first:"I",second:"a",type:"ann"},Is:{first:"I",second:"s",type:"ann"},Da:{first:"D",second:"a",type:"ann"},Ds:{first:"D",second:"s",type:"ann"}};if(p[a]){let s=p[a],{stars:i,nextPos:o}=z(t,e);e=o;let l="";s.type==="ins"&&i==="*"&&(l="bar"),s.type==="ann"&&(i==="*"&&(l="bar"),i==="**"&&(l="due"));let h=x(t,e);h&&(e=h.nextPos);let d=h?x(t,e):null;d&&(e=d.nextPos);let y=m(t,e);y&&(e=y.nextPos);let g=x(t,e);g&&(e=g.nextPos);let C=s.second;l==="bar"&&(C=`<span class="accent-wrap"><span class="accent-bar${j(s.second)}"></span>${s.second}</span>`),l==="due"&&(C=`<span class="accent-wrap"><span class="accent-due"></span>${s.second}</span>`);let X=`<span class="twolet">(${s.first}<span class="twolet-second">${C}</span>)</span>`;r+=T({ll:h?.value||"",ul:d?.value||"",principal:X,lr:y?.value||"",ur:g?.value||""},n);continue}let $={premium:"P",reserve:"V",paidup:"W"};if($[a]){let s=$[a],{stars:i,nextPos:o}=z(t,e);e=o;let l=i==="*"?"bar":"",h=x(t,e);h&&(e=h.nextPos);let d=h?x(t,e):null;d&&(e=d.nextPos);let y=m(t,e);y&&(e=y.nextPos);let g=x(t,e);g&&(e=g.nextPos),r+=T({prefix:s,ll:h?.value||"",ul:d?.value||"",principal:u(y?.value||"",n+1),lr:"",ur:g?.value||"",accent:l,accentCap:!0},n);continue}if(a==="infty"){r+="&infin;";continue}r+=A("\\"+a)}return r}function k(t){return u(t,0)}var P=class extends HTMLElement{constructor(){super(),this.attachShadow({mode:"open"}).adoptedStyleSheets=[H]}connectedCallback(){this.render()}attributeChangedCallback(){this.render()}},M=class extends P{render(){this.shadowRoot.innerHTML='<span class="angl"><slot></slot></span>'}},D=class extends P{render(){this.shadowRoot.innerHTML='<span class="roof"><span class="roof-leg roof-leg-l"></span><span class="roof-leg roof-leg-r"></span><slot></slot></span>'}},L=class extends P{static get observedAttributes(){return["pos","num"]}render(){let n=this.getAttribute("pos")||"top",e=`<span class="preced-num">${A(this.getAttribute("num")||"")}</span>`;this.shadowRoot.innerHTML=n==="bottom"?`<span class="preced-wrap"><slot></slot>${e}</span>`:`<span class="preced-wrap">${e}<slot></slot></span>`}},E=class extends P{static get observedAttributes(){return["first","second","accent"]}render(){let n=A(this.getAttribute("first")||"I"),r=A(this.getAttribute("second")||"A"),e=this.getAttribute("accent")||"",c=r;e==="bar"&&(c=`<span class="accent-wrap"><span class="accent-bar${I(r)}"></span>${r}</span>`),e==="due"&&(c=`<span class="accent-wrap"><span class="accent-due"></span>${r}</span>`),this.shadowRoot.innerHTML=`<span class="twolet">(${n}<span class="twolet-second">${c}</span>)</span>`}},Z=["\u2113","\u2112","\u{1D49F}"],q=t=>Z.includes(t)?" life-script":"",I=t=>/^[A-Z]$/.test(t)?" cap":"",S=class extends P{static get observedAttributes(){return["principal","ul","ll","ur","lr","accent","prefix"]}getConfig(){return{principal:this.getAttribute("principal")||"",ul:this.getAttribute("ul")||"",ll:this.getAttribute("ll")||"",ur:this.getAttribute("ur")||"",lr:this.getAttribute("lr")||"",accent:this.getAttribute("accent")||"",prefix:this.getAttribute("prefix")||""}}render(){let{principal:n,ul:r,ll:e,ur:c,lr:a,accent:v,prefix:b}=this.getConfig(),f="";v==="due"?f='<span class="accent-due"></span>':v==="bar"?f=`<span class="accent-bar${I(b||n)}"></span>`:v==="tilde"?f=`<span class="accent-mark accent-tilde${I(b||n)}">&tilde;</span>`:v==="ring"&&(f='<span class="accent-ring">&deg;</span>');let p=`<span class="grid" part="grid"><span class="scripts left"><span class="script ul" part="ul">${k(r)}</span><span class="script ll" part="ll">${k(e)}</span></span><span class="principal${q(n)}" part="principal"><span class="accent-wrap">${b?"":f}${k(n)}</span></span><span class="scripts right"><span class="script ur" part="ur">${k(c)}</span><span class="script lr" part="lr">${k(a)}</span></span></span>`,$=v?`<span class="accent-wrap">${f}${k(b)}</span>`:k(b);this.shadowRoot.innerHTML=b?`<span class="prefix-wrap"><span class="prefix-char">${$}</span>(${p})</span>`:p}};function w(t,n=""){return class extends S{static get observedAttributes(){return["x","n","t","m","top","ur","due","continuous","paidup","ring","prefix"]}getConfig(){let r=this.getAttribute("x")||"",e=this.getAttribute("n")||"",c=this.getAttribute("t")||"",a=this.getAttribute("m")||"",v=this.getAttribute("top")||"",b=this.getAttribute("ur")||"",f=this.getAttribute("prefix")||"",p=n;this.hasAttribute("due")&&(p="due"),this.hasAttribute("continuous")&&(p="bar"),this.hasAttribute("paidup")&&(p="tilde"),this.hasAttribute("ring")&&(p="ring");let $=e?`${r?":":""}\\angl{${e}}`:"";return{principal:t,ul:v,ll:c||a,ur:b,lr:`${r}${$}`,accent:p,prefix:f}}}}var R=class extends P{connectedCallback(){this.render(),this._observer||(this._observer=new MutationObserver(()=>this.render()),this._observer.observe(this,{childList:!0,characterData:!0,subtree:!0}))}disconnectedCallback(){this._observer?.disconnect()}render(){this.shadowRoot.innerHTML=k(this.textContent.trim())}},F={"act-angl":M,"act-roof":D,"act-preced":L,"act-twolet":E,"act-symb":S,"act-ax":w("A"),"act-annuity":w("a"),"act-sx":w("s"),"act-ex":w("E"),"act-px":w("p"),"act-qx":w("q"),"act-lx":w("\u2113"),"act-dx":w("d"),"act-vx":w("V"),"act-wx":w("W"),"act-math":R};for(let[t,n]of Object.entries(F))customElements.get(t)||customElements.define(t,n);export{M as ActAngl,R as ActMath,L as ActPreced,D as ActRoof,S as ActSymb,E as ActTwoLet,k as renderTex};

@@ -24,11 +24,14 @@ test('scripts: the corner scale is a length, so it cannot fall back to 100%', ()
 });
 
 test('scripts: the scale is applied once, never again on the angle or the status', () => {
-  for (const selector of ['.angl', '.roof', '.overline', '.scripts', '.principal']) {
+  for (const selector of ['.angl', '.roof', '.scripts', '.principal']) {
     const body = rule(selector);
     assert.ok(body, `${selector} rule missing`);
     assert.equal(/font-size/.test(body), false, `${selector} must not resize its content a second time`);
   }
+  const joint = css.match(/\.roof,\s*\n\s*\.overline\s*\{([^}]*)\}/);
+  assert.ok(joint, '.roof / .overline rule missing');
+  assert.equal(/font-size/.test(joint[1]), false, 'the joint rules must not resize their status');
 });
 
 test('status: the lower script is shifted by a baseline offset, not by a row height', () => {
@@ -81,6 +84,41 @@ test('precedence: the stacked number is tucked toward the status letter', () => 
   const below = css.match(/\.preced-wrap > \.preced-num:last-child\s*\{([^}]*)\}/);
   assert.ok(below, 'stacked-below precedence rule missing');
   assert.match(below[1], /top:\s*100%/);
+});
+
+test('overline and roof: the rule hangs off the x-height, not the font ascent', () => {
+  const joint = css.match(/\.roof,\s*\n\s*\.overline\s*\{([^}]*)\}/);
+  assert.ok(joint, '.roof / .overline rule missing');
+  assert.match(joint[1], /line-height:\s*0;/, 'in-flow line boxes would lift the top of the box past the rule');
+  assert.equal(css.includes('height: 0.69em'), false, 'the square-roof box that floated a rule above the letters is gone');
+  const marker = css.match(/\.roof::before,\s*\n\s*\.overline::before\s*\{([^}]*)\}/);
+  assert.ok(marker, '.roof::before / .overline::before rule missing');
+  assert.match(marker[1], /vertical-align:\s*calc\(1ex \+ 0\.12em \+ var\(--act-stroke\)\)/);
+  const cap = css.match(/\.roof\.cap::before,\s*\n\s*\.overline\.cap::before\s*\{([^}]*)\}/);
+  assert.ok(cap, 'capital-status rule missing');
+  assert.match(cap[1], /vertical-align:\s*calc\(0\.72em \+ 0\.12em/);
+});
+
+test('roof: the legs splay outwards from the rule instead of running to the baseline', () => {
+  const leg = rule('.roof-leg');
+  assert.ok(leg, '.roof-leg rule missing');
+  assert.match(leg, /transform-origin:\s*top center/);
+  assert.match(rule('.roof-leg-l'), /rotate\(\d/);
+  assert.match(rule('.roof-leg-r'), /rotate\(-\d/);
+  assert.equal(/border-(left|right):\s*var\(--act-stroke\)/.test(rule('.roof') || ''), false,
+    'the legs are drawn, not taken from the box borders');
+});
+
+test('accents: the continuous/premium/paid-up rule follows the glyph, not the line box', () => {
+  const bar = rule('.accent-bar');
+  assert.ok(bar, '.accent-bar rule missing');
+  assert.match(bar, /vertical-align:\s*calc\(1ex \+ 0\.115em\)/);
+  assert.equal(/bottom:\s*0\.89em/.test(css), false, 'the fixed cap-height offset is gone');
+  assert.match(rule('.accent-bar.cap'), /vertical-align:\s*calc\(0\.72em \+ 0\.095em\)/);
+  const ruleBefore = css.match(/\.accent-bar::before\s*\{([^}]*)\}/);
+  assert.ok(ruleBefore, '.accent-bar::before rule missing');
+  assert.match(ruleBefore[1], /width:\s*0\.36em/, '\\bar is a fixed-length rule');
+  assert.match(ruleBefore[1], /border-top:\s*var\(--act-stroke\)/);
 });
 
 test('custom properties: every documented variable exists with its documented default', () => {

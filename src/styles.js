@@ -97,27 +97,67 @@ sheet.replaceSync(`
     margin-left: 0.04em;
   }
 
-  /* Joint status roof (\\overanglebracket / \\group) */
-  .roof {
-    display: inline-block;
-    box-sizing: border-box;
-    height: 0.69em;
-    line-height: 0.69em;
-    vertical-align: baseline;
-    border-top: var(--act-stroke) solid currentColor;
-    border-left: var(--act-stroke) solid currentColor;
-    border-right: var(--act-stroke) solid currentColor;
-    padding: 0 0.08em;
-  }
-
-  /* Joint overline (\\joint) */
+  /* Joint overline (\\joint) and joint-status roof (\\overanglebracket /
+     \\group). actuarialangle hangs its rule one \\overbarkern above the
+     enclosed symbol, so the rule follows the x-height and not the font's
+     ascent: the zero-size marker is raised by 1ex plus that gap, and the
+     content's own line boxes are zero-height so nothing else lifts the top of
+     the box above the marker. */
+  .roof,
   .overline {
+    position: relative;
     display: inline-block;
-    box-sizing: border-box;
-    height: 0.69em;
-    line-height: 0.69em;
+    line-height: 0;
     vertical-align: baseline;
+    padding: 0 0.05em;
+  }
+  /* A joint status fills its box edge to edge in a text face, unlike the
+     narrow math italic x, so the roof is given room to carry its legs outside
+     the letters instead of through them. */
+  .roof { padding: 0 0.18em; }
+  .roof::before,
+  .overline::before {
+    content: "";
+    display: inline-block;
+    width: 0;
+    height: 0;
+    vertical-align: calc(1ex + 0.12em + var(--act-stroke));
+  }
+  .roof::after,
+  .overline::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
     border-top: var(--act-stroke) solid currentColor;
+    pointer-events: none;
+  }
+  /* The roof's legs splay outwards under the rule the way \\overanglebracket
+     draws them: 0.3ex across for 0.8ex down, the foot level with the rule's
+     end and the head clear of the letters. */
+  .roof-leg {
+    position: absolute;
+    top: 0;
+    width: var(--act-stroke);
+    height: 0.8544ex;
+    background: currentColor;
+    transform-origin: top center;
+    pointer-events: none;
+  }
+  .roof-leg-l {
+    left: 0.3ex;
+    transform: rotate(20.6deg);
+  }
+  .roof-leg-r {
+    right: 0.3ex;
+    transform: rotate(-20.6deg);
+  }
+  /* A status that holds a capital lifts the rule from the x-height to the cap
+     height, the way \\overbracket follows the box it covers. */
+  .roof.cap::before,
+  .overline.cap::before {
+    vertical-align: calc(0.72em + 0.12em + var(--act-stroke));
   }
 
   /* Precedence Stacking (\\nthtop / \\nthbottom): the status keeps its own
@@ -161,7 +201,8 @@ sheet.replaceSync(`
     line-height: 1;
     pointer-events: none;
   }
-  .accent-tilde { bottom: 0.47em; }
+  .accent-tilde { bottom: 0.245em; }
+  .accent-tilde.cap { bottom: 0.425em; }
   .accent-ring {
     position: absolute;
     left: 50%;
@@ -171,13 +212,29 @@ sheet.replaceSync(`
     line-height: 1;
     pointer-events: none;
   }
+  /* \\bar (continuous, premium, reserve, paid-up) is a fixed-length rule, not
+     a letter-width one: 0.36em of rule whose bottom clears the x-height by
+     0.115em, or a capital by 0.095em. The zero-size marker is raised by
+     vertical-align, so the rule sits above the glyph itself instead of the
+     line box, which is what drifted over a lowercase letter. */
   .accent-bar {
-    position: absolute;
-    left: 0.02em;
-    right: 0.02em;
-    bottom: 0.89em;
-    border-top: var(--act-stroke) solid currentColor;
+    position: relative;
+    display: inline-block;
+    width: 0;
+    height: 0;
+    left: 50%;
+    vertical-align: calc(1ex + 0.115em);
     pointer-events: none;
+  }
+  .accent-bar.cap { vertical-align: calc(0.72em + 0.095em); }
+  .accent-bar::before {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0.36em;
+    transform: translateX(-50%);
+    border-top: var(--act-stroke) solid currentColor;
   }
 
   /* Annuity-due diaeresis (\\ax**). The two dots are drawn instead of taking

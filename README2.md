@@ -169,7 +169,7 @@ Renders an actuarial angle (`actuarialangle.sty`) around its inner content using
 
 ### `<act-roof>`
 
-Renders a square roof (`\overanglebracket` / `\group`) over joint-life statuses.
+Renders the `\overanglebracket` / `\group` roof over joint-life statuses: a rule hanging just above the lives, with legs that splay outwards the way `actuarialangle` draws them.
 
 ```html
 <act-roof>xy</act-roof>
@@ -230,7 +230,7 @@ All macros below can be used inside `<act-math>...</act-math>` or passed to `ren
 
 | LaTeX Macro | Syntax | Description |
 | :--- | :--- | :--- |
-| `\overanglebracket` | `\overanglebracket{status}` | Draws a top-and-sides square roof over `status`. |
+| `\overanglebracket` | `\overanglebracket{status}` | Draws a rule with splayed legs over `status`. |
 | `\group` | `\group{status}` | Alias for `\overanglebracket{status}`. |
 | `\joint` | `\joint{status}` | Draws a top overline bar over `status`. |
 | `\nthtop` | `\nthtop[len]{num}{status}` | Places `num` directly above `status`. |

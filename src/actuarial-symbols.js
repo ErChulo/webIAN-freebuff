@@ -18,7 +18,7 @@ export class ActAngl extends BaseActuarialElement {
 
 export class ActRoof extends BaseActuarialElement {
   render() {
-    this.shadowRoot.innerHTML = `<span class="roof"><slot></slot></span>`;
+    this.shadowRoot.innerHTML = `<span class="roof"><span class="roof-leg roof-leg-l"></span><span class="roof-leg roof-leg-r"></span><slot></slot></span>`;
   }
 }
 
@@ -41,7 +41,7 @@ export class ActTwoLet extends BaseActuarialElement {
     const second = escapeHtml(this.getAttribute('second') || 'A');
     const accent = this.getAttribute('accent') || '';
     let secondHtml = second;
-    if (accent === 'bar') secondHtml = `<span class="accent-wrap"><span class="accent-bar"></span>${second}</span>`;
+    if (accent === 'bar') secondHtml = `<span class="accent-wrap"><span class="accent-bar${barClass(second)}"></span>${second}</span>`;
     if (accent === 'due') secondHtml = `<span class="accent-wrap"><span class="accent-due"></span>${second}</span>`;
     this.shadowRoot.innerHTML = `<span class="twolet">(${first}<span class="twolet-second">${secondHtml}</span>)</span>`;
   }
@@ -52,6 +52,9 @@ export class ActTwoLet extends BaseActuarialElement {
 const SCRIPT_LETTERS = ['\u2113', '\u2112', '\u{1D49F}'];
 const scriptClass = (principal) =>
   (SCRIPT_LETTERS.includes(principal) ? ' life-script' : '');
+
+// A \\bar over a capital clears the cap height, not the x-height.
+const barClass = (glyph) => (/^[A-Z]$/.test(glyph) ? ' cap' : '');
 
 export class ActSymb extends BaseActuarialElement {
   static get observedAttributes() {
@@ -72,8 +75,12 @@ export class ActSymb extends BaseActuarialElement {
     const { principal, ul, ll, ur, lr, accent, prefix } = this.getConfig();
     let accentHtml = '';
     if (accent === 'due') accentHtml = `<span class="accent-due"></span>`;
-    else if (accent === 'bar') accentHtml = `<span class="accent-bar"></span>`;
-    else if (accent === 'tilde') accentHtml = `<span class="accent-mark accent-tilde">&tilde;</span>`;
+    else if (accent === 'bar') {
+      accentHtml = `<span class="accent-bar${barClass(prefix || principal)}"></span>`;
+    }
+    else if (accent === 'tilde') {
+      accentHtml = `<span class="accent-mark accent-tilde${barClass(prefix || principal)}">&tilde;</span>`;
+    }
     else if (accent === 'ring') accentHtml = `<span class="accent-ring">&deg;</span>`;
 
     const core = `<span class="grid" part="grid"><span class="scripts left"><span class="script ul" part="ul">${renderTex(ul)}</span><span class="script ll" part="ll">${renderTex(ll)}</span></span><span class="principal${scriptClass(principal)}" part="principal"><span class="accent-wrap">${prefix ? '' : accentHtml}${renderTex(principal)}</span></span><span class="scripts right"><span class="script ur" part="ur">${renderTex(ur)}</span><span class="script lr" part="lr">${renderTex(lr)}</span></span></span>`;
