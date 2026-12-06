@@ -81,18 +81,18 @@ test('angle: the rule rides the x-height and the stroke runs past the baseline',
   const stroke = css.match(/\.angl::after\s*\{([^}]*)\}/);
   assert.ok(stroke, '.angl::after rule missing');
   assert.match(stroke[1], /width:\s*var\(--act-stroke\)/);
-  assert.match(stroke[1], /height:\s*calc\(100% \+ 0\.19em \/ var\(--act-script-scale\)\)/,
-    'the tail must reach past the enclosed baseline, and its length is stated in the symbol em');
-  const capStroke = css.match(/\.angl\.cap::after\s*\{([^}]*)\}/);
-  assert.ok(capStroke, 'enclosed capital tail missing');
-  assert.match(capStroke[1], /height:\s*calc\(100% \+ 0\.33em \/ var\(--act-script-scale\)\)/,
-    'a capital pushes the foot lower than an x-height letter does');
-  // measured from actuarialangle itself: the tail is the depth of a mathstrut,
-  // so \angl{k} gets the x-height foot (0.261em of the style em, 0.191em of the
-  // text em) instead of inheriting it by accident
+  assert.match(stroke[1], /height:\s*calc\(100% \+ 0\.26em\)/,
+    'the tail is the package mathstrut\'s depth: 0.26em of the angle\'s own style em');
+  // one tail for every enclosure, because the package takes it from a mathstrut
+  // rather than from the letter: no per-letter stroke may come back
+  assert.equal(/\.angl\.cap::after/.test(css), false, 'a capital must not lengthen the stroke');
+  const cap = css.match(/\.angl\.cap\s*\{([^}]*)\}/);
+  assert.ok(cap, '.angl.cap rule missing');
+  assert.match(cap[1], /top:\s*calc\(0\.33em \/ var\(--act-script-scale\) - 0\.26em\)/,
+    'a capital lowers the enclosed letter by the foot it used to gain, not by more stroke');
   const ascStroke = css.match(/\.angl\.asc::after\s*\{([^}]*)\}/);
   assert.ok(ascStroke, 'ascender tail missing');
-  assert.match(ascStroke[1], /height:\s*calc\(100% \+ 0\.19em \/ var\(--act-script-scale\)\)/,
+  assert.match(ascStroke[1], /height:\s*calc\(100% \+ 0\.26em\)/,
     'the ascender tail must be the measured one, not a guess');
 });
 

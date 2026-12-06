@@ -163,9 +163,15 @@ export const css = `
   /* actuarialangle reads the height of the enclosed box, so a capital lifts the
      rule to the cap height instead of letting it cut through the letter, and a
      lowercase ascender (k, d, b…) lifts it to its own ink height, which in a
-     text face reaches above the cap: at the x-height the rule cut through k. */
+     text face reaches above the cap: at the x-height the rule cut through k.
+     A capital also drops the enclosed letter: the package sets \angl{K}'s K
+     0.307em below the principal's baseline where \angl{n}'s n sits 0.155em, and
+     hangs the same stroke from each. The status already sits 0.15em down, so
+     the rest — the capital's old foot (0.33em) less the one tail (0.26em of the
+     style em, 0.177em of the text em) — is the drop, not more stroke. */
   .angl.cap {
     height: calc(var(--act-cap, 0.72em) + 0.12em + var(--act-stroke));
+    top: calc(0.33em / var(--act-script-scale) - 0.26em);
   }
   .angl.cap::before {
     vertical-align: calc(var(--act-cap, 0.72em) + 0.12em + var(--act-stroke));
@@ -177,33 +183,27 @@ export const css = `
     vertical-align: calc(var(--act-asc, 0.73em) + 0.12em + var(--act-stroke));
   }
   /* The right stroke hangs from the rule down past the enclosed baseline, as
-     actuarialangle's vrule does, and its length follows the box it encloses:
-     measured on the PDF, a status x:n puts its foot 0.19em below the enclosed
-     baseline and an enclosed capital 0.33em, so the tail grows with the
-     letter. The box itself ends on the enclosed baseline, and the tail is
-     stated in the symbol's em, not the script's, so a status keeps the length
-     the principal would have (division by the script scale does that). */
+     actuarialangle's vrule does. The package takes its depth from a mathstrut
+     in the angle's own math style, so it is one length for every enclosure,
+     not one per letter: a local typeset of \angl{n}, \angl{k} and \angl{K}
+     measures 0.261em of that style's em each time (0.177em of the text em at
+     the 0.68 script scale), checked against the manual's own \angl{n} and
+     \angl{K} before use. See tools/pdf-deltas/measure-angle.py. The angle's em
+     is the script em, so the value is stated in it directly. */
   .angl::after {
     content: "";
     position: absolute;
     top: 0;
     right: 0;
     width: var(--act-stroke);
-    height: calc(100% + 0.19em / var(--act-script-scale));
+    height: calc(100% + 0.26em);
     background: currentColor;
     pointer-events: none;
   }
-  .angl.cap::after {
-    height: calc(100% + 0.33em / var(--act-script-scale));
-  }
-  /* The package takes the tail from a mathstrut, not from the letter, so an
-     ascender gets the same foot as an x-height letter: measured on a local
-     typeset of \angl{k} against the manual's \angl{n} and \angl{K}, the tail
-     is 0.261em of the angle's own style em in all three (0.191em of the
-     surrounding text em), so this rule states the value rather than leaving
-     the case to inherit it. See tools/pdf-deltas/measure-angle.py. */
+  /* An ascender gets the same foot as an x-height letter, because the tail is
+     the mathstrut's depth and not the letter's. Stated rather than inherited. */
   .angl.asc::after {
-    height: calc(100% + 0.19em / var(--act-script-scale));
+    height: calc(100% + 0.26em);
   }
 
   /* Joint overline (\\joint) and joint-status roof (\\overanglebracket /
