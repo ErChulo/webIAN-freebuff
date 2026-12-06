@@ -310,10 +310,12 @@
 <h2>4. Endowments, terms and precedence</h2>
 
 <p>
-  A term assurance with a pure endowment is the endowment itself:
-  <act-math>\Ax{\term{x}{n}} + \Ax{\pureendow{x}{n}} = \ax**{\endow{x}{n}}</act-math>. The
-  shorthand spellings <act-math>\termxn</act-math>, <act-math>\pureendowxn</act-math> and
-  <act-math>\endowxn</act-math> set the same statuses without the braces.
+  A term assurance with a pure endowment is the endowment itself. Each of the three statuses is
+  set on its own here — <act-math>\term{x}{n}</act-math> inside a term insurance,
+  <act-math>\pureendow{x}{n}</act-math> inside a pure endowment and
+  <act-math>\endow{x}{n}</act-math> inside the endowment — and the shorthand spellings
+  <act-math>\termxn</act-math>, <act-math>\pureendowxn</act-math> and
+  <act-math>\endowxn</act-math> write the same statuses without the braces.
 </p>
 
 <p>
@@ -516,6 +518,8 @@
 <footer>
   Northgate Mutual Life is invented, as are every figure, date and name on this page. It exists to
   show the library's construct coverage in a real layout, not to state an actuarial result.
+  Equations and arithmetic are deliberately absent: the library sets notation, and a full equation
+  wants a maths typesetter such as KaTeX beside it.
   The badge below counts symbols whose macro the parser could not resolve.
 </footer>
 
@@ -553,6 +557,9 @@
   };
 
   await Promise.all(TAGS.map((tag) => customElements.whenDefined(tag).catch(() => {})));
+  // A timer as well as the frame: a background tab throttles rAF, and the
+  // badge must never be left reading "measuring…".
+  setTimeout(count, 60);
   requestAnimationFrame(() => requestAnimationFrame(count));
   window.reportCheck = count;
 </script>
