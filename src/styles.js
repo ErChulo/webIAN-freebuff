@@ -77,6 +77,18 @@ export const css = `
     );
   }
 
+  /* The prefix's stacked left corner hangs lower than a status does. Measured
+     on the PDF's \paidup*[k][h], the lower script sits 0.335em under the
+     principal's baseline with the pair 0.70em apart, which puts the upper
+     script on the ordinary script rise; a single left script keeps the
+     status drop. The column is dropped by the difference, so the corner
+     clears the prefix letter instead of riding at status height. */
+  .prefix-cell .scripts.stacked {
+    vertical-align: calc(
+      (var(--act-script-rise) - 0.54 - var(--act-status-drop)) * 1em
+    );
+  }
+
   .principal {
     display: inline-block;
     vertical-align: baseline;
@@ -165,17 +177,24 @@ export const css = `
     vertical-align: calc(var(--act-asc, 0.73em) + 0.12em + var(--act-stroke));
   }
   /* The right stroke hangs from the rule down past the enclosed baseline, as
-     actuarialangle's vrule does: the PDF puts its foot 0.34em below the
-     baseline in every row we measured. The box itself ends on the baseline. */
+     actuarialangle's vrule does, and its length follows the box it encloses:
+     measured on the PDF, a status x:n puts its foot 0.19em below the enclosed
+     baseline and an enclosed capital 0.33em, so the tail grows with the
+     letter. The box itself ends on the enclosed baseline, and the tail is
+     stated in the symbol's em, not the script's, so a status keeps the length
+     the principal would have (division by the script scale does that). */
   .angl::after {
     content: "";
     position: absolute;
     top: 0;
     right: 0;
     width: var(--act-stroke);
-    height: calc(100% + 0.235em);
+    height: calc(100% + 0.19em / var(--act-script-scale));
     background: currentColor;
     pointer-events: none;
+  }
+  .angl.cap::after {
+    height: calc(100% + 0.33em / var(--act-script-scale));
   }
 
   /* Joint overline (\\joint) and joint-status roof (\\overanglebracket /
@@ -287,6 +306,10 @@ export const css = `
      higher than the box top used to be, so the number is lowered by the same
      amount to keep its clearance. */
   .preced-wrap:has(.angl) > .preced-num:first-child { bottom: calc(100% - 0.07em); }
+  /* When the number sits on the angle itself the wrap's top is the angle's
+     box, a bracket clearance taller than the text ascent, so the index needs
+     the extra lift measured on \\pureendowxn (0.054em). */
+  .preced-wrap:has(> .angl) > .preced-num:first-child { bottom: calc(100% - 0.016em); }
 
   /* Top accents (continuous bar, paid-up tilde, ring). Each glyph has its own
      ink height, so each one is offset to land just above the cap line. */

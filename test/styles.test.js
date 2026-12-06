@@ -81,7 +81,12 @@ test('angle: the rule rides the x-height and the stroke runs past the baseline',
   const stroke = css.match(/\.angl::after\s*\{([^}]*)\}/);
   assert.ok(stroke, '.angl::after rule missing');
   assert.match(stroke[1], /width:\s*var\(--act-stroke\)/);
-  assert.match(stroke[1], /height:\s*calc\(100% \+ 0\.235em\)/, 'the tail must reach past the enclosed baseline');
+  assert.match(stroke[1], /height:\s*calc\(100% \+ 0\.19em \/ var\(--act-script-scale\)\)/,
+    'the tail must reach past the enclosed baseline, and its length is stated in the symbol em');
+  const capStroke = css.match(/\.angl\.cap::after\s*\{([^}]*)\}/);
+  assert.ok(capStroke, 'enclosed capital tail missing');
+  assert.match(capStroke[1], /height:\s*calc\(100% \+ 0\.33em \/ var\(--act-script-scale\)\)/,
+    'a capital pushes the foot lower than an x-height letter does');
 });
 
 test('roof: the legs start under the rule, so no corner pokes above it', () => {
@@ -113,10 +118,24 @@ test('accents: the paid-up tilde is anchored to the x-height like the bar', () =
   assert.match(glyph[1], /content:\s*"~"/);
 });
 
+test('corners: the prefix stack hangs below a status, on the script rise', () => {
+  const prefix = css.match(/\.prefix-cell \.scripts\.stacked\s*\{([^}]*)\}/);
+  assert.ok(prefix, 'prefix stacked-corner rule missing');
+  assert.match(
+    prefix[1],
+    /vertical-align:\s*calc\(\s*\(var\(--act-script-rise\) - 0\.54 - var\(--act-status-drop\)\) \* 1em\s*\)/,
+    'the pair is dropped by the distance between its rise and the stacked gap'
+  );
+});
+
 test('precedence: an index over an actuarial angle clears the top rule', () => {
   const over = css.match(/\.preced-wrap:has\(\.angl\) > \.preced-num:first-child\s*\{([^}]*)\}/);
   assert.ok(over, 'index-over-angle rule missing');
   assert.match(over[1], /bottom:\s*calc\(100% - 0\.07em\)/);
+  const onIt = css.match(/\.preced-wrap:has\(> \.angl\) > \.preced-num:first-child\s*\{([^}]*)\}/);
+  assert.ok(onIt, 'index sitting on the angle rule missing');
+  assert.match(onIt[1], /bottom:\s*calc\(100% - 0\.016em\)/,
+    'over the angle itself the index lifts off the bracket box, not the text ascent');
 });
 
 test('precedence: the stacked number is tucked toward the status letter', () => {
