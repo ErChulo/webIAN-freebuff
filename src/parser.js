@@ -108,7 +108,11 @@ function renderSymbolGrid({ prefix = '', ul = '', ll = '', principal = '', ur = 
       : render(prefix, depth + 1);
     const urCell = `<span class="scripts right"><span class="script ur" part="ur">${render(ur, depth + 1)}</span><span class="script lr"></span></span>`;
     const lrCell = `<span class="scripts right"><span class="script ur"></span><span class="script lr" part="lr">${render(lr, depth + 1)}</span></span>`;
-    return `<span class="prefix-wrap"><span class="grid prefix-cell${ur.trim() ? ' stacked' : ''}">${left}<span class="principal" part="principal">${prefixChar}</span>${urCell}</span>(<span class="grid">${principalCell}${lrCell}</span>)</span>`;
+    // The prefix carries the left scripts, so it is the left corner that
+    // stacks there (`\paidup*[k][h]` sets k under h); the benefit's own
+    // scripts stay inside the parentheses.
+    const prefixStacked = ul.trim() && ll.trim() ? ' stacked' : '';
+    return `<span class="prefix-wrap"><span class="grid prefix-cell${prefixStacked}">${left}<span class="principal" part="principal">${prefixChar}</span>${urCell}</span>(<span class="grid">${principalCell}${lrCell}</span>)</span>`;
   }
   return `<span class="grid${stacked}" part="grid">${left}${principalCell}<span class="scripts right"><span class="script ur" part="ur">${render(ur, depth + 1)}</span><span class="script lr" part="lr">${render(lr, depth + 1)}</span></span></span>`;
 }

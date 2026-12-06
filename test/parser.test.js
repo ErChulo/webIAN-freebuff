@@ -65,6 +65,20 @@ for (const { family, label, input, expected } of GOLDEN) {
   });
 }
 
+// \paidup*[k][h] puts the upper-left script on the prefix letter, above the
+// lower-left one: that corner stacks, so it takes the raised variant.
+test('prefix: a stacked left corner lifts the upper script', () => {
+  const html = renderTex('\\paidup*[k][h]{\\Ax{x}}');
+  assert.match(html, /class="grid prefix-cell stacked"/,
+    'the prefix carries the stacked left corner');
+  assert.match(html, /<span class="script ul" part="ul">h<\/span>/,
+    'the upper-left script stays on the prefix');
+  assert.match(html, /<span class="script ll" part="ll">k<\/span>/,
+    'the lower-left script stays on the prefix');
+  assert.doesNotMatch(renderTex('\\paidup[t]{x}'), /prefix-cell stacked/,
+    'one left script alone is not stacked');
+});
+
 // The only tags the parser may emit. Anything else means user input produced
 // markup, which is the injection bug these tests exist to catch.
 function assertOnlySpanTags(html) {
