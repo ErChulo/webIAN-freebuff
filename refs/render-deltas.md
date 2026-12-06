@@ -49,7 +49,9 @@ delta over 0.05 em is not listed here: those are recorded separately, under
 | precedence numbers (`\nthtop`, `\itop`, `\firsttop`, `\term`, `\pureendow`) | the number is set in the same `\scriptstyle` as the status, and its baseline is 0.39 em above the principal's | the number was shrunk again to 0.72 of the script size and hung too low over the status | `.preced-num` inherits the script size; the top offset was retuned (0.19 em below the wrap top) |
 | `\ImA`, `\DmA` `(m)` index | raised above the first letter, `(I(m)Ā)` | the index sat on the baseline at nearly full size: the pair is a flex row, where `vertical-align` has no effect | `.twolet-sup` is lifted with `position: relative; top:` |
 | `\paidup*[k][h]{…}` | `h` above `k` on the prefix letter: `_k^h W(Ā x)` | the two left scripts were set inside the parentheses and on one baseline, so only `k` read: the prefix cell took its `stacked` class from the *upper-right* script, which a prefix never has | the prefix cell is stacked when it carries both left scripts, lifted by the 0.54 em the status corner uses |
-| right stroke of the angle | its foot is **0.34 em** below the enclosed baseline (measured on six rows) | stopped at 0.26 em | `.angl::after` height `100% + 0.235em` |
+| right stroke of the angle | its foot sits 0.19em below an x-height enclosure and 0.33em below a capital (measured on p9 and p14) | a fixed 0.235em in the script em, so the foot stopped 0.15em short on an enclosed capital | `.angl::after` states the tail in the symbol em and `.angl.cap::after` lengthens it for a capital |
+| `\paidup*[k][h]` prescript corner | the `h` sits 0.36em above the principal's baseline and the `k` 0.335em below it, 0.70em apart (p11) | both hung at status height, so the pair rode 0.18em high and its `k` 0.18em short | `.prefix-cell .scripts.stacked` drops the pair by the distance between the script rise and the stacked gap |
+| precedence number sitting on an angle (`\pureendowxn`) | the `1` clears the bracket box, 0.054em higher than it clears plain text | the index kept the plain-text lift and sat 0.054em low over the angle | `.preced-wrap:has(> .angl) > .preced-num:first-child` lifts it, leaving the `x` case on the old offset |
 | `\pkg{…}` | `\textsf{…}` | unsupported, printed in red | `\pkg` renders in a sans face |
 | ring accent (`\aringx`, `\eringx`) | a small circle centred over the letter | the `°` glyph, whose ink sits high and off-centre in the face | the ring is drawn (bordered circle) and anchored like the other accents |
 | bar/tilde over a capital | 0.055 em above the capital, not 0.095/0.125 | 0.04–0.05 em too high | cap offsets retuned |
@@ -62,53 +64,52 @@ the calligraphic letters come from whichever math face the platform ships.
 
 | construct | example | PDF top | browser top | Δtop | Δbottom |
 | --- | --- | --- | --- | --- | --- |
-| `\aringx` | `\aringx{x:\angln}` | +0.73 | +0.85 | +0.13 | -0.03 |
-| `\Ax` | `\Ax{x:\angln}` | +0.70 | +0.71 | +0.02 | -0.04 |
-| `\ax` | `\ax{x:\angln}` | +0.49 | +0.55 | +0.06 | -0.03 |
-| `\dx` | `\dx[n]{x}` | +0.74 | +0.76 | +0.02 | -0.01 |
-| `\Dx` | `\Dx[n]{x}` | +0.72 | +0.72 | +0.00 | -0.01 |
-| `\Ex` | `\Ex[n]{x}` | +0.70 | +0.71 | +0.02 | -0.01 |
-| `\lx` | `\lx{x}` | +0.71 | +0.70 | -0.00 | -0.01 |
-| `\Lx` | `\Lx{x}` | +0.72 | +0.69 | -0.03 | -0.01 |
-| `\px` | `\px[t]{x}` | +0.48 | +0.55 | +0.06 | -0.04 |
-| `\qx` | `\qx[t]{x}` | +0.49 | +0.55 | +0.06 | -0.03 |
-| `\sx` | `\sx{x:\angln}` | +0.48 | +0.55 | +0.06 | -0.03 |
-| `\Px` | `\Px[h]{x}` | +0.69 | +0.71 | +0.02 | -0.05 |
-| `\Vx` | `\Vx[k]{x}` | +0.70 | +0.71 | +0.02 | -0.04 |
-| `\Wx` | `\Wx[k]{x}` | +0.70 | +0.71 | +0.01 | -0.05 |
-| `\premium` | `\premium[t]{\Ax*{x}}` | +0.80 | +0.83 | +0.04 | -0.10 |
-| `\reserve` | `\reserve[t]{\ax**{x}}` | +0.74 | +0.71 | -0.03 | -0.10 |
-| `\paidup` | `\paidup[k]{\Ax*{x}}` | +0.80 | +0.83 | +0.04 | -0.10 |
-| `\term` | `\Ax{\term{x}{n}}` | +0.89 | +0.89 | -0.01 | -0.03 |
-| `\termxn` | `\Ax{\termxn}` | +0.89 | +0.89 | -0.00 | -0.03 |
-| `\pureendow` | `\Ax{\pureendow{x}{n}}` | +1.01 | +0.96 | -0.05 | -0.03 |
-| `\pureendowxn` | `\Ax{\pureendowxn}` | +1.02 | +0.96 | -0.05 | -0.03 |
-| `\endow` | `\ax**{\endow{x}{n}}` | +0.65 | +0.71 | +0.06 | -0.03 |
-| `\endowxn` | `\ax**{\endowxn}` | +0.66 | +0.71 | +0.06 | -0.03 |
-| `\joint` | `\Ax*{\joint{xy}z}` | +0.83 | +0.83 | +0.01 | -0.05 |
-| `\DA` | `\DA{\termxn}` | +0.86 | +0.89 | +0.03 | -0.02 |
-| `\Da` | `\Da{x}` | +0.75 | +0.71 | -0.04 | -0.09 |
-| `\DbA` | `\DbA{x}` | +0.79 | +0.83 | +0.05 | -0.10 |
-| `\DmA` | `\DmA{x}` | +0.89 | +0.84 | -0.05 | -0.10 |
-| `\Ds` | `\Ds{x}` | +0.75 | +0.71 | -0.03 | -0.10 |
-| `\IA` | `\IA{x}` | +0.75 | +0.71 | -0.03 | -0.10 |
-| `\Ia` | `\Ia{x}` | +0.75 | +0.71 | -0.04 | -0.09 |
-| `\IbA` | `\IbA{x}` | +0.79 | +0.83 | +0.05 | -0.10 |
-| `\ImA` | `\ImA{x}` | +0.89 | +0.84 | -0.05 | -0.10 |
-| `\Is` | `\Is{x}` | +0.75 | +0.71 | -0.03 | -0.10 |
-| `\twoletsymb` | `\twoletsymb{\bar{D}}{\bar{A}}` | +0.79 | +0.83 | +0.04 | -0.09 |
-| `\nthtop` | `\actsymb{A}{\nthtop{1}{x}:\angln}` | +0.89 | +0.89 | -0.00 | -0.03 |
+| `\aringx` | `\aringx{x:\angln}` | +0.73 | +0.85 | +0.13 | +0.00 |
+| `\Ax` | `\Ax{x:\angln}` | +0.70 | +0.71 | +0.02 | −0.01 |
+| `\ax` | `\ax{x:\angln}` | +0.49 | +0.55 | +0.06 | +0.00 |
+| `\dx` | `\dx[n]{x}` | +0.74 | +0.76 | +0.02 | −0.01 |
+| `\Dx` | `\Dx[n]{x}` | +0.72 | +0.72 | +0.00 | −0.01 |
+| `\Ex` | `\Ex[n]{x}` | +0.70 | +0.71 | +0.02 | −0.01 |
+| `\lx` | `\lx{x}` | +0.71 | +0.70 | −0.00 | −0.01 |
+| `\Lx` | `\Lx{x}` | +0.72 | +0.69 | −0.03 | −0.01 |
+| `\px` | `\px[t]{x}` | +0.48 | +0.55 | +0.06 | −0.04 |
+| `\qx` | `\qx[t]{x}` | +0.49 | +0.55 | +0.06 | +0.00 |
+| `\sx` | `\sx{x:\angln}` | +0.48 | +0.55 | +0.06 | −0.04 |
+| `\Px` | `\Px[h]{x}` | +0.69 | +0.71 | +0.02 | −0.05 |
+| `\Vx` | `\Vx[k]{x}` | +0.70 | +0.71 | +0.02 | −0.01 |
+| `\Wx` | `\Wx[k]{x}` | +0.70 | +0.71 | +0.01 | −0.05 |
+| `\premium` | `\premium[t]{\Ax*{x}}` | +0.80 | +0.83 | +0.04 | −0.10 |
+| `\reserve` | `\reserve[t]{\ax**{x}}` | +0.74 | +0.71 | −0.03 | −0.10 |
+| `\paidup` | `\paidup[k]{\Ax*{x}}` | +0.80 | +0.83 | +0.04 | −0.10 |
+| `\term` | `\Ax{\term{x}{n}}` | +0.89 | +0.89 | −0.01 | +0.00 |
+| `\termxn` | `\Ax{\termxn}` | +0.89 | +0.89 | −0.00 | −0.00 |
+| `\pureendow` | `\Ax{\pureendow{x}{n}}` | +1.01 | +1.00 | −0.01 | +0.00 |
+| `\pureendowxn` | `\Ax{\pureendowxn}` | +1.02 | +1.00 | −0.01 | −0.00 |
+| `\endow` | `\ax**{\endow{x}{n}}` | +0.65 | +0.71 | +0.06 | +0.00 |
+| `\endowxn` | `\ax**{\endowxn}` | +0.66 | +0.71 | +0.06 | −0.00 |
+| `\joint` | `\Ax*{\joint{xy}z}` | +0.83 | +0.83 | +0.01 | −0.05 |
+| `\DA` | `\DA{\termxn}` | +0.86 | +0.89 | +0.03 | +0.01 |
+| `\Da` | `\Da{x}` | +0.75 | +0.71 | −0.04 | −0.09 |
+| `\DbA` | `\DbA{x}` | +0.79 | +0.83 | +0.05 | −0.10 |
+| `\DmA` | `\DmA{x}` | +0.89 | +0.84 | −0.05 | −0.10 |
+| `\Ds` | `\Ds{x}` | +0.75 | +0.71 | −0.03 | −0.10 |
+| `\IA` | `\IA{x}` | +0.75 | +0.71 | −0.03 | −0.10 |
+| `\Ia` | `\Ia{x}` | +0.75 | +0.71 | −0.04 | −0.09 |
+| `\IbA` | `\IbA{x}` | +0.79 | +0.83 | +0.05 | −0.10 |
+| `\ImA` | `\ImA{x}` | +0.89 | +0.84 | −0.05 | −0.10 |
+| `\Is` | `\Is{x}` | +0.75 | +0.71 | −0.03 | −0.10 |
+| `\twoletsymb` | `\twoletsymb{\bar{D}}{\bar{A}}` | +0.79 | +0.83 | +0.04 | −0.09 |
+| `\nthtop` | `\actsymb{A}{\nthtop{1}{x}:\angln}` | +0.89 | +0.89 | −0.00 | −0.00 |
 | `\nthbottom` | `\actsymb{A}{\nthtop{3}{x}\nthbottom{1}{y}\nthbottom{2}{z}}` | — | — | — | — |
-| `\angl` | `\ax{\angl{K}}` | +0.48 | +0.55 | +0.06 | -0.17 |
-| `\joint` | `\Ax{\joint{xy}}` | +0.71 | +0.71 | +0.01 | -0.05 |
-| `\tilde` | `\actsymb{\tilde{A}}{\termxn}` | +0.89 | +0.90 | +0.00 | -0.03 |
-| `\bar` | `\actsymb[t]{\bar{k}}{x}` | +0.85 | +0.83 | -0.02 | -0.01 |
-| `\group` | `\Vx[t]{\itop{\group{xy}}:\angln}` | +0.89 | +0.89 | -0.01 | -0.05 |
-| `\ax**` | `\ax**{x}[(m)]` | +1.05 | +1.02 | -0.03 | -0.03 |
-| `\aringx` (ring)| `\aringx{x}[(m)]` | +1.05 | +1.02 | -0.03 | -0.03 |
-| `\actsymb` | `\actsymb[n][2]{A}{x}[(m)]` | +1.06 | +1.02 | -0.04 | -0.04 |
-| `\paidup*[k][h]` | `\paidup*[k][h]{\Ax*{x}}` | +0.87 | +1.02 | +0.15 | -0.18 |
-
+| `\angl` | `\ax{\angl{K}}` | +0.48 | +0.55 | +0.06 | −0.04 |
+| `\joint` | `\Ax{\joint{xy}}` | +0.71 | +0.71 | +0.01 | −0.05 |
+| `\tilde` | `\actsymb{\tilde{A}}{\termxn}` | +0.89 | +0.90 | +0.00 | −0.00 |
+| `\bar` | `\actsymb[t]{\bar{k}}{x}` | +0.85 | +0.83 | −0.02 | −0.01 |
+| `\group` | `\Vx[t]{\itop{\group{xy}}:\angln}` | +0.89 | +0.89 | −0.01 | +0.00 |
+| `\ax**` | `\ax**{x}[(m)]` | +1.05 | +1.02 | −0.03 | −0.03 |
+| `\aringx` (ring) | `\aringx{x}[(m)]` | +1.05 | +1.02 | −0.03 | −0.03 |
+| `\actsymb` | `\actsymb[n][2]{A}{x}[(m)]` | +1.06 | +1.02 | −0.04 | −0.04 |
+| `\paidup*[k][h]` | `\paidup*[k][h]{\Ax*{x}}` | +0.87 | +0.88 | +0.01 | −0.01 |
 `\Bx` has no typeset example anywhere in the manual (it appears only in prose, as an example of
 defining a shortcut), so it has no crop; it is `\@actinssc{B}`, the same macro as `\Ax`.
 
@@ -116,8 +117,8 @@ defining a shortcut), so it has no crop; it is `\@actinssc{B}`, the same macro a
 
 The rule for this sheet is that a row which keeps a real delta over 0.05 em is recorded rather than
 tuned away. The line is drawn on the unrounded deltas, and the table above rounds to 0.01, so a row
-printed there as `0.05` can fall either side: `\pureendowxn` (−0.054 at the top) is listed, while
-`\DbA` and `\IbA` (+0.046), `\DmA` and `\ImA` (−0.047), `\Px` (−0.049), `\Wx` (−0.050) and both
+printed there as `0.05` can fall either side: `\DbA` and `\IbA` (+0.046 top) and `\DmA` and
+`\ImA` (−0.047 top) are listed for their depths, while `\Px` (−0.049), `\Wx` (−0.050), both
 `\joint` rows and `\group` (under 0.05 in top and bottom) are not.
 
 **Face metric** means the same ink in the same place, whose absolute size follows the typeface: the
@@ -125,60 +126,42 @@ browser's x-height is 0.535 em against Palladio's 0.43, and its parenthesis desc
 Palladio's 0.26. The rules that hang off those metrics are correct by construction — the clearance is
 the same, the absolute height is not — so the row is recorded, not retuned.
 
-**Open** means a rule that is genuinely off: the table records the number, and the three rows are
-measured and given the change they need below the table.
+Every row here is in that class. The three rows that were open in the last round were defects, not
+metrics, and are fixed in the table above: the angle's foot now follows the box it encloses, the
+prefix's stacked corner hangs where the PDF puts it, and the precedence number clears the bracket it
+sits on.
 
 | construct | example | Δtop | Δbottom | PDF → browser | cause | status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `\aringx` | `\aringx{x:\angln}` | +0.13 | −0.03 | 0.73 → 0.85 top, 0.34 → 0.31 bottom | x-height 0.43 → 0.535 em, plus the ring radius on the same anchor | face metric |
-| `\ax` | `\ax{x:\angln}` | +0.06 | −0.03 | 0.49 → 0.55 top, 0.34 → 0.31 bottom | x-height 0.43 → 0.535 em; bar and angle ride `--act-xh` | face metric |
+| `\aringx` | `\aringx{x:\angln}` | +0.13 | +0.00 | 0.73 → 0.85 top, 0.34 → 0.34 bottom | x-height 0.43 → 0.535 em, plus the ring radius on the same anchor | face metric |
+| `\ax` | `\ax{x:\angln}` | +0.06 | +0.00 | 0.49 → 0.55 top, 0.34 → 0.34 bottom | x-height 0.43 → 0.535 em; bar and angle ride `--act-xh` | face metric |
 | `\px` | `\px[t]{x}` | +0.06 | −0.04 | 0.48 → 0.55 top, 0.28 → 0.24 bottom | x-height 0.43 → 0.535 em; bar and angle ride `--act-xh` | face metric |
 | `\qx` | `\qx[t]{x}` | +0.06 | −0.03 | 0.49 → 0.55 top, 0.27 → 0.24 bottom | x-height 0.43 → 0.535 em; bar and angle ride `--act-xh` | face metric |
-| `\sx` | `\sx{x:\angln}` | +0.06 | −0.03 | 0.48 → 0.55 top, 0.34 → 0.31 bottom | x-height 0.43 → 0.535 em; bar and angle ride `--act-xh` | face metric |
-| `\endow` | `\ax**{\endow{x}{n}}` | +0.06 | −0.03 | 0.65 → 0.71 top, 0.34 → 0.31 bottom | x-height 0.43 → 0.535 em; bar and angle ride `--act-xh` | face metric |
-| `\endowxn` | `\ax**{\endowxn}` | +0.06 | −0.03 | 0.66 → 0.71 top, 0.34 → 0.31 bottom | x-height 0.43 → 0.535 em; bar and angle ride `--act-xh` | face metric |
-| `\pureendowxn` | `\Ax{\pureendowxn}` | −0.05 | −0.03 | 1.02 → 0.96 top, 0.34 → 0.31 bottom | precedence number sits lower; height matches (see below) | **open** |
-| `\premium` | `\premium[t]{\Ax*{x}}` | +0.04 | −0.10 | 0.80 → 0.83 top, 0.26 → 0.16 bottom | parenthesis depth 0.26 → 0.16 em; tops agree to 0.03 | face metric |
+| `\sx` | `\sx{x:\angln}` | +0.06 | −0.00 | 0.48 → 0.55 top, 0.34 → 0.34 bottom | x-height 0.43 → 0.535 em; bar and angle ride `--act-xh` | face metric |
+| `\endow` | `\ax**{\endow{x}{n}}` | +0.06 | +0.00 | 0.65 → 0.71 top, 0.34 → 0.34 bottom | x-height 0.43 → 0.535 em; bar and angle ride `--act-xh` | face metric |
+| `\endowxn` | `\ax**{\endowxn}` | +0.06 | −0.00 | 0.66 → 0.71 top, 0.34 → 0.34 bottom | x-height 0.43 → 0.535 em; bar and angle ride `--act-xh` | face metric |
+| `\angl` | `\ax{\angl{K}}` | +0.06 | −0.00 | 0.48 → 0.55 top, 0.48 → 0.48 bottom | the top is the principal `a`'s x-height (0.484 → 0.545 em); the stroke foot is fixed | face metric |
+| `\premium` | `\premium[t]{\Ax*{x}}` | +0.04 | −0.10 | 0.80 → 0.83 top, 0.26 → 0.16 bottom | parenthesis depth 0.26 → 0.16 em; tops agree to 0.04 | face metric |
 | `\reserve` | `\reserve[t]{\ax**{x}}` | −0.03 | −0.10 | 0.74 → 0.71 top, 0.26 → 0.16 bottom | parenthesis depth 0.26 → 0.16 em; tops agree to 0.03 | face metric |
-| `\paidup` | `\paidup[k]{\Ax*{x}}` | +0.04 | −0.10 | 0.80 → 0.83 top, 0.26 → 0.16 bottom | parenthesis depth 0.26 → 0.16 em; tops agree to 0.03 | face metric |
+| `\paidup` | `\paidup[k]{\Ax*{x}}` | +0.04 | −0.10 | 0.80 → 0.83 top, 0.26 → 0.16 bottom | parenthesis depth 0.26 → 0.16 em; tops agree to 0.04 | face metric |
 | `\Da` | `\Da{x}` | −0.04 | −0.09 | 0.75 → 0.71 top, 0.25 → 0.16 bottom | parenthesis depth 0.25 → 0.16 em; tops agree to 0.04 | face metric |
-| `\DbA` | `\DbA{x}` | +0.05 | −0.10 | 0.79 → 0.83 top, 0.26 → 0.16 bottom | parenthesis depth 0.26 → 0.16 em; tops agree to 0.04 | face metric |
-| `\DmA` | `\DmA{x}` | −0.05 | −0.10 | 0.89 → 0.84 top, 0.26 → 0.16 bottom | parenthesis depth 0.26 → 0.16 em; tops agree to 0.05 | face metric |
-| `\Ds` | `\Ds{x}` | −0.03 | −0.10 | 0.75 → 0.71 top, 0.26 → 0.16 bottom | parenthesis depth 0.26 → 0.16 em; tops agree to 0.04 | face metric |
-| `\IA` | `\IA{x}` | −0.03 | −0.10 | 0.75 → 0.71 top, 0.26 → 0.16 bottom | parenthesis depth 0.26 → 0.16 em; tops agree to 0.04 | face metric |
+| `\DbA` | `\DbA_x` | +0.05 | −0.10 | 0.79 → 0.83 top, 0.26 → 0.16 bottom | parenthesis depth 0.26 → 0.16 em; tops agree to 0.05 | face metric |
+| `\DmA` | `\DmA_x` | −0.05 | −0.10 | 0.89 → 0.84 top, 0.26 → 0.16 bottom | parenthesis depth 0.26 → 0.16 em; tops agree to 0.05 | face metric |
+| `\Ds` | `\Ds{x}` | −0.03 | −0.10 | 0.75 → 0.71 top, 0.26 → 0.16 bottom | parenthesis depth 0.26 → 0.16 em; tops agree to 0.03 | face metric |
+| `\IA` | `\IA_x` | −0.03 | −0.10 | 0.75 → 0.71 top, 0.26 → 0.16 bottom | parenthesis depth 0.26 → 0.16 em; tops agree to 0.03 | face metric |
 | `\Ia` | `\Ia{x}` | −0.04 | −0.09 | 0.75 → 0.71 top, 0.25 → 0.16 bottom | parenthesis depth 0.25 → 0.16 em; tops agree to 0.04 | face metric |
-| `\IbA` | `\IbA{x}` | +0.05 | −0.10 | 0.79 → 0.83 top, 0.26 → 0.16 bottom | parenthesis depth 0.26 → 0.16 em; tops agree to 0.04 | face metric |
-| `\ImA` | `\ImA{x}` | −0.05 | −0.10 | 0.89 → 0.84 top, 0.26 → 0.16 bottom | parenthesis depth 0.26 → 0.16 em; tops agree to 0.05 | face metric |
-| `\Is` | `\Is{x}` | −0.03 | −0.10 | 0.75 → 0.71 top, 0.26 → 0.16 bottom | parenthesis depth 0.26 → 0.16 em; tops agree to 0.04 | face metric |
+| `\IbA` | `\IbA_x` | +0.05 | −0.10 | 0.79 → 0.83 top, 0.26 → 0.16 bottom | parenthesis depth 0.26 → 0.16 em; tops agree to 0.05 | face metric |
+| `\ImA` | `\ImA_x` | −0.05 | −0.10 | 0.89 → 0.84 top, 0.26 → 0.16 bottom | parenthesis depth 0.26 → 0.16 em; tops agree to 0.05 | face metric |
+| `\Is` | `\Is{x}` | −0.03 | −0.10 | 0.75 → 0.71 top, 0.26 → 0.16 bottom | parenthesis depth 0.26 → 0.16 em; tops agree to 0.03 | face metric |
 | `\twoletsymb` | `\twoletsymb{\bar{D}}{\bar{A}}` | +0.04 | −0.09 | 0.79 → 0.83 top, 0.25 → 0.16 bottom | parenthesis depth 0.25 → 0.16 em; tops agree to 0.04 | face metric |
-| `\angl` | `\ax{\angl{K}}` | +0.06 | −0.17 | 0.48 → 0.55 top, 0.48 → 0.31 bottom | angle foot 0.48 → 0.31 em; top is the x-height case at +0.06 | **open** |
-| `\paidup*[k][h]` | `\paidup*[k][h]{\Ax*{x}}` | +0.15 | −0.18 | 0.87 → 1.02 top, 0.34 → 0.16 bottom | prescript corner 0.87 → 1.02 em tall (see below) | **open** |
-
-### The three open rows
-
-- **`\angl` over a script-size argument, Δbottom −0.17.** The PDF's tallest ink and its lowest are
-  both **0.484 em**, while the browser's top is 0.545 and its foot 0.310: the enclosed `K` and the
-  rule above it agree to 0.06 em (the x-height case), and only the stroke's foot is short. The PDF
-  scales the foot with the box the angle encloses — here the argument, set at script size — while the
-  browser takes the 0.34 em foot that the six status rows set, below the host baseline. Follow-up:
-  derive the foot from the enclosed box's own size, then re-measure this row and the six status rows
-  that produced 0.34 em.
-- **`\paidup*[k][h]`, Δtop +0.15, Δbottom −0.18.** Palladio sets the prescript `k` lower, with the
-  `h` 0.37 em above it; DejaVu's `k` at the same script size reaches 0.50 em, so the corner sits
-  higher and its `k` does not hang as low. The lift is the fixed 0.54 em borrowed from the status
-  corner. Follow-up: anchor the prefix corner to the measured script ascender instead of the fixed
-  lift, then re-measure across the three faces.
-- **`\pureendowxn`, Δtop −0.05.** The precedence number's own height matches (0.47 em on both
-  sides), but it sits 0.054 em lower over this `x:n` status, while the number over `\nthtop` is
-  within 0.01. Follow-up: measure the number's baseline against the status baseline in this display
-  and retune the `\preced-num` offset it exposes.
 
 ## Reading the remaining numbers
 
 `top` and `bottom` are now the symbol's own ink on both sides: the reference crop is taken on the
 baseline the symbol is set on, its neighbours and the table rules are removed, and the browser shot
 has no neighbour to remove. The rows that pass the 0.05 em line are in the table just above; what is
-left here is under it.
+left here is under it. The angle's foot and the prefix's stacked corner, which used to be argued in
+this section, are now measured against the PDF and fixed.
 
 - **`\Dx`, `\Lx`.** Their glyph widths differ from Palladio's calligraphic letters (`\Lx` 0.11 em
   narrower, `\Dx` 0.10 em wider); the layout — scripts, status, bar — matches, and their tops agree
