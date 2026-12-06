@@ -33,6 +33,10 @@ ends), `status-baseline.png` (the status and precedence baselines) and
 
 ## Deltas that were defects
 
+Every row below was fixed and re-measured in the table that follows it. A row that still keeps a
+delta over 0.05 em is not listed here: those are recorded separately, under
+[Rows that keep a delta over 0.05 em](#rows-that-keep-a-delta-over-005-em).
+
 | construct | what the PDF shows | what the browser did | fix |
 | --- | --- | --- | --- |
 | `\premium`, `\reserve`, `\paidup`, and every `\actsymb[…][…][P]…` | left scripts and the upper right script hang on the **prefix letter**, outside the parentheses: `t P(Ā x)`, `h P̄(Ā x:n)` | left scripts were set on the principal, inside the parentheses: `P(t Ā x)` | `renderSymbolGrid()` now builds the prefix as its own cell (`#3\sp{…}\sb{…}(#4\sb{…})`, dtx line 49) |
@@ -108,25 +112,74 @@ the calligraphic letters come from whichever math face the platform ships.
 `\Bx` has no typeset example anywhere in the manual (it appears only in prose, as an example of
 defining a shortcut), so it has no crop; it is `\@actinssc{B}`, the same macro as `\Ax`.
 
+## Rows that keep a delta over 0.05 em
+
+The rule for this sheet is that a row which keeps a real delta over 0.05 em is recorded rather than
+tuned away. The line is drawn on the unrounded deltas, and the table above rounds to 0.01, so a row
+printed there as `0.05` can fall either side: `\pureendowxn` (−0.054 at the top) is listed, while
+`\DbA` and `\IbA` (+0.046), `\DmA` and `\ImA` (−0.047), `\Px` (−0.049), `\Wx` (−0.050) and both
+`\joint` rows and `\group` (under 0.05 in top and bottom) are not.
+
+**Face metric** means the same ink in the same place, whose absolute size follows the typeface: the
+browser's x-height is 0.535 em against Palladio's 0.43, and its parenthesis descends 0.16 em against
+Palladio's 0.26. The rules that hang off those metrics are correct by construction — the clearance is
+the same, the absolute height is not — so the row is recorded, not retuned.
+
+**Open** means a rule that is genuinely off: the table records the number, and the three rows are
+measured and given the change they need below the table.
+
+| construct | example | Δtop | Δbottom | PDF → browser | cause | status |
+| --- | --- | --- | --- | --- | --- | --- |
+| `\aringx` | `\aringx{x:\angln}` | +0.13 | −0.03 | 0.73 → 0.85 top, 0.34 → 0.31 bottom | x-height 0.43 → 0.535 em, plus the ring radius on the same anchor | face metric |
+| `\ax` | `\ax{x:\angln}` | +0.06 | −0.03 | 0.49 → 0.55 top, 0.34 → 0.31 bottom | x-height 0.43 → 0.535 em; bar and angle ride `--act-xh` | face metric |
+| `\px` | `\px[t]{x}` | +0.06 | −0.04 | 0.48 → 0.55 top, 0.28 → 0.24 bottom | x-height 0.43 → 0.535 em; bar and angle ride `--act-xh` | face metric |
+| `\qx` | `\qx[t]{x}` | +0.06 | −0.03 | 0.49 → 0.55 top, 0.27 → 0.24 bottom | x-height 0.43 → 0.535 em; bar and angle ride `--act-xh` | face metric |
+| `\sx` | `\sx{x:\angln}` | +0.06 | −0.03 | 0.48 → 0.55 top, 0.34 → 0.31 bottom | x-height 0.43 → 0.535 em; bar and angle ride `--act-xh` | face metric |
+| `\endow` | `\ax**{\endow{x}{n}}` | +0.06 | −0.03 | 0.65 → 0.71 top, 0.34 → 0.31 bottom | x-height 0.43 → 0.535 em; bar and angle ride `--act-xh` | face metric |
+| `\endowxn` | `\ax**{\endowxn}` | +0.06 | −0.03 | 0.66 → 0.71 top, 0.34 → 0.31 bottom | x-height 0.43 → 0.535 em; bar and angle ride `--act-xh` | face metric |
+| `\pureendowxn` | `\Ax{\pureendowxn}` | −0.05 | −0.03 | 1.02 → 0.96 top, 0.34 → 0.31 bottom | precedence number sits lower; height matches (see below) | **open** |
+| `\premium` | `\premium[t]{\Ax*{x}}` | +0.04 | −0.10 | 0.80 → 0.83 top, 0.26 → 0.16 bottom | parenthesis depth 0.26 → 0.16 em; tops agree to 0.03 | face metric |
+| `\reserve` | `\reserve[t]{\ax**{x}}` | −0.03 | −0.10 | 0.74 → 0.71 top, 0.26 → 0.16 bottom | parenthesis depth 0.26 → 0.16 em; tops agree to 0.03 | face metric |
+| `\paidup` | `\paidup[k]{\Ax*{x}}` | +0.04 | −0.10 | 0.80 → 0.83 top, 0.26 → 0.16 bottom | parenthesis depth 0.26 → 0.16 em; tops agree to 0.03 | face metric |
+| `\Da` | `\Da{x}` | −0.04 | −0.09 | 0.75 → 0.71 top, 0.25 → 0.16 bottom | parenthesis depth 0.25 → 0.16 em; tops agree to 0.04 | face metric |
+| `\DbA` | `\DbA{x}` | +0.05 | −0.10 | 0.79 → 0.83 top, 0.26 → 0.16 bottom | parenthesis depth 0.26 → 0.16 em; tops agree to 0.04 | face metric |
+| `\DmA` | `\DmA{x}` | −0.05 | −0.10 | 0.89 → 0.84 top, 0.26 → 0.16 bottom | parenthesis depth 0.26 → 0.16 em; tops agree to 0.05 | face metric |
+| `\Ds` | `\Ds{x}` | −0.03 | −0.10 | 0.75 → 0.71 top, 0.26 → 0.16 bottom | parenthesis depth 0.26 → 0.16 em; tops agree to 0.04 | face metric |
+| `\IA` | `\IA{x}` | −0.03 | −0.10 | 0.75 → 0.71 top, 0.26 → 0.16 bottom | parenthesis depth 0.26 → 0.16 em; tops agree to 0.04 | face metric |
+| `\Ia` | `\Ia{x}` | −0.04 | −0.09 | 0.75 → 0.71 top, 0.25 → 0.16 bottom | parenthesis depth 0.25 → 0.16 em; tops agree to 0.04 | face metric |
+| `\IbA` | `\IbA{x}` | +0.05 | −0.10 | 0.79 → 0.83 top, 0.26 → 0.16 bottom | parenthesis depth 0.26 → 0.16 em; tops agree to 0.04 | face metric |
+| `\ImA` | `\ImA{x}` | −0.05 | −0.10 | 0.89 → 0.84 top, 0.26 → 0.16 bottom | parenthesis depth 0.26 → 0.16 em; tops agree to 0.05 | face metric |
+| `\Is` | `\Is{x}` | −0.03 | −0.10 | 0.75 → 0.71 top, 0.26 → 0.16 bottom | parenthesis depth 0.26 → 0.16 em; tops agree to 0.04 | face metric |
+| `\twoletsymb` | `\twoletsymb{\bar{D}}{\bar{A}}` | +0.04 | −0.09 | 0.79 → 0.83 top, 0.25 → 0.16 bottom | parenthesis depth 0.25 → 0.16 em; tops agree to 0.04 | face metric |
+| `\angl` | `\ax{\angl{K}}` | +0.06 | −0.17 | 0.48 → 0.55 top, 0.48 → 0.31 bottom | angle foot 0.48 → 0.31 em; top is the x-height case at +0.06 | **open** |
+| `\paidup*[k][h]` | `\paidup*[k][h]{\Ax*{x}}` | +0.15 | −0.18 | 0.87 → 1.02 top, 0.34 → 0.16 bottom | prescript corner 0.87 → 1.02 em tall (see below) | **open** |
+
+### The three open rows
+
+- **`\angl` over a script-size argument, Δbottom −0.17.** The PDF's tallest ink and its lowest are
+  both **0.484 em**, while the browser's top is 0.545 and its foot 0.310: the enclosed `K` and the
+  rule above it agree to 0.06 em (the x-height case), and only the stroke's foot is short. The PDF
+  scales the foot with the box the angle encloses — here the argument, set at script size — while the
+  browser takes the 0.34 em foot that the six status rows set, below the host baseline. Follow-up:
+  derive the foot from the enclosed box's own size, then re-measure this row and the six status rows
+  that produced 0.34 em.
+- **`\paidup*[k][h]`, Δtop +0.15, Δbottom −0.18.** Palladio sets the prescript `k` lower, with the
+  `h` 0.37 em above it; DejaVu's `k` at the same script size reaches 0.50 em, so the corner sits
+  higher and its `k` does not hang as low. The lift is the fixed 0.54 em borrowed from the status
+  corner. Follow-up: anchor the prefix corner to the measured script ascender instead of the fixed
+  lift, then re-measure across the three faces.
+- **`\pureendowxn`, Δtop −0.05.** The precedence number's own height matches (0.47 em on both
+  sides), but it sits 0.054 em lower over this `x:n` status, while the number over `\nthtop` is
+  within 0.01. Follow-up: measure the number's baseline against the status baseline in this display
+  and retune the `\preced-num` offset it exposes.
+
 ## Reading the remaining numbers
 
 `top` and `bottom` are now the symbol's own ink on both sides: the reference crop is taken on the
 baseline the symbol is set on, its neighbours and the table rules are removed, and the browser shot
-has no neighbour to remove. What is left is the differences below.
+has no neighbour to remove. The rows that pass the 0.05 em line are in the table just above; what is
+left here is under it.
 
-- **x-height rows (`\ax`, `\px`, `\qx`, `\sx`, `\endow*`, `\aringx`).** Δtop is +0.06 em (+0.13 for
-  the ring, which adds its radius on top of the same anchor) because the browser's x-height is
-  0.535 em against Palladio's 0.43 em. Every rule here hangs off the measured x-height, which is the
-  point of `--act-xh`, so the absolute height legitimately differs while the clearance is the same.
-- **`\angl` Δbottom, −0.17.** The PDF's stroke ends 0.48 em below the principal's baseline, the
-  browser's 0.31. On this display `K` is set at script size on its own baseline, and
-  `actuarialangle`'s stroke ends 0.20 em below *that*; the browser gives 0.34 em below the baseline
-  it clears. The six status rows that set the 0.34 em value agree with the browser, so this one
-  display is left as measured rather than retuned.
-- **`\paidup*[k][h]` Δtop +0.15, Δbottom −0.18.** Palladio sets the prescript `k` lower and the `h`
-  0.37 em above it; DejaVu's `k` at the same script size reaches 0.50 em, so the browser's corner
-  sits higher and its `k` does not hang as low. Both put the `h` just above the `k`; the absolute
-  height follows the face, as with every rule anchored to measured metrics.
 - **`\Dx`, `\Lx`.** Their glyph widths differ from Palladio's calligraphic letters (`\Lx` 0.11 em
   narrower, `\Dx` 0.10 em wider); the layout — scripts, status, bar — matches, and their tops agree
   to 0.03 em.
