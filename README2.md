@@ -124,6 +124,7 @@ properties you can set on `:root` or on a single paragraph:
   --act-stroke: max(1px, 0.065em); /* angle, roof and bar thickness */
   --act-xh: 1ex;      /* x-height, measured from the host font */
   --act-cap: 0.72em;  /* cap height, measured from the host font */
+  --act-asc: 0.73em;  /* ascender height, measured from the host font */
 }
 
 aside.summary act-math {
@@ -391,6 +392,7 @@ All components inherit `font-family`, `font-size`, and `color` from their surrou
 | `--act-stroke` | `max(1px, 0.065em)` | Line thickness for actuarial angles, roofs, overlines, and continuous bars. |
 | `--act-xh` | `1ex` | x-height of the host face; the element measures it from the font actually used and rewrites this, so angle rules, roofs, tildes, bars and annuity dots clear the letters in any typeface. |
 | `--act-cap` | `0.72em` | Cap height of the host face, measured the same way, for bars and roofs over a capital. |
+| `--act-asc` | `0.73em` | Ascender height of the host face (`k`, `d`, `b`), measured the same way: an angle, roof or overline over an ascender clears its ink instead of cutting through it. |
 | `--act-twolet-kern` | `-0.07em` | Horizontal kerning between letters inside `\twoletsymb` (e.g., `(IA)`). |
 
 Corner scripts sit inside the symbol's own box, so a symbol is taller than a line of text: with

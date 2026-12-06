@@ -25,6 +25,7 @@ export const css = `
        the angle rule onto the letter it is supposed to clear. */
     --act-xh: 1ex;
     --act-cap: 0.72em;
+    --act-asc: 0.73em;
     --act-twolet-kern: -0.07em;
   }
 
@@ -147,12 +148,20 @@ export const css = `
     vertical-align: calc(var(--act-xh) + 0.12em + var(--act-stroke));
   }
   /* actuarialangle reads the height of the enclosed box, so a capital lifts the
-     rule to the cap height instead of letting it cut through the letter. */
+     rule to the cap height instead of letting it cut through the letter, and a
+     lowercase ascender (k, d, b…) lifts it to its own ink height, which in a
+     text face reaches above the cap: at the x-height the rule cut through k. */
   .angl.cap {
     height: calc(var(--act-cap) + 0.12em + var(--act-stroke));
   }
   .angl.cap::before {
     vertical-align: calc(var(--act-cap) + 0.12em + var(--act-stroke));
+  }
+  .angl.asc {
+    height: calc(var(--act-asc) + 0.12em + var(--act-stroke));
+  }
+  .angl.asc::before {
+    vertical-align: calc(var(--act-asc) + 0.12em + var(--act-stroke));
   }
   /* The right stroke hangs from the rule down past the enclosed baseline, as
      actuarialangle's vrule does: the PDF puts its foot 0.34em below the
@@ -182,10 +191,12 @@ export const css = `
     vertical-align: baseline;
     padding: 0 0.05em;
   }
-  /* A joint status fills its box edge to edge in a text face, unlike the
-     narrow math italic x, so the roof is given room to carry its legs outside
-     the letters instead of through them. */
-  .roof { padding: 0 0.18em; }
+  /* The roof's bar ends where its legs begin. Measured on the PDF's
+     \group{xy}, the rule runs 0.15 script-em past the leftmost ink and 0.08
+     past the right, with the legs hanging from the ends and their feet splayed
+     outwards below. 0.10em of padding reproduces that margin in a text face,
+     whose letters carry side bearings the math italic x does not. */
+  .roof { padding: 0 0.1em; }
   .roof::before,
   .overline::before {
     content: "";
@@ -221,11 +232,11 @@ export const css = `
     pointer-events: none;
   }
   .roof-leg-l {
-    left: 0.3ex;
+    left: 0;
     transform: rotate(20.6deg);
   }
   .roof-leg-r {
-    right: 0.3ex;
+    right: 0;
     transform: rotate(-20.6deg);
   }
   /* A status that holds a capital lifts the rule from the x-height to the cap

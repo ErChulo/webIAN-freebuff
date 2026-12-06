@@ -173,6 +173,7 @@ test('custom properties: every documented variable exists with its documented de
     ['--act-stroke', 'max(1px, 0.065em)'],
     ['--act-xh', '1ex'],
     ['--act-cap', '0.72em'],
+    ['--act-asc', '0.73em'],
     ['--act-twolet-kern', '-0.07em'],
   ];
   for (const [name, value] of documented) {

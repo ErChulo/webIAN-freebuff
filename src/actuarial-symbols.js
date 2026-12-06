@@ -4,9 +4,11 @@ import { escapeHtml, renderTex } from './parser.js';
 // Text faces disagree about what 1ex means: some report the x-height, others a
 // fraction of the em taken from a substituted fallback font. The angle rule,
 // the roof and every accent hang from the ink of the letter actually drawn, so
-// each element measures the host face once and publishes the two heights as
-// --act-xh and --act-cap, in em of its own font size. The stylesheet keeps 1ex
-// and 0.72em as fallbacks for when canvas metrics are unavailable.
+// each element measures the host face once and publishes the three heights as
+// --act-xh, --act-cap and --act-asc, in em of its own font size. The stylesheet
+// keeps 1ex, 0.72em and 0.73em as fallbacks for when canvas metrics are
+// unavailable. The ascender height matters because a rule over k, d or b sits
+// above that ink, not above the x-height.
 const inkCache = new Map();
 let inkCanvas;
 
@@ -32,11 +34,16 @@ function publishInkMetrics(el) {
     const font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
     let metrics = inkCache.get(font);
     if (!metrics) {
-      metrics = { xh: measureInk(font, 'x', size), cap: measureInk(font, 'H', size) };
+      metrics = {
+        xh: measureInk(font, 'x', size),
+        cap: measureInk(font, 'H', size),
+        asc: measureInk(font, 'k', size),
+      };
       inkCache.set(font, metrics);
     }
     if (metrics.xh) el.style.setProperty('--act-xh', `${metrics.xh.toFixed(4)}em`);
     if (metrics.cap) el.style.setProperty('--act-cap', `${metrics.cap.toFixed(4)}em`);
+    if (metrics.asc) el.style.setProperty('--act-asc', `${metrics.asc.toFixed(4)}em`);
   } catch {
     /* no canvas: the stylesheet falls back to 1ex and 0.72em */
   }

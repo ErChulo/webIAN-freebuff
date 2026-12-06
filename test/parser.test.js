@@ -19,7 +19,7 @@ const GOLDEN = [
     family: "angles",
     label: "\\angl and its shorthands",
     input: "\\angl{n} \\angln \\anglr \\anglk",
-    expected: `<span class="angl">n</span> <span class="angl">n</span> <span class="angl">r</span> <span class="angl">k</span>`,
+    expected: `<span class="angl">n</span> <span class="angl">n</span> <span class="angl">r</span> <span class="angl asc">k</span>`,
   },
   {
     family: "accent commands",

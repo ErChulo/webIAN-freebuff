@@ -79,8 +79,16 @@ const barClass = (glyph) => (/^[A-Zbdfhklt]$/.test(glyph) ? ' cap' : '');
  *  Only the head of the argument is inspected: a nested \\group{ carries the
  *  rest of the input in its argument, and scanning that at every level turns
  *  the parser quadratic. */
-const ruleCapClass = (tex) =>
-  (/[A-Z]/.test(tex.slice(0, 120).replace(/\\[a-zA-Z]+/g, '')) ? ' cap' : '');
+// A rule lifts to the ink it covers: a capital sits at the cap height, a
+// lowercase ascender (b d f h k l t) higher still, and anything else stops at
+// the x-height, which is where a word like xy tops out. Reading the first drawn
+// letter is what actuarialangle's box height does for free.
+const ASCENDER = /^[bdfhklt]$/;
+const ruleRiseClass = (tex) => {
+  const bare = tex.replace(/\\[a-zA-Z]+/g, '').replace(/[{}^_\s]/g, '');
+  if (/[A-Z]/.test(bare)) return ' cap';
+  return ASCENDER.test(bare[0] || '') ? ' asc' : '';
+};
 
 function renderSymbolGrid({ prefix = '', ul = '', ll = '', principal = '', ur = '', lr = '', accent = '', accentCap = false }, depth) {
   let accentHtml = '';
@@ -189,18 +197,19 @@ function render(input, depth) {
       if (arg) i = arg.nextPos;
       // actuarialangle builds the bracket around the height of the enclosed
       // box, so a capital lifts the rule from the x-height to the cap height.
-      out += `<span class="angl${ruleCapClass(arg?.value || '')}">${render(arg?.value || '', depth + 1)}</span>`;
+      out += `<span class="angl${ruleRiseClass(arg?.value || '')}">${render(arg?.value || '', depth + 1)}</span>`;
       continue;
     }
     if (cmd === 'angln' || cmd === 'anglr' || cmd === 'anglk') {
-      out += `<span class="angl">${cmd.slice(-1)}</span>`;
+      const letter = cmd.slice(-1);
+      out += `<span class="angl${ruleRiseClass(letter)}">${letter}</span>`;
       continue;
     }
 
     if (cmd === 'overanglebracket' || cmd === 'group') {
       const arg = readBrace(input, i);
       if (arg) i = arg.nextPos;
-      out += `<span class="roof${ruleCapClass(arg?.value || '')}"><span class="roof-leg roof-leg-l"></span><span class="roof-leg roof-leg-r"></span>${render(arg?.value || '', depth + 1)}</span>`;
+      out += `<span class="roof${ruleRiseClass(arg?.value || '')}"><span class="roof-leg roof-leg-l"></span><span class="roof-leg roof-leg-r"></span>${render(arg?.value || '', depth + 1)}</span>`;
       continue;
     }
     // \\bar and \\tilde are TeX math accents: a fixed-width mark centred on the
@@ -214,7 +223,7 @@ function render(input, depth) {
       if (bare.length === 1) {
         out += `<span class="accent-wrap"><span class="accent-bar${barClass(bare)}"></span>${render(value, depth + 1)}</span>`;
       } else {
-        out += `<span class="overline${ruleCapClass(value)}">${render(value, depth + 1)}</span>`;
+        out += `<span class="overline${ruleRiseClass(value)}">${render(value, depth + 1)}</span>`;
       }
       continue;
     }
@@ -230,7 +239,7 @@ function render(input, depth) {
     if (cmd === 'joint' || cmd === 'overline') {
       const arg = readBrace(input, i);
       if (arg) i = arg.nextPos;
-      out += `<span class="overline${ruleCapClass(arg?.value || '')}">${render(arg?.value || '', depth + 1)}</span>`;
+      out += `<span class="overline${ruleRiseClass(arg?.value || '')}">${render(arg?.value || '', depth + 1)}</span>`;
       continue;
     }
 
