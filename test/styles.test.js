@@ -58,22 +58,29 @@ test('accents: the annuity-due dots are drawn and anchored to the x-height', () 
   assert.match(rule('.accent-due'), /left:\s*50%/);
 });
 
-test('angle: the bracket keeps the enclosed baseline and runs past it', () => {
+test('angle: the rule rides the x-height and the stroke runs past the baseline', () => {
   const angl = rule('.angl');
   assert.ok(angl, '.angl rule missing');
-  const height = angl.match(/height:\s*([\d.]+)em/);
-  assert.ok(height, '.angl has no height');
-  // A box shorter than the drawn bracket puts the bar close to the enclosed
-  // symbol; the right stroke is drawn on its own so it can run past the box
-  // and end below the symbol's baseline, the way actuarialangle's vrule does.
-  assert.ok(Number(height[1]) < 0.5, 'the angle box must not reach the cap height');
-  assert.match(angl, /line-height:\s*[\d.]+em/);
-  assert.match(angl, /border-top:\s*var\(--act-stroke\)/);
-  assert.equal(/border-right:/.test(angl), false, 'a border stops at the box; the tail has to pass it');
+  // The rule cannot be a border: a border sits on the box top, and the box top
+  // of an inline-block lands where the font puts its line box, which in a text
+  // face is the x-height itself, so the rule cuts through the letters. The
+  // zero-size marker raises the box top to 1ex plus one \overbarkern, and the
+  // rule is painted across the box instead.
+  assert.match(angl, /line-height:\s*0/);
+  assert.match(angl, /height:\s*calc\(1ex \+ 0\.12em \+ var\(--act-stroke\)\)/,
+    'the box has to end on the enclosed baseline so the stroke can start its tail there');
+  assert.match(angl, /background-size:\s*100% var\(--act-stroke\)/);
+  assert.equal(/border-top:/.test(angl), false, 'a border follows the font ascent, not the x-height');
+  const marker = css.match(/\.angl::before\s*\{([^}]*)\}/);
+  assert.ok(marker, '.angl::before rule missing');
+  assert.match(marker[1], /width:\s*0/);
+  assert.match(marker[1], /height:\s*0/);
+  assert.match(marker[1], /vertical-align:\s*calc\(1ex \+ 0\.12em \+ var\(--act-stroke\)\)/,
+    'the rule must be anchored to the x-height, not to the font ascent');
   const stroke = css.match(/\.angl::after\s*\{([^}]*)\}/);
   assert.ok(stroke, '.angl::after rule missing');
   assert.match(stroke[1], /width:\s*var\(--act-stroke\)/);
-  assert.match(stroke[1], /height:\s*calc\(100% \+ 0\.47em\)/, 'the tail must reach past the enclosed baseline');
+  assert.match(stroke[1], /height:\s*calc\(100% \+ 0\.155em\)/, 'the tail must reach past the enclosed baseline');
 });
 
 test('roof: the legs start under the rule, so no corner pokes above it', () => {

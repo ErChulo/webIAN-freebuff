@@ -80,32 +80,47 @@ sheet.replaceSync(`
     margin-left: var(--act-twolet-kern);
   }
 
-  /* Actuarial Angle (\\angl): the bar sits on the cap line and the right
-     stroke runs a little past the enclosed symbol's baseline, the way
-     actuarialangle draws it. The box keeps the enclosed baseline, so the
-     stroke below it has to be added on. */
+  /* Actuarial Angle (\\angl). actuarialangle hangs the rule one \overbarkern
+     above the enclosed symbol, so it follows the x-height, not the font's
+     ascent. A fixed box height cannot do that: the box top lands wherever the
+     font puts the line box's baseline, which in a text face is the x-height
+     itself, and the rule then cuts through the letters. The zero-size marker
+     raises the box top to 1ex plus that gap (the same device the roof uses)
+     and the rule is painted as a background across the box, so the bracket
+     clears the symbol in any font at any size. */
   .angl {
     position: relative;
     display: inline-block;
-    box-sizing: border-box;
-    height: 0.37em;
-    line-height: 0.37em;
+    line-height: 0;
+    /* The content's line box is zero-height, so the marker alone sets the box
+       top; the height repeats the marker's offset so the box ends exactly on
+       the enclosed baseline, which is where the right stroke has to start its
+       tail. */
+    height: calc(1ex + 0.12em + var(--act-stroke));
     vertical-align: baseline;
-    border-top: var(--act-stroke) solid currentColor;
     padding: 0 calc(0.14em + var(--act-stroke)) 0 0.04em;
     margin-left: 0.04em;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-repeat: no-repeat;
+    background-position: 0 0;
+    background-size: 100% var(--act-stroke);
   }
-  /* The right stroke is drawn, not taken from the border: it has to run past
-     the box, whose bottom edge sits about 0.24em above the enclosed baseline
-     because the content overflows the fixed 0.37em box. Extending 0.47em puts
-     the tail about 0.15em below that baseline, as actuarialangle's vrule does. */
+  .angl::before {
+    content: "";
+    display: inline-block;
+    width: 0;
+    height: 0;
+    vertical-align: calc(1ex + 0.12em + var(--act-stroke));
+  }
+  /* The right stroke hangs from the rule down to 0.155em below the enclosed
+     baseline, as actuarialangle's vrule does; the box ends on that baseline. */
   .angl::after {
     content: "";
     position: absolute;
     top: 0;
     right: 0;
     width: var(--act-stroke);
-    height: calc(100% + 0.47em);
+    height: calc(100% + 0.155em);
     background: currentColor;
     pointer-events: none;
   }

@@ -238,7 +238,7 @@ All shorthand components inherit from `<act-symb>` and pre-populate the `princip
 
 ### `<act-angl>`
 
-Renders an actuarial angle (`actuarialangle.sty`) around its inner content using crisp, pixel-snapped CSS borders.
+Renders an actuarial angle (`actuarialangle.sty`) around its inner content: a pixel-snapped rule one `\overbarkern` above the enclosed x-height, with a right stroke that runs past the enclosed baseline the way `actuarialangle`'s vrule does.
 
 ```html
 <act-angl>n</act-angl>
