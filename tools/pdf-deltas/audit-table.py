@@ -98,18 +98,29 @@ def main():
     head = next(i for i, l in enumerate(md) if l.startswith("## Rows that keep a delta over 0.05 em"))
     end = next((i for i in range(head + 1, len(md)) if md[i].startswith("## ")), len(md))
     over = [r for r in rows if max(abs(deltas(r)[0]), abs(deltas(r)[1])) > OVER]
-    listed = {}
+    # Rows are matched by identity, not by macro name: two displays can share a
+    # macro (`\\aringx` with and without `(m)`), and a name-keyed check called
+    # the second row listed when only the first one was.
+    def key(row):
+        return (row["slug"], clean(row["tex"]))
+
+    listed = []
     for line in md[head:end]:
         if not line.startswith("| `"):
             continue
         c = cells(line)
-        row = lookup(c[0], c[1])
-        listed[c[0]] = (c, row)
-    missing = [r for r in over if clean(r["macro"]).lstrip("\\") not in
-               {clean(k).lstrip("\\") for k in listed}]
+        listed.append((c, lookup(c[0], c[1])))
+    seen = {}
+    for c, row in listed:
+        if row is not None:
+            seen.setdefault(key(row), []).append(c[0])
+    missing = [r for r in over if key(r) not in seen]
     for row in missing:
-        problems.append(f"over 0.05 em: {row['macro']} missing from the table")
-    for name, (c, row) in listed.items():
+        problems.append(f"over 0.05 em: {row['macro']} ({row['slug']}: {row['tex']}) missing from the table")
+    for k, names in seen.items():
+        if len(names) > 1:
+            problems.append(f"over 0.05 em: {' and '.join(names)} list the same display twice")
+    for name, (c, row) in zip([c[0] for c, _ in listed], listed):
         if row is None:
             problems.append(f"over 0.05 em {name}: no metric row")
             continue
@@ -117,6 +128,9 @@ def main():
         if len(c) < 7:
             problems.append(f"over 0.05 em {name}: malformed row")
             continue
+        if max(abs(dt), abs(db)) <= OVER:
+            problems.append(f"over 0.05 em {name}: listed but under 0.05 "
+                            f"({num(dt)} top, {num(db)} bottom)")
         for label, cell, value in (("Δtop", c[2], dt), ("Δbottom", c[3], db)):
             if not same(cell, value):
                 problems.append(f"over 0.05 em {name}: {label} {cell} → {num(value)}")

@@ -25,7 +25,10 @@ python3 tools/pdf-deltas/audit-table.py       # every measured cell in refs/rend
 
 `audit-table.py` reads `$PDF_DELTAS_DIR/metrics.json` and checks every measured cell of both tables
 in `refs/render-deltas.md` — PDF top, browser top, Δtop and Δbottom, plus the row membership and the
-absolute pair in the over-0.05 table — then exits 1 on a mismatch. Δbottom is checked because the
+absolute pair in the over-0.05 table — then exits 1 on a mismatch. Membership is matched by display
+(slug and source), not by macro name: two rows can share a macro (`\aringx` with and without `(m)`),
+and a name-keyed check used to call the second one listed when only the first was. A display listed
+twice, or listed while under 0.05 em, is a failure too. Δbottom is checked because the
 first version of this audit looked at tops only, and two stale bottom cells (`\qx`, `\Vx`) survived
 several rounds. Pass another document path to audit a copy.
 
