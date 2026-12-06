@@ -431,15 +431,17 @@ export const shorthandAttrs = [
 ];
 
 export const cssVariables = [
-  { name: '--act-script-scale', fallback: '0.68', description: 'Font scale of corner scripts relative to the principal symbol.' },
+  { name: '--act-script-scale', fallback: '0.68', description: 'Font scale of corner scripts relative to the principal symbol. The status is scaled once, as a unit.' },
   { name: '--act-script-gap', fallback: '0.04em', description: 'Horizontal padding between scripts and the principal character.' },
-  { name: '--act-row-offset', fallback: '0.36em', description: 'Height of the upper and lower script rows.' },
+  { name: '--act-script-rise', fallback: '0.36', description: "Baseline of the upper scripts, in em above the principal's baseline." },
+  { name: '--act-status-drop', fallback: '0.15', description: "Baseline of the lower scripts, in em below the principal's baseline." },
+  { name: '--act-row-offset', fallback: '0.36em', description: 'Vertical clearance above and below the symbol for the corner scripts.' },
   { name: '--act-stroke', fallback: 'max(1px, 0.065em)', description: 'Stroke thickness for angles, roofs, overlines and bars.' },
   { name: '--act-twolet-kern', fallback: '-0.07em', description: 'Kerning between the letters of a two-letter symbol.' },
 ];
 
 export const shadowParts = [
-  { name: 'grid', description: 'The outer inline-grid container.' },
+  { name: 'grid', description: 'The container that holds the principal symbol and its corner scripts.' },
   { name: 'principal', description: 'The central principal symbol cell.' },
   { name: 'ul', description: 'Upper-left script cell.' },
   { name: 'll', description: 'Lower-left script cell.' },

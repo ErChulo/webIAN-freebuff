@@ -472,9 +472,10 @@ function troubleshooting() {
 
       <h3>Accents collide with the glyph</h3>
       <p>
-        Accent placement is font-dependent. Nudge <code>--act-script-scale</code> and
-        <code>--act-row-offset</code> first, then <code>--act-script-gap</code> if the corners crowd the
-        principal symbol.
+        The annuity-due dots are placed from the font's x-height, so they stay attached at any size.
+        The continuous bar, the paid-up tilde and the ring still use font-tuned offsets and are due
+        for the same treatment. Nudge <code>--act-row-offset</code> first, then
+        <code>--act-script-gap</code> if the corners crowd the principal symbol.
       </p>
 
       <h3>Angles look heavy or hairline</h3>
