@@ -102,7 +102,9 @@ The demo imports the library straight from `src/`, so the site always exercises 
 
 ## Releasing
 
-Push a `v*.*.*` tag. `.github/workflows/release.yml` runs `npm ci`, builds both bundles, attaches them to a GitHub release and publishes to npm when an `NPM_TOKEN` secret is configured.
+Every push and pull request on `main` runs `.github/workflows/ci.yml`: tests, library build, a `dist/` freshness check and the demo build.
+
+To release, push a `v*.*.*` tag. `.github/workflows/release.yml` installs with `npm ci`, fails if the tag and `package.json` disagree, runs the tests, builds both bundles and attaches them to a GitHub release. It publishes to npm only when an `NPM_TOKEN` secret is configured; a tag containing a hyphen (`v1.1.1-rc.1`) becomes a GitHub pre-release and goes to the npm `next` tag instead of `latest`.
 
 ## Credits
 

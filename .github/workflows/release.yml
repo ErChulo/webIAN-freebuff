@@ -28,12 +28,26 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Verify the tag matches package.json
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          version="$(node -p "JSON.parse(require('node:fs').readFileSync('package.json', 'utf8')).version")"
+          if [ "$tag" != "$version" ]; then
+            echo "::error::tag ${GITHUB_REF_NAME} does not match package.json version ${version}"
+            exit 1
+          fi
+          echo "tag ${GITHUB_REF_NAME} matches package.json ${version}"
+
+      - name: Run parser tests
+        run: npm test
+
       - name: Build CDN and ESM bundles
         run: npm run build
 
       - name: Create GitHub Release with CDN artifacts
         uses: softprops/action-gh-release@v2
         with:
+          prerelease: ${{ contains(github.ref_name, '-') }}
           generate_release_notes: true
           files: |
             dist/actuarial-symbols.esm.js
@@ -41,6 +55,14 @@ jobs:
             index.d.ts
             README.md
 
-      - name: Publish to npm (if NPM_TOKEN is configured)
-        if: env.NPM_TOKEN != ''
+      - name: Publish pre-release to npm (next tag)
+        if: ${{ contains(github.ref_name, '-') && env.NPM_TOKEN != '' }}
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --tag next --provenance --access public
+
+      - name: Publish stable release to npm (latest tag)
+        if: ${{ !contains(github.ref_name, '-') && env.NPM_TOKEN != '' }}
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: npm publish --provenance --access public
