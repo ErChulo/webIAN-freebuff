@@ -35,7 +35,7 @@ ends), `status-baseline.png` (the status and precedence baselines) and
 | upper-right script stacked on a lower-right script | the superscript is lifted clear of the subscript (TeXbook appendix G, rule 18): `(m)`'s baseline sits **0.54 em** above the principal's, measured on pp. 5 and 14 | every superscript used 0.36 em, so `(m)` overlapped the status and sat 0.18 em too low | `.grid.stacked` raises the upper scripts of a stacked corner to 0.54 em |
 | precedence numbers (`\nthtop`, `\itop`, `\firsttop`, `\term`, `\pureendow`) | the number is set in the same `\scriptstyle` as the status, and its baseline is 0.39 em above the principal's | the number was shrunk again to 0.72 of the script size and hung too low over the status | `.preced-num` inherits the script size; the top offset was retuned (0.19 em below the wrap top) |
 | `\ImA`, `\DmA` `(m)` index | raised above the first letter, `(I(m)Ā)` | the index sat on the baseline at nearly full size: the pair is a flex row, where `vertical-align` has no effect | `.twolet-sup` is lifted with `position: relative; top:` |
-| `\paidup*[k][h]{…}` | `h` above `k` on the prefix letter: `_k^h W(Ā x)` | the two left scripts shared one corner, so only `k` was visible: the prefix cell took its `stacked` class from the *upper-right* script, which a prefix never has | the prefix cell is stacked when it carries both left scripts |
+| `\paidup*[k][h]{…}` | `h` above `k` on the prefix letter: `_k^h W(Ā x)` | the two left scripts were set inside the parentheses and on one baseline, so only `k` read: the prefix cell took its `stacked` class from the *upper-right* script, which a prefix never has | the prefix cell is stacked when it carries both left scripts, lifted by the 0.54 em the status corner uses |
 | right stroke of the angle | its foot is **0.34 em** below the enclosed baseline (measured on six rows) | stopped at 0.26 em | `.angl::after` height `100% + 0.235em` |
 | `\pkg{…}` | `\textsf{…}` | unsupported, printed in red | `\pkg` renders in a sans face |
 | ring accent (`\aringx`, `\eringx`) | a small circle centred over the letter | the `°` glyph, whose ink sits high and off-centre in the face | the ring is drawn (bordered circle) and anchored like the other accents |
@@ -94,6 +94,7 @@ the calligraphic letters come from whichever math face the platform ships.
 | `\ax**` | `\ax**{x}[(m)]` | +1.03 | +1.02 | -0.01 | -0.45* |
 | `\aringx` (ring) | `\aringx{x}[(m)]` | +1.03 | +1.02 | -0.01 | -0.45* |
 | `\actsymb` | `\actsymb[n][2]{A}{x}[(m)]` | +0.88 | +1.02 | +0.14* | -0.25* |
+| `\paidup*[k][h]` | `\paidup*[k][h]{\Ax*{x}}` | +0.87 | +1.02 | +0.15* | -0.18* |
 
 `\Bx` has no typeset example anywhere in the manual (it appears only in prose, as an example of
 defining a shortcut), so it has no crop; it is `\@actinssc{B}`, the same macro as `\Ax`.
@@ -112,6 +113,10 @@ defining a shortcut), so it has no crop; it is `\@actinssc{B}`, the same macro a
 - **`\Dx`, `\Lx`.** The Table 1 crops include the footnote dagger (`†`) that follows those two
   outputs, which is the whole -0.15/-0.19 Δtop. Their glyph widths differ from Palladio's
   calligraphic letters; the layout (scripts, status, bar) matches.
+- **`\paidup*[k][h]`** has the same 0.15 em Δtop for the same reason: the PDF sets that `h` 0.37 em up
+  because Palladio's script `k` reaches only about 0.45 em, while DejaVu's reaches 0.50 em, so the
+  clearance the corner needs is 0.54 em. Both put the `h` just above the `k`; the absolute height
+  follows the face, as with every other rule anchored to measured metrics.
 - **`\aringx`, `\ax`, `\px`, `\qx`, `\sx`, `\endow*`** differ in Δtop by 0.06 em because the
   browser's x-height is 0.535 em against Palladio's 0.43 em: every rule and accent here hangs off the
   measured x-height, which is the point of `--act-xh`, so the absolute height legitimately differs
