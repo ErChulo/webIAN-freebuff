@@ -1,53 +1,55 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 
 import { renderTex } from '../src/parser.js';
 
 // Golden tests: one case per macro family documented in README2.md. The
 // expected strings are frozen literals, so a change to the emitted markup has
 // to be written down here on purpose.
+const GRID_OPEN = `<span class="grid" part="grid"><span class="scripts left">`;
 const GOLDEN = [
   {
     family: "core",
     label: "four-corner grid with optional arguments",
     input: "\\actsymb[t][2]{A}{x:\\angln}[(m)]",
-    expected: "\n    <span class=\"grid\" part=\"grid\">\n      <span class=\"script ul\" part=\"ul\">2</span>\n      <span class=\"script ll\" part=\"ll\">t</span>\n      <span class=\"principal\" part=\"principal\">\n        <span class=\"accent-wrap\">A</span>\n      </span>\n      <span class=\"script ur\" part=\"ur\">(m)</span>\n      <span class=\"script lr\" part=\"lr\">x:<span class=\"angl\">n</span></span>\n    </span>\n  ",
+    expected: `${GRID_OPEN}<span class="script ul" part="ul">2</span><span class="script ll" part="ll">t</span></span><span class="principal" part="principal"><span class="accent-wrap">A</span></span><span class="scripts right"><span class="script ur" part="ur">(m)</span><span class="script lr" part="lr">x:<span class="angl">n</span></span></span></span>`,
   },
   {
     family: "angles",
     label: "\\angl and its shorthands",
     input: "\\angl{n} \\angln \\anglr \\anglk",
-    expected: "<span class=\"angl\">n</span> <span class=\"angl\">n</span> <span class=\"angl\">r</span> <span class=\"angl\">k</span>",
+    expected: `<span class="angl">n</span> <span class="angl">n</span> <span class="angl">r</span> <span class="angl">k</span>`,
   },
   {
     family: "joint-life",
     label: "roof and overline statuses",
     input: "\\group{xy} \\joint{xy}",
-    expected: "<span class=\"roof\">xy</span> <span class=\"overline\">xy</span>",
+    expected: `<span class="roof">xy</span> <span class="overline">xy</span>`,
   },
   {
     family: "precedence",
     label: "stacked status numbers",
     input: "\\nthtop[3]{2}{xy} \\firsttop{x}\\secondbottom{y}",
-    expected: "<span class=\"preced-wrap\"><span class=\"preced-num\">2</span><span>xy</span></span> <span class=\"preced-wrap\"><span class=\"preced-num\">1</span><span>x</span></span><span class=\"preced-wrap\"><span>y</span><span class=\"preced-num\">2</span></span>",
+    expected: `<span class="preced-wrap"><span class="preced-num">2</span><span>xy</span></span> <span class="preced-wrap"><span class="preced-num">1</span><span>x</span></span><span class="preced-wrap"><span>y</span><span class="preced-num">2</span></span>`,
   },
   {
     family: "star variants",
     label: "continuous and due accents",
     input: "\\Ax*{\\endowxn} \\ax**{x:\\angln}",
-    expected: "\n    <span class=\"grid\" part=\"grid\">\n      <span class=\"script ul\" part=\"ul\"></span>\n      <span class=\"script ll\" part=\"ll\"></span>\n      <span class=\"principal\" part=\"principal\">\n        <span class=\"accent-wrap\"><span class=\"accent-bar\"></span>A</span>\n      </span>\n      <span class=\"script ur\" part=\"ur\"></span>\n      <span class=\"script lr\" part=\"lr\">x:<span class=\"angl\">n</span></span>\n    </span>\n   \n    <span class=\"grid\" part=\"grid\">\n      <span class=\"script ul\" part=\"ul\"></span>\n      <span class=\"script ll\" part=\"ll\"></span>\n      <span class=\"principal\" part=\"principal\">\n        <span class=\"accent-wrap\"><span class=\"accent-mark\">&uml;</span>a</span>\n      </span>\n      <span class=\"script ur\" part=\"ur\"></span>\n      <span class=\"script lr\" part=\"lr\">x:<span class=\"angl\">n</span></span>\n    </span>\n  ",
+    expected: `${GRID_OPEN}<span class="script ul" part="ul"></span><span class="script ll" part="ll"></span></span><span class="principal" part="principal"><span class="accent-wrap"><span class="accent-bar"></span>A</span></span><span class="scripts right"><span class="script ur" part="ur"></span><span class="script lr" part="lr">x:<span class="angl">n</span></span></span></span> ${GRID_OPEN}<span class="script ul" part="ul"></span><span class="script ll" part="ll"></span></span><span class="principal" part="principal"><span class="accent-wrap"><span class="accent-due"></span>a</span></span><span class="scripts right"><span class="script ur" part="ur"></span><span class="script lr" part="lr">x:<span class="angl">n</span></span></span></span>`,
   },
   {
     family: "increasing/decreasing",
     label: "two-letter symbols",
     input: "\\IA{x:\\angln} \\Ia**{x}",
-    expected: "\n    <span class=\"grid\" part=\"grid\">\n      <span class=\"script ul\" part=\"ul\"></span>\n      <span class=\"script ll\" part=\"ll\"></span>\n      <span class=\"principal\" part=\"principal\">\n        <span class=\"accent-wrap\"><span class=\"twolet\">(I<span class=\"twolet-second\">A</span>)</span></span>\n      </span>\n      <span class=\"script ur\" part=\"ur\"></span>\n      <span class=\"script lr\" part=\"lr\">x:<span class=\"angl\">n</span></span>\n    </span>\n   \n    <span class=\"grid\" part=\"grid\">\n      <span class=\"script ul\" part=\"ul\"></span>\n      <span class=\"script ll\" part=\"ll\"></span>\n      <span class=\"principal\" part=\"principal\">\n        <span class=\"accent-wrap\"><span class=\"twolet\">(I<span class=\"twolet-second\"><span class=\"accent-wrap\"><span class=\"accent-mark\">&uml;</span>a</span></span>)</span></span>\n      </span>\n      <span class=\"script ur\" part=\"ur\"></span>\n      <span class=\"script lr\" part=\"lr\">x</span>\n    </span>\n  ",
+    expected: `${GRID_OPEN}<span class="script ul" part="ul"></span><span class="script ll" part="ll"></span></span><span class="principal" part="principal"><span class="accent-wrap"><span class="twolet">(I<span class="twolet-second">A</span>)</span></span></span><span class="scripts right"><span class="script ur" part="ur"></span><span class="script lr" part="lr">x:<span class="angl">n</span></span></span></span> ${GRID_OPEN}<span class="script ul" part="ul"></span><span class="script ll" part="ll"></span></span><span class="principal" part="principal"><span class="accent-wrap"><span class="twolet">(I<span class="twolet-second"><span class="accent-wrap"><span class="accent-due"></span>a</span></span>)</span></span></span><span class="scripts right"><span class="script ur" part="ur"></span><span class="script lr" part="lr">x</span></span></span>`,
   },
   {
     family: "premium/reserve/paid-up",
     label: "prefixed symbols with and without the star",
     input: "\\premium*[t]{\\Ax{\\endowxn}} \\reserve[t]{\\Ax{x:\\angln}} \\paidup{\\Ax{x}}",
-    expected: "<span class=\"prefix-wrap\"><span class=\"prefix-char\">P</span>(\n    <span class=\"grid\" part=\"grid\">\n      <span class=\"script ul\" part=\"ul\"></span>\n      <span class=\"script ll\" part=\"ll\">t</span>\n      <span class=\"principal\" part=\"principal\">\n        <span class=\"accent-wrap\"><span class=\"accent-bar\"></span>\n    <span class=\"grid\" part=\"grid\">\n      <span class=\"script ul\" part=\"ul\"></span>\n      <span class=\"script ll\" part=\"ll\"></span>\n      <span class=\"principal\" part=\"principal\">\n        <span class=\"accent-wrap\">A</span>\n      </span>\n      <span class=\"script ur\" part=\"ur\"></span>\n      <span class=\"script lr\" part=\"lr\">x:<span class=\"angl\">n</span></span>\n    </span>\n  </span>\n      </span>\n      <span class=\"script ur\" part=\"ur\"></span>\n      <span class=\"script lr\" part=\"lr\"></span>\n    </span>\n  )</span> <span class=\"prefix-wrap\"><span class=\"prefix-char\">V</span>(\n    <span class=\"grid\" part=\"grid\">\n      <span class=\"script ul\" part=\"ul\"></span>\n      <span class=\"script ll\" part=\"ll\">t</span>\n      <span class=\"principal\" part=\"principal\">\n        <span class=\"accent-wrap\">\n    <span class=\"grid\" part=\"grid\">\n      <span class=\"script ul\" part=\"ul\"></span>\n      <span class=\"script ll\" part=\"ll\"></span>\n      <span class=\"principal\" part=\"principal\">\n        <span class=\"accent-wrap\">A</span>\n      </span>\n      <span class=\"script ur\" part=\"ur\"></span>\n      <span class=\"script lr\" part=\"lr\">x:<span class=\"angl\">n</span></span>\n    </span>\n  </span>\n      </span>\n      <span class=\"script ur\" part=\"ur\"></span>\n      <span class=\"script lr\" part=\"lr\"></span>\n    </span>\n  )</span> <span class=\"prefix-wrap\"><span class=\"prefix-char\">W</span>(\n    <span class=\"grid\" part=\"grid\">\n      <span class=\"script ul\" part=\"ul\"></span>\n      <span class=\"script ll\" part=\"ll\"></span>\n      <span class=\"principal\" part=\"principal\">\n        <span class=\"accent-wrap\">\n    <span class=\"grid\" part=\"grid\">\n      <span class=\"script ul\" part=\"ul\"></span>\n      <span class=\"script ll\" part=\"ll\"></span>\n      <span class=\"principal\" part=\"principal\">\n        <span class=\"accent-wrap\">A</span>\n      </span>\n      <span class=\"script ur\" part=\"ur\"></span>\n      <span class=\"script lr\" part=\"lr\">x</span>\n    </span>\n  </span>\n      </span>\n      <span class=\"script ur\" part=\"ur\"></span>\n      <span class=\"script lr\" part=\"lr\"></span>\n    </span>\n  )</span>",
+    expected: `<span class="prefix-wrap"><span class="prefix-char"><span class="accent-wrap"><span class="accent-bar"></span>P</span></span>(<span class="grid" part="grid"><span class="scripts left"><span class="script ul" part="ul"></span><span class="script ll" part="ll">t</span></span><span class="principal" part="principal"><span class="accent-wrap"><span class="grid" part="grid"><span class="scripts left"><span class="script ul" part="ul"></span><span class="script ll" part="ll"></span></span><span class="principal" part="principal"><span class="accent-wrap">A</span></span><span class="scripts right"><span class="script ur" part="ur"></span><span class="script lr" part="lr">x:<span class="angl">n</span></span></span></span></span></span><span class="scripts right"><span class="script ur" part="ur"></span><span class="script lr" part="lr"></span></span></span>)</span> <span class="prefix-wrap"><span class="prefix-char">V</span>(<span class="grid" part="grid"><span class="scripts left"><span class="script ul" part="ul"></span><span class="script ll" part="ll">t</span></span><span class="principal" part="principal"><span class="accent-wrap"><span class="grid" part="grid"><span class="scripts left"><span class="script ul" part="ul"></span><span class="script ll" part="ll"></span></span><span class="principal" part="principal"><span class="accent-wrap">A</span></span><span class="scripts right"><span class="script ur" part="ur"></span><span class="script lr" part="lr">x:<span class="angl">n</span></span></span></span></span></span><span class="scripts right"><span class="script ur" part="ur"></span><span class="script lr" part="lr"></span></span></span>)</span> <span class="prefix-wrap"><span class="prefix-char">W</span>(<span class="grid" part="grid"><span class="scripts left"><span class="script ul" part="ul"></span><span class="script ll" part="ll"></span></span><span class="principal" part="principal"><span class="accent-wrap"><span class="grid" part="grid"><span class="scripts left"><span class="script ul" part="ul"></span><span class="script ll" part="ll"></span></span><span class="principal" part="principal"><span class="accent-wrap">A</span></span><span class="scripts right"><span class="script ur" part="ur"></span><span class="script lr" part="lr">x</span></span></span></span></span><span class="scripts right"><span class="script ur" part="ur"></span><span class="script lr" part="lr"></span></span></span>)</span>`,
   },
 ];
 
@@ -83,6 +85,76 @@ test('escape: quotes cannot open a tag', () => {
   const html = renderTex('\\Ax{"onerror="}');
   assert.ok(html.includes('"onerror="'));
   assertOnlySpanTags(html);
+});
+
+// Every macro the README documents has to be recognised: the renderer's
+// fallback for an unknown command prints it back unchanged, so a documented
+// name that survives into the output is a reference the reader cannot use.
+const README = readFileSync(new URL('../README2.md', import.meta.url), 'utf8');
+const README_MACRO_SECTION = README.slice(
+  README.indexOf('## Supported LaTeX Macros'),
+  README.indexOf('## Styling & CSS Custom Properties'),
+);
+const DOCUMENTED_MACROS = [
+  ...new Set(
+    [...README_MACRO_SECTION.matchAll(/`([^`]+)`/g)].flatMap((span) =>
+      [...span[1].matchAll(/\\[A-Za-z]+/g)].map((match) => match[0].slice(1)),
+    ),
+  ),
+];
+
+test('README2: every documented macro is recognised by renderTex', () => {
+  assert.ok(
+    DOCUMENTED_MACROS.length >= 40,
+    `only ${DOCUMENTED_MACROS.length} macros found in README2.md; the macro tables moved?`,
+  );
+  for (const name of DOCUMENTED_MACROS) {
+    const html = renderTex(`\\${name}`);
+    assert.equal(
+      html.includes(`\\${name}`),
+      false,
+      `\\${name} is documented but printed back verbatim`,
+    );
+    assert.ok(html.includes('<span'), `\\${name} rendered no markup: ${html}`);
+  }
+});
+
+// The annuity-due diaeresis is drawn, not taken from the spacing diaeresis
+// glyph: the spacing mark floats at its own height and cannot be centred on
+// the letter it belongs to.
+test('accent: a due symbol draws its dots instead of the spacing diaeresis', () => {
+  for (const input of ['\\ax**{x}', '\\sx**{x}', '\\Ia**{x}', '\\Da**{x:\\angln}']) {
+    const html = renderTex(input);
+    assert.equal(html.includes('&uml;'), false, `${input} still uses &uml;`);
+    assert.ok(html.includes('<span class="accent-due"></span>'), `${input} draws no dots`);
+  }
+  assert.equal(renderTex('\\ax*{x}').includes('accent-due'), false, 'the continuous bar is not a due accent');
+});
+
+// One scale, one baseline: x, the colon, n and the angle all sit inside the
+// single .script.lr cell, so nothing is resized or shifted on its own.
+test('status: the whole lower-right status is one scaling unit', () => {
+  const html = renderTex('\\ax**{x:\\angln}');
+  const lr = html.match(/<span class="script lr" part="lr">([\s\S]*?)<\/span><\/span>$/);
+  assert.ok(lr, 'no lower-right cell in the output');
+  assert.ok(lr[1].includes('x:'), 'the status is not in the lower-right cell');
+  assert.ok(lr[1].includes('<span class="angl">n</span>'), 'the angle is not inside the status cell');
+  assert.equal((html.match(/class="script lr"/g) ?? []).length, 1);
+});
+
+test('precedence: 1 stays over x for term insurance and over the duration for pure endowment', () => {
+  const term = renderTex('\\Ax{\\termxn}');
+  assert.ok(
+    term.includes(`<span class="preced-wrap"><span class="preced-num">1</span><span>x</span></span>:`),
+    `term insurance must stack 1 over x: ${term}`,
+  );
+
+  const pure = renderTex('\\Ax{\\pureendowxn}');
+  assert.ok(
+    pure.includes(`<span class="preced-wrap"><span class="preced-num">1</span><span class="angl">n</span></span>`),
+    `pure endowment must stack 1 over the duration: ${pure}`,
+  );
+  assert.equal(pure.includes('preced-num">1</span><span>x</span>'), false);
 });
 
 const MALFORMED = ['\\Ax{', '}}}{{{', '\\', '\\unknown{a}', '', '\\Ax['];

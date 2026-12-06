@@ -42,7 +42,7 @@ export class ActTwoLet extends BaseActuarialElement {
     const accent = this.getAttribute('accent') || '';
     let secondHtml = second;
     if (accent === 'bar') secondHtml = `<span class="accent-wrap"><span class="accent-bar"></span>${second}</span>`;
-    if (accent === 'due') secondHtml = `<span class="accent-wrap"><span class="accent-mark">&uml;</span>${second}</span>`;
+    if (accent === 'due') secondHtml = `<span class="accent-wrap"><span class="accent-due"></span>${second}</span>`;
     this.shadowRoot.innerHTML = `<span class="twolet">(${first}<span class="twolet-second">${secondHtml}</span>)</span>`;
   }
 }
@@ -65,25 +65,19 @@ export class ActSymb extends BaseActuarialElement {
   render() {
     const { principal, ul, ll, ur, lr, accent, prefix } = this.getConfig();
     let accentHtml = '';
-    if (accent === 'due') accentHtml = `<span class="accent-mark">&uml;</span>`;
+    if (accent === 'due') accentHtml = `<span class="accent-due"></span>`;
     else if (accent === 'bar') accentHtml = `<span class="accent-bar"></span>`;
-    else if (accent === 'tilde') accentHtml = `<span class="accent-mark">&tilde;</span>`;
+    else if (accent === 'tilde') accentHtml = `<span class="accent-mark accent-tilde">&tilde;</span>`;
     else if (accent === 'ring') accentHtml = `<span class="accent-ring">&deg;</span>`;
 
-    const core = `
-      <span class="grid" part="grid">
-        <span class="script ul" part="ul">${renderTex(ul)}</span>
-        <span class="script ll" part="ll">${renderTex(ll)}</span>
-        <span class="principal" part="principal">
-          <span class="accent-wrap">${accentHtml}${renderTex(principal)}</span>
-        </span>
-        <span class="script ur" part="ur">${renderTex(ur)}</span>
-        <span class="script lr" part="lr">${renderTex(lr)}</span>
-      </span>
-    `;
+    const core = `<span class="grid" part="grid"><span class="scripts left"><span class="script ul" part="ul">${renderTex(ul)}</span><span class="script ll" part="ll">${renderTex(ll)}</span></span><span class="principal" part="principal"><span class="accent-wrap">${prefix ? '' : accentHtml}${renderTex(principal)}</span></span><span class="scripts right"><span class="script ur" part="ur">${renderTex(ur)}</span><span class="script lr" part="lr">${renderTex(lr)}</span></span></span>`;
 
+    // A star on a prefixed symbol accents the prefix letter, not the benefit.
+    const prefixChar = accent
+      ? `<span class="accent-wrap">${accentHtml}${renderTex(prefix)}</span>`
+      : renderTex(prefix);
     this.shadowRoot.innerHTML = prefix
-      ? `<span class="prefix-wrap"><span class="prefix-char">${renderTex(prefix)}</span>(${core})</span>`
+      ? `<span class="prefix-wrap"><span class="prefix-char">${prefixChar}</span>(${core})</span>`
       : core;
   }
 }

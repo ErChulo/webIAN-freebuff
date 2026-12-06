@@ -53,25 +53,22 @@ function readStars(str, pos) {
 
 function renderSymbolGrid({ prefix = '', ul = '', ll = '', principal = '', ur = '', lr = '', accent = '' }, depth) {
   let accentHtml = '';
-  if (accent === 'due') accentHtml = `<span class="accent-mark">&uml;</span>`;
+  if (accent === 'due') accentHtml = `<span class="accent-due"></span>`;
   else if (accent === 'bar') accentHtml = `<span class="accent-bar"></span>`;
-  else if (accent === 'tilde') accentHtml = `<span class="accent-mark">&tilde;</span>`;
+  else if (accent === 'tilde') accentHtml = `<span class="accent-mark accent-tilde">&tilde;</span>`;
   else if (accent === 'ring') accentHtml = `<span class="accent-ring">&deg;</span>`;
 
-  const core = `
-    <span class="grid" part="grid">
-      <span class="script ul" part="ul">${render(ul, depth + 1)}</span>
-      <span class="script ll" part="ll">${render(ll, depth + 1)}</span>
-      <span class="principal" part="principal">
-        <span class="accent-wrap">${accentHtml}${principal}</span>
-      </span>
-      <span class="script ur" part="ur">${render(ur, depth + 1)}</span>
-      <span class="script lr" part="lr">${render(lr, depth + 1)}</span>
-    </span>
-  `;
+  // No whitespace between the three inline-level cells: a text node there
+  // would be laid out as a space and push the corners off the principal.
+  const core = `<span class="grid" part="grid"><span class="scripts left"><span class="script ul" part="ul">${render(ul, depth + 1)}</span><span class="script ll" part="ll">${render(ll, depth + 1)}</span></span><span class="principal" part="principal"><span class="accent-wrap">${prefix ? '' : accentHtml}${principal}</span></span><span class="scripts right"><span class="script ur" part="ur">${render(ur, depth + 1)}</span><span class="script lr" part="lr">${render(lr, depth + 1)}</span></span></span>`;
 
   if (prefix) {
-    return `<span class="prefix-wrap"><span class="prefix-char">${render(prefix, depth + 1)}</span>(${core})</span>`;
+    // A star on a prefixed symbol accents the prefix letter (P̄, V̄, W̄), not the
+    // benefit it wraps.
+    const prefixChar = accentHtml
+      ? `<span class="accent-wrap">${accentHtml}${render(prefix, depth + 1)}</span>`
+      : render(prefix, depth + 1);
+    return `<span class="prefix-wrap"><span class="prefix-char">${prefixChar}</span>(${core})</span>`;
   }
   return core;
 }
@@ -304,7 +301,7 @@ function render(input, depth) {
 
       let secondHtml = spec.second;
       if (accent === 'bar') secondHtml = `<span class="accent-wrap"><span class="accent-bar"></span>${spec.second}</span>`;
-      if (accent === 'due') secondHtml = `<span class="accent-wrap"><span class="accent-mark">&uml;</span>${spec.second}</span>`;
+      if (accent === 'due') secondHtml = `<span class="accent-wrap"><span class="accent-due"></span>${spec.second}</span>`;
 
       const twoLetHtml = `<span class="twolet">(${spec.first}<span class="twolet-second">${secondHtml}</span>)</span>`;
       out += renderSymbolGrid({

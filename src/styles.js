@@ -10,37 +10,59 @@ sheet.replaceSync(`
     white-space: nowrap;
     --act-script-scale: 0.68;
     --act-script-gap: 0.04em;
+    /* Corner-script baselines, in em of the principal symbol. TeX raises a
+       superscript 0.36em and drops a subscript 0.15em below the baseline. */
+    --act-script-rise: 0.36;
+    --act-status-drop: 0.15;
+    /* Room kept above and below the symbol so inline text never collides. */
     --act-row-offset: 0.36em;
     --act-stroke: max(1px, 0.065em);
     --act-twolet-kern: -0.07em;
   }
 
-  /* 4-corner script grid (\actsymb) */
+  /* 4-corner script layout. The corners and the principal share one line, so
+     every one of them takes its baseline from the same place. */
   .grid {
-    display: inline-grid;
-    grid-template-columns: auto auto auto;
-    grid-template-rows: var(--act-row-offset) auto var(--act-row-offset);
-    align-items: baseline;
-  }
-
-  .principal {
-    grid-column: 2;
-    grid-row: 1 / 4;
-    align-self: baseline;
-    padding: 0 var(--act-script-gap);
-  }
-
-  .script {
-    font-size: var(--act-script-scale);
+    display: inline-block;
+    padding: var(--act-row-offset) 0;
     line-height: 1;
   }
 
-  .ul { grid-column: 1; grid-row: 1; text-align: right; align-self: end; }
-  .ll { grid-column: 1; grid-row: 3; text-align: right; align-self: start; }
-  .ur { grid-column: 3; grid-row: 1; text-align: left;  align-self: end; }
-  .lr { grid-column: 3; grid-row: 3; text-align: left;  align-self: start; }
+  /* A column of scripts. Its baseline is the baseline of its last line box -
+     the lower script - and the shift below is a pure baseline offset, so the
+     status lands just under the principal's baseline in every typeface. */
+  .scripts {
+    display: inline-block;
+    vertical-align: calc(-1 * var(--act-status-drop) * 1em);
+  }
+  .scripts.left { text-align: right; }
+  .scripts.right { text-align: left; }
 
-  /* Extended \actsymb prefix for \premium, \reserve, \paidup */
+  /* Corner scripts are scaled exactly once, as a unit: a status keeps its
+     letters, its colon and its actuarial angle at this one size. */
+  .script {
+    display: block;
+    font-size: calc(var(--act-script-scale) * 1em);
+    line-height: 1;
+  }
+
+  /* The upper script is lifted until its own baseline is --act-script-rise
+     above the principal's: the margin is the distance wanted between the two
+     baselines minus the line box the scripts already occupy. */
+  .script.ul,
+  .script.ur {
+    margin-bottom: calc(
+      (var(--act-script-rise) + var(--act-status-drop)) / var(--act-script-scale) * 1em - 1em
+    );
+  }
+
+  .principal {
+    display: inline-block;
+    vertical-align: baseline;
+    padding: 0 var(--act-script-gap);
+  }
+
+  /* Extended \\actsymb prefix for \\premium, \\reserve, \\paidup */
   .prefix-wrap {
     display: inline-flex;
     align-items: baseline;
@@ -49,7 +71,7 @@ sheet.replaceSync(`
     margin-right: 0.03em;
   }
 
-  /* Two-letter symbols \twoletsymb e.g. (IA), (DA) */
+  /* Two-letter symbols \\twoletsymb e.g. (IA), (DA) */
   .twolet {
     display: inline-flex;
     align-items: baseline;
@@ -58,48 +80,66 @@ sheet.replaceSync(`
     margin-left: var(--act-twolet-kern);
   }
 
-  /* Actuarial Angle (\angl) */
+  /* Actuarial Angle (\\angl): the bar sits on the cap line and the right
+     stroke stops at the baseline, so the box is exactly cap height tall and
+     its own baseline is the bottom edge. */
   .angl {
     display: inline-block;
+    box-sizing: border-box;
+    height: 0.69em;
+    line-height: 0.69em;
+    vertical-align: baseline;
     border-top: var(--act-stroke) solid currentColor;
     border-right: var(--act-stroke) solid currentColor;
-    padding: 0.08em 0.14em 0 0.05em;
+    padding: 0 0.14em 0 0.04em;
     margin-left: 0.04em;
-    line-height: 0.92;
   }
 
-  /* Joint status roof (\overanglebracket / \group) */
+  /* Joint status roof (\\overanglebracket / \\group) */
   .roof {
     display: inline-block;
+    box-sizing: border-box;
+    height: 0.69em;
+    line-height: 0.69em;
+    vertical-align: baseline;
     border-top: var(--act-stroke) solid currentColor;
     border-left: var(--act-stroke) solid currentColor;
     border-right: var(--act-stroke) solid currentColor;
-    padding: 0.08em 0.08em 0 0.08em;
-    line-height: 0.92;
+    padding: 0 0.08em;
   }
 
-  /* Joint overline (\joint) */
+  /* Joint overline (\\joint) */
   .overline {
     display: inline-block;
+    box-sizing: border-box;
+    height: 0.69em;
+    line-height: 0.69em;
+    vertical-align: baseline;
     border-top: var(--act-stroke) solid currentColor;
-    padding-top: 0.06em;
-    line-height: 0.94;
   }
 
-  /* Precedence Stacking (\nthtop / \nthbottom) */
+  /* Precedence Stacking (\\nthtop / \\nthbottom): the status keeps its own
+     baseline and the number hangs above or below it, so a stacked status
+     stays on the line instead of dropping half a line. */
   .preced-wrap {
-    display: inline-flex;
-    flex-direction: column;
-    align-items: center;
+    display: inline-block;
+    position: relative;
     vertical-align: baseline;
-    line-height: 0.85;
+    line-height: 1;
   }
   .preced-num {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
     font-size: 0.72em;
-    line-height: 0.9;
+    line-height: 1;
+    white-space: nowrap;
   }
+  .preced-wrap > .preced-num:first-child { bottom: 100%; }
+  .preced-wrap > .preced-num:last-child { top: 100%; }
 
-  /* Top accents (due ¨, continuous ¯, paid-up ~, ring °) */
+  /* Top accents (continuous bar, paid-up tilde, ring). Each glyph has its own
+     ink height, so each one is offset to land just above the cap line. */
   .accent-wrap {
     position: relative;
     display: inline-block;
@@ -108,16 +148,16 @@ sheet.replaceSync(`
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
-    bottom: 0.72em;
     font-size: 0.85em;
     line-height: 1;
     pointer-events: none;
   }
+  .accent-tilde { bottom: 0.47em; }
   .accent-ring {
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
-    bottom: 0.74em;
+    bottom: 0.28em;
     font-size: 0.78em;
     line-height: 1;
     pointer-events: none;
@@ -126,8 +166,36 @@ sheet.replaceSync(`
     position: absolute;
     left: 0.02em;
     right: 0.02em;
-    bottom: 0.78em;
+    bottom: 0.89em;
     border-top: var(--act-stroke) solid currentColor;
     pointer-events: none;
   }
+
+  /* Annuity-due diaeresis (\\ax**). The two dots are drawn instead of taking
+     the spacing diaeresis glyph: the letter keeps its own baseline, the dots
+     are centred on the letter itself and their gap above the x-height is
+     fixed, so they stay attached in any typeface and at any size. The empty
+     inline-block is zero-sized and takes no room; raised by 1ex plus the gap,
+     its bottom edge is exactly where the dots belong. */
+  .accent-due {
+    position: relative;
+    display: inline-block;
+    width: 0;
+    height: 0;
+    left: 50%;
+    vertical-align: calc(1ex + 0.09em);
+    pointer-events: none;
+  }
+  .accent-due::before,
+  .accent-due::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    width: 0.09em;
+    height: 0.09em;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .accent-due::before { right: 50%; margin-right: 0.05em; }
+  .accent-due::after { left: 50%; margin-left: 0.05em; }
 `);

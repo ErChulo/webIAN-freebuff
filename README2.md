@@ -302,17 +302,24 @@ All components inherit `font-family`, `font-size`, and `color` from their surrou
 
 | CSS Variable | Default | Description |
 | :--- | :--- | :--- |
-| `--act-script-scale` | `0.68` | Font size multiplier for corner scripts (`ul`, `ll`, `ur`, `lr`). |
+| `--act-script-scale` | `0.68` | Font size multiplier for corner scripts (`ul`, `ll`, `ur`, `lr`). The lower-right status is scaled once, as a unit: its letters, colon and actuarial angle share the size. |
 | `--act-script-gap` | `0.04em` | Horizontal padding between the principal symbol and corner scripts. |
-| `--act-row-offset` | `0.36em` | Vertical height of the upper and lower script rows in the grid. |
+| `--act-script-rise` | `0.36` | Baseline of the upper scripts, in em above the principal's baseline. |
+| `--act-status-drop` | `0.15` | Baseline of the lower scripts, in em below the principal's baseline. |
+| `--act-row-offset` | `0.36em` | Vertical clearance kept above and below the symbol so the corner scripts never collide with surrounding lines. |
 | `--act-stroke` | `max(1px, 0.065em)` | Line thickness for actuarial angles, roofs, overlines, and continuous bars. |
 | `--act-twolet-kern` | `-0.07em` | Horizontal kerning between letters inside `\twoletsymb` (e.g., `(IA)`). |
+
+Corner scripts sit inside the symbol's own box, so a symbol is taller than a line of text: with
+the default clearance the box is about `1.85em`, against roughly `1.38em` for a plain text line,
+and a line that contains a symbol is spaced accordingly. `--act-row-offset` is that clearance —
+set it to `0em` to give the symbol only the height of its scripts.
 
 ### Shadow Parts
 
 `<act-symb>` and all shorthand elements expose CSS `::part()` selectors for direct styling:
 
-- `::part(grid)` — The outer `inline-grid` container
+- `::part(grid)` — The container that holds the principal symbol and its corner scripts
 - `::part(principal)` — The central principal symbol cell
 - `::part(ul)` — Upper-left script cell
 - `::part(ll)` — Lower-left script cell
