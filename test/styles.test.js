@@ -165,7 +165,7 @@ test('corners: the prefix stack hangs below a status, on the script rise', () =>
 test('precedence: an index over an actuarial angle clears the top rule', () => {
   const over = css.match(/\.preced-wrap:has\(\.angl\) > \.preced-num:first-child\s*\{([^}]*)\}/);
   assert.ok(over, 'index-over-angle rule missing');
-  assert.match(over[1], /bottom:\s*calc\(100% \+ 0\.17em\)/);
+  assert.match(over[1], /bottom:\s*calc\(100% \+ 0\.28em\)/);
   const onIt = css.match(/\.preced-wrap:has\(> \.angl\) > \.preced-num:first-child\s*\{([^}]*)\}/);
   assert.ok(onIt, 'index sitting on the angle rule missing');
   assert.match(onIt[1], /bottom:\s*calc\(100% \+ 0\.229em\)/,

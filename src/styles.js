@@ -342,10 +342,11 @@ export const css = `
      \\group. */
   .preced-wrap > .preced-num:first-child { bottom: calc(100% - 0.01em); }
   .preced-wrap > .preced-num:last-child { top: 100%; }
-  /* Over an actuarial angle the index clears the bracket's top rule instead of
-     resting on it, and at 0.75 it sat 0.14em below the typeset's, so the tuck
-     becomes a lift. Re-measured on \\pureendow. */
-  .preced-wrap:has(.angl) > .preced-num:first-child { bottom: calc(100% + 0.17em); }
+  /* A number over a status that itself carries the angle (\\nthtop{1}{\\angln},
+     the manual's x:\\nthtop{1}{\\angln}): the wrap's top is the status line box,
+     a bracket higher than the text ascent, so the tuck becomes a lift. 0.28em
+     puts the number within 0.001em of the manual's top. */
+  .preced-wrap:has(.angl) > .preced-num:first-child { bottom: calc(100% + 0.28em); }
   /* When the number sits on the angle itself the wrap's top is the angle's
      box, a bracket clearance taller than the text ascent: 0.054em of extra
      lift at the old size became 0.229em at 0.75 (measured on \\pureendowxn). */

@@ -25,7 +25,7 @@ the constructs whose rendering differed visibly were fixed.
   is cropped to the notation: the mark is page furniture in the upright text face, not part of the
   symbol.
 
-The sheet carries 47 rows: the 45 measured against the manual above, and two measured against a
+The sheet carries 48 rows: the 46 measured against the manual above, and two measured against a
 **local typeset** — `\anglk` and `\ax{\angl{k}}` — because the manual sets the angle over `K` and
 `T` but never over an ascender. `extract.py` skips a row whose `refsource` is not `pdf`;
 `make-ref.py` cuts its crop out of `angle-tail.tex` at the same em, band and padding as the manual's
@@ -43,7 +43,7 @@ enclosed letter left at status height its bottom would read −0.20 em instead o
 the 0.334 em drop in the stylesheet came from, so a row measured against it can catch a layout
 mistake — an inline angle taking a status drop, a bracket in the wrong place, a rule that no longer
 clears the letter — but it cannot confirm the constants themselves, and the −0.01 em it leaves on the
-bottom is the Pazo-against-Computer-Modern difference the capital row has too. The manual's 45 rows
+bottom is the Pazo-against-Computer-Modern difference the capital row has too. The manual's 46 rows
 remain the only independent comparison, which is why these two sit outside the tables below.
 
 The side-by-side layout is in `test/visual/screenshots/pdf-deltas.png`. Four narrower sheets use
@@ -126,12 +126,15 @@ a second letter and the frequency as part of the status:
 Measured, the index loses about 0.155 em of ink height against the typeset's, so a display whose
 tallest ink is the index drops with it if the old tuck is kept: at 0.75 with the script-size tuck the
 six index rows read −0.10 to −0.15 em and crowded the angle in the pure-endowment rows. The tuck is
-re-derived for the smaller digit — 0.01 em below the wrap top, against 0.19 em at script size, and a
-lift of 0.17 em over an angle, 0.229 em when the number sits on the angle itself. With those, the six
-rows come back inside 0.02 em of the typeset (`\term` −0.02, `\termxn` −0.01, `\nthtop` −0.01,
-`\group` −0.02, `\pureendow` −0.02, `\pureendowxn` −0.02 in Δtop; Δbottom −0.01 to −0.04) and leave
-the over-0.05 table, with `\DA` — whose status carries the index — leaving with them: the mark is
-smaller than the PDF's, its place is the PDF's.
+re-derived for the smaller digit — 0.01 em below the wrap top, against 0.19 em at script size, 0.28 em
+of lift when the status itself carries the angle, and 0.229 em when the number sits on the angle
+itself. Each of those is measured: the six original rows, `\actsymb{A}{x:\nthtop{1}{\angln}}` for the
+nested-angle case (the manual's own display, and the only row that reaches that rule), and
+`\pureendowxn` for the one on the angle. With those, the seven rows come back inside 0.03 em of the
+typeset (`\term` −0.02, `\termxn` −0.01, `\nthtop` −0.01, `\nthtopangle` 0.00, `\group` −0.02,
+`\pureendow` −0.02, `\pureendowxn` −0.02 in Δtop; Δbottom −0.01 to −0.04) and leave the over-0.05
+table, with `\DA` — whose status carries the index — leaving with them: the mark is smaller than the
+PDF's, its place is the PDF's.
 
 The frequency rows still displace the top because the `(m)` was their tallest ink: `\ax**` and
 `\aringx` (ring) −0.10. In `\DmA` and `\ImA` the `(m)` rides inside the parenthesis, so the
@@ -182,6 +185,7 @@ the calligraphic letters come from whichever math face the platform ships.
 | `\Is` | `\Is{x}` | +0.75 | +0.71 | −0.03 | −0.10 |
 | `\twoletsymb` | `\twoletsymb{\bar{D}}{\bar{A}}` | +0.79 | +0.83 | +0.04 | −0.09 |
 | `\nthtop` | `\actsymb{A}{\nthtop{1}{x}:\angln}` | +0.89 | +0.88 | −0.01 | −0.02 |
+| `\nthtop` | `\actsymb{A}{x:\nthtop{1}{\angln}}` | +1.02 | +1.02 | 0.00 | −0.02 |
 | `\nthbottom` | `\actsymb{A}{\nthtop{3}{x}\nthbottom{1}{y}\nthbottom{2}{z}}` | — | — | — | — |
 | `\angl` | `\ax{\angl{K}}` | +0.48 | +0.55 | +0.06 | 0.00 |
 | `\joint` | `\Ax{\joint{xy}}` | +0.71 | +0.71 | +0.01 | −0.05 |
