@@ -13,7 +13,7 @@ const GOLDEN = [
     family: "core",
     label: "four-corner grid with optional arguments",
     input: "\\actsymb[t][2]{A}{x:\\angln}[(m)]",
-    expected: `<span class="grid" part="grid"><span class="scripts left stacked"><span class="script ul" part="ul">2</span><span class="script ll" part="ll">t</span></span><span class="principal" part="principal"><span class="accent-wrap">A</span></span><span class="scripts right stacked"><span class="script ur" part="ur">(m)</span><span class="script lr" part="lr">x:<span class="angl">n</span></span></span></span>`,
+    expected: `<span class="grid" part="grid"><span class="scripts left stacked"><span class="script ul" part="ul">2</span><span class="script ll" part="ll">t</span></span><span class="principal" part="principal"><span class="accent-wrap">A</span></span><span class="scripts right stacked"><span class="script ur" part="ur"><span class="freq">(m)</span></span><span class="script lr" part="lr">x:<span class="angl">n</span></span></span></span>`,
   },
   {
     family: "angles",
@@ -81,6 +81,12 @@ test('corners: only a corner holding both scripts is stacked', () => {
 
   const right = renderTex('\\actsymb[t]{A}{x}[(m)]');
   assert.match(right, /class="scripts right stacked"/, 'both right scripts stack');
+  // The frequency is marked one step down; a plain upper script is not.
+  assert.match(right, /<span class="freq">\(m\)<\/span>/, 'the (m) frequency is marked');
+  assert.match(renderTex('\\actsymb{A}{x}[(12)]'), /<span class="freq">\(12\)<\/span>/,
+    'any parenthesised frequency is marked');
+  assert.doesNotMatch(renderTex('\\actsymb{A}{x}[1]'), /class="freq"/,
+    'a bare upper script stays at the corner size');
   assert.doesNotMatch(right, /scripts left stacked/,
     'a lone left script stays at the ordinary rise');
 });

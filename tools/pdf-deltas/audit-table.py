@@ -124,7 +124,9 @@ def main():
             problems.append(f"over 0.05 em {name}: pair {c[4]} → {pair(row)}")
         if not c[5]:
             problems.append(f"over 0.05 em {name}: no cause")
-        if c[6] not in ("face metric", "**open**"):
+        # "design step" is the third class: a size we chose, one step below the
+        # typeset's, recorded in the row rather than tuned away.
+        if c[6] not in ("face metric", "design step", "**open**"):
             problems.append(f"over 0.05 em {name}: status {c[6]}")
     print(f"rows over 0.05 em: {len(over)} in metrics, {len(listed)} in the table")
 

@@ -11,6 +11,10 @@ export const css = `
     line-height: 1;
     white-space: nowrap;
     --act-script-scale: 0.68;
+    /* The frequency (m) and the precedence numbers are set a step below what
+       they sit on, as the manual's scriptscript style sets them. */
+    --act-freq-scale: 0.85;
+    --act-preced-scale: 0.85;
     --act-script-gap: 0.04em;
     /* Corner-script baselines, in em of the principal symbol. TeX raises a
        superscript 0.36em and drops a subscript 0.15em below the baseline. */
@@ -124,7 +128,13 @@ export const css = `
   .twolet-sup {
     position: relative;
     top: calc(-1 * var(--act-script-rise) / var(--act-script-scale) * 1em);
-    font-size: calc(var(--act-script-scale) * 1em);
+    font-size: calc(var(--act-script-scale) * var(--act-freq-scale) * 1em);
+    line-height: 1;
+  }
+  /* The payment frequency [(m)]: one step below the corner script that holds
+     it, so it reads as an index instead of as part of the status. */
+  .freq {
+    font-size: calc(var(--act-freq-scale) * 1em);
     line-height: 1;
   }
 
@@ -309,12 +319,13 @@ export const css = `
     line-height: 1;
   }
   /* TeX sets a precedence number in the same \scriptstyle as the status it
-     sits on, so it inherits the script size instead of shrinking again. */
+     sits on; --act-preced-scale keeps it a deliberate optical step below that
+     status, so the index reads as a marker rather than as a second letter. */
   .preced-num {
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
-    font-size: 1em;
+    font-size: calc(var(--act-preced-scale) * 1em);
     line-height: 1;
     white-space: nowrap;
   }

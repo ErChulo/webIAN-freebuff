@@ -394,6 +394,8 @@ All components inherit `font-family`, `font-size`, and `color` from their surrou
 | CSS Variable | Fallback | Description |
 | :--- | :--- | :--- |
 | `--act-script-scale` | `0.68` | Font size multiplier for corner scripts (`ul`, `ll`, `ur`, `lr`). The lower-right status is scaled once, as a unit: its letters, colon and actuarial angle share the size. |
+| `--act-freq-scale` | `0.85` | Font size multiplier for the payment-frequency mark `(m)`, relative to the upper script that holds it. |
+| `--act-preced-scale` | `0.85` | Font size multiplier for a precedence number (`\nthtop`, `\nthbottom`, `\firsttop`…), relative to the status it sits on. |
 | `--act-script-gap` | `0.04em` | Horizontal padding between the principal symbol and corner scripts. |
 | `--act-script-rise` | `0.36` | Baseline of the upper scripts, in em above the principal's baseline. |
 | `--act-status-drop` | `0.15` | Baseline of the lower scripts, in em below the principal's baseline. |

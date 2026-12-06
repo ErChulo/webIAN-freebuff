@@ -67,7 +67,7 @@ delta over 0.05 em is not listed here: those are recorded separately, under
 | `\anglk` and every angle over an ascender (`k`, `d`, `b`…) | the rule clears the ascender, which in a text face stands above the cap height | the rule sat at the x-height and cut through the `k`: `\anglk` emitted a bare `.angl`, and `k` is not a capital | the element measures the face's ascender ink as `--act-asc` and the rule takes the `asc` variant (`.angl.asc`) |
 | `\group{xy}` rule | the bar hugs the letters: measured on the PDF, it runs 0.15 script-em past the leftmost ink and 0.08 past the right, with the legs hanging from its ends | the bar sat 0.18em wider than its box on each side, and the legs started inside it, so it read as a long rule with two ticks | `.roof` padding is 0.10em and `.roof-leg` offsets are 0, so the bar ends where its legs begin |
 | upper-right script stacked on a lower-right script | the superscript is lifted clear of the subscript (TeXbook appendix G, rule 18): `(m)`'s baseline sits **0.54 em** above the principal's, measured on pp. 5 and 14 | every superscript used 0.36 em, so `(m)` overlapped the status and sat 0.18 em too low | `.scripts.stacked` raises the upper script of a corner that holds both to 0.54 em |
-| precedence numbers (`\nthtop`, `\itop`, `\firsttop`, `\term`, `\pureendow`) | the number is set in the same `\scriptstyle` as the status, and its baseline is 0.39 em above the principal's | the number was shrunk again to 0.72 of the script size and hung too low over the status | `.preced-num` inherits the script size; the top offset was retuned (0.19 em below the wrap top) |
+| precedence numbers (`\nthtop`, `\itop`, `\firsttop`, `\term`, `\pureendow`) | the number is set in the same `\scriptstyle` as the status, and its baseline is 0.39 em above the principal's | the number was shrunk again to 0.72 of the script size and hung too low over the status | `.preced-num` is `--act-preced-scale` (0.85) of the status size, a deliberate step below it; the top offset stays 0.19 em below the wrap top |
 | `\ImA`, `\DmA` `(m)` index | raised above the first letter, `(I(m)Ā)` | the index sat on the baseline at nearly full size: the pair is a flex row, where `vertical-align` has no effect | `.twolet-sup` is lifted with `position: relative; top:` |
 | tail of the angle over an ascender (`.angl.asc`) | the tail is the depth of a `\mathstrut` in the angle's own math style — `actuarialangle.sty` sets `\setbox\z@\hbox{$#1\mathstrut$}` and draws `\vrule … \@depth\dp\z@` — so it does not depend on the letter it encloses: a local typeset measures 0.261 em of the style em for `n`, `k` and `K` alike | the ascender case fell back on the x-height tail because it had no rule of its own, so the value held by accident | `.angl.asc::after` states the measured tail (0.26 em of the style em, 0.177 em of the text em) instead of leaving the case to inheritance. The manual never sets an angle over an ascender, so the reference is a local typeset, [`tools/pdf-deltas/angle-tail.tex`](../tools/pdf-deltas/angle-tail.tex), checked against the manual's own `\angl{n}` and `\angl{K}` before its number was used |
 | `\paidup*[k][h]{…}` | `h` above `k` on the prefix letter: `_k^h W(Ā x)` | the two left scripts were set inside the parentheses and on one baseline, so only `k` read: the prefix cell took its `stacked` class from the *upper-right* script, which a prefix never has | the prefix cell is stacked when it carries both left scripts, lifted by the 0.54 em the status corner uses |
@@ -110,6 +110,25 @@ ascender the remaining 0.184 em and the same stroke hangs from it. The drop is a
 scripted angle: an inline `\anglk` sits on the line it is set on, and the sheet's new `\anglk` row
 measures that case — the browser's foot comes back at 0.26 em against the typeset's 0.261.
 
+## Script marks set a step down
+
+The manual sets a precedence number with `\mathpalette`, i.e. in the same `\scriptstyle` as the
+status under it, and sets the payment frequency `[(m)]` one style below its corner. The browser keeps
+that relation but pushes both a further step down, because at the manual's sizes the number reads as
+a second letter and the frequency as part of the status:
+
+- `--act-preced-scale: 0.85` — a precedence number is 0.85 of the status it sits on, upper and lower
+  indices alike (`\nthtop`, `\nthbottom`, the `\firsttop` family, `\itop`, and the `1` that `\term`
+  and `\pureendow` insert).
+- `--act-freq-scale: 0.85` — the `(m)` is 0.85 of the corner script that holds it, including the
+  `(m)` that `.twolet-sup` raises over `\ImA` and `\DmA`.
+
+Measured, the smaller mark loses about 0.062 em of ink height, so a display whose tallest ink is the
+index drops by that much: `\term` −0.07, `\termxn` −0.06, `\pureendow` and `\pureendowxn` −0.09,
+`\nthtop` −0.06 and `\group` −0.07 in Δtop, all six now in the over-0.05 table. The frequency rows
+move further because the `(m)` was their topmost ink: `\ax**` and `\aringx` (ring) −0.10, `\DmA`
+and `\ImA` −0.17. None of these is retuned; the smaller size is the point.
+
 ## Measured deltas after the fixes
 
 `top` is the tallest ink above the baseline, `bottom` the lowest below it, both in em; `Δ` is the
@@ -122,9 +141,9 @@ the calligraphic letters come from whichever math face the platform ships.
 | `\Ax` | `\Ax{x:\angln}` | +0.70 | +0.71 | +0.02 | −0.02 |
 | `\ax` | `\ax{x:\angln}` | +0.49 | +0.55 | +0.06 | −0.01 |
 | `\dx` | `\dx[n]{x}` | +0.74 | +0.76 | +0.02 | −0.01 |
-| `\Dx` | `\Dx[n]{x}` | +0.72 | +0.72 | +0.00 | −0.01 |
+| `\Dx` | `\Dx[n]{x}` | +0.72 | +0.72 | 0.00 | −0.01 |
 | `\Ex` | `\Ex[n]{x}` | +0.70 | +0.71 | +0.02 | −0.01 |
-| `\lx` | `\lx{x}` | +0.71 | +0.70 | −0.00 | −0.01 |
+| `\lx` | `\lx{x}` | +0.71 | +0.70 | 0.00 | −0.01 |
 | `\Lx` | `\Lx{x}` | +0.72 | +0.69 | −0.03 | −0.01 |
 | `\px` | `\px[t]{x}` | +0.48 | +0.55 | +0.06 | −0.04 |
 | `\qx` | `\qx[t]{x}` | +0.49 | +0.55 | +0.06 | −0.03 |
@@ -135,33 +154,33 @@ the calligraphic letters come from whichever math face the platform ships.
 | `\premium` | `\premium[t]{\Ax*{x}}` | +0.80 | +0.83 | +0.04 | −0.10 |
 | `\reserve` | `\reserve[t]{\ax**{x}}` | +0.74 | +0.71 | −0.03 | −0.10 |
 | `\paidup` | `\paidup[k]{\Ax*{x}}` | +0.80 | +0.83 | +0.04 | −0.10 |
-| `\term` | `\Ax{\term{x}{n}}` | +0.89 | +0.89 | −0.01 | −0.01 |
-| `\termxn` | `\Ax{\termxn}` | +0.89 | +0.89 | −0.00 | −0.02 |
-| `\pureendow` | `\Ax{\pureendow{x}{n}}` | +1.01 | +1.00 | −0.01 | −0.01 |
-| `\pureendowxn` | `\Ax{\pureendowxn}` | +1.02 | +1.00 | −0.01 | −0.02 |
+| `\term` | `\Ax{\term{x}{n}}` | +0.89 | +0.82 | −0.07 | −0.01 |
+| `\termxn` | `\Ax{\termxn}` | +0.89 | +0.82 | −0.06 | −0.02 |
+| `\pureendow` | `\Ax{\pureendow{x}{n}}` | +1.01 | +0.93 | −0.09 | −0.01 |
+| `\pureendowxn` | `\Ax{\pureendowxn}` | +1.02 | +0.93 | −0.09 | −0.02 |
 | `\endow` | `\ax**{\endow{x}{n}}` | +0.65 | +0.71 | +0.06 | −0.01 |
 | `\endowxn` | `\ax**{\endowxn}` | +0.66 | +0.71 | +0.06 | −0.02 |
 | `\joint` | `\Ax*{\joint{xy}z}` | +0.83 | +0.83 | +0.01 | −0.05 |
-| `\DA` | `\DA{\termxn}` | +0.86 | +0.89 | +0.03 | −0.01 |
+| `\DA` | `\DA{\termxn}` | +0.86 | +0.82 | −0.03 | −0.01 |
 | `\Da` | `\Da{x}` | +0.75 | +0.71 | −0.04 | −0.09 |
 | `\DbA` | `\DbA{x}` | +0.79 | +0.83 | +0.05 | −0.10 |
-| `\DmA` | `\DmA{x}` | +0.89 | +0.84 | −0.05 | −0.10 |
+| `\DmA` | `\DmA{x}` | +0.89 | +0.72 | −0.17 | −0.10 |
 | `\Ds` | `\Ds{x}` | +0.75 | +0.71 | −0.03 | −0.10 |
 | `\IA` | `\IA{x}` | +0.75 | +0.71 | −0.03 | −0.10 |
 | `\Ia` | `\Ia{x}` | +0.75 | +0.71 | −0.04 | −0.09 |
 | `\IbA` | `\IbA{x}` | +0.79 | +0.83 | +0.05 | −0.10 |
-| `\ImA` | `\ImA{x}` | +0.89 | +0.84 | −0.05 | −0.10 |
+| `\ImA` | `\ImA{x}` | +0.89 | +0.72 | −0.17 | −0.10 |
 | `\Is` | `\Is{x}` | +0.75 | +0.71 | −0.03 | −0.10 |
 | `\twoletsymb` | `\twoletsymb{\bar{D}}{\bar{A}}` | +0.79 | +0.83 | +0.04 | −0.09 |
-| `\nthtop` | `\actsymb{A}{\nthtop{1}{x}:\angln}` | +0.89 | +0.89 | −0.00 | −0.02 |
+| `\nthtop` | `\actsymb{A}{\nthtop{1}{x}:\angln}` | +0.89 | +0.82 | −0.06 | −0.02 |
 | `\nthbottom` | `\actsymb{A}{\nthtop{3}{x}\nthbottom{1}{y}\nthbottom{2}{z}}` | — | — | — | — |
-| `\angl` | `\ax{\angl{K}}` | +0.48 | +0.55 | +0.06 | −0.00 |
+| `\angl` | `\ax{\angl{K}}` | +0.48 | +0.55 | +0.06 | 0.00 |
 | `\joint` | `\Ax{\joint{xy}}` | +0.71 | +0.71 | +0.01 | −0.05 |
-| `\tilde` | `\actsymb{\tilde{A}}{\termxn}` | +0.89 | +0.90 | +0.00 | −0.02 |
+| `\tilde` | `\actsymb{\tilde{A}}{\termxn}` | +0.89 | +0.90 | 0.00 | −0.02 |
 | `\bar` | `\actsymb[t]{\bar{k}}{x}` | +0.85 | +0.83 | −0.02 | −0.01 |
-| `\group` | `\Vx[t]{\itop{\group{xy}}:\angln}` | +0.89 | +0.89 | −0.01 | −0.04 |
-| `\ax**` | `\ax**{x}[(m)]` | +1.05 | +1.02 | −0.03 | −0.03 |
-| `\aringx` (ring) | `\aringx{x}[(m)]` | +1.05 | +1.02 | −0.03 | −0.03 |
+| `\group` | `\Vx[t]{\itop{\group{xy}}:\angln}` | +0.89 | +0.82 | −0.07 | −0.04 |
+| `\ax**` | `\ax**{x}[(m)]` | +1.05 | +0.95 | −0.10 | −0.03 |
+| `\aringx` (ring) | `\aringx{x}[(m)]` | +1.05 | +0.95 | −0.10 | −0.03 |
 | `\actsymb` | `\actsymb[n][2]{A}{x}[(m)]` | +1.06 | +1.02 | −0.04 | −0.04 |
 | `\paidup*[k][h]` | `\paidup*[k][h]{\Ax*{x}}` | +0.87 | +0.88 | +0.01 | −0.01 |
 `\Bx` has no typeset example anywhere in the manual (it appears only in prose, as an example of
@@ -171,16 +190,21 @@ defining a shortcut), so it has no crop; it is `\@actinssc{B}`, the same macro a
 
 The rule for this sheet is that a row which keeps a real delta over 0.05 em is recorded rather than
 tuned away. The line is drawn on the unrounded deltas, and the table above rounds to 0.01, so a row
-printed there as `0.05` can fall either side: `\DbA` and `\IbA` (+0.046 top) and `\DmA` and
-`\ImA` (−0.047 top) are listed for their depths, while `\Px` (−0.049), `\Wx` (−0.050), both
-`\joint` rows and `\group` (under 0.05 in top and bottom) are not.
+printed there as `0.05` can fall either side: `\DbA` and `\IbA` (+0.046 top) and `\DmA` and `\ImA` are listed for the `(m)` mark they raise, `\group` for its precedence index, while
+`\Px` (−0.049), `\Wx` (−0.050) and both `\joint` rows (under 0.05 in top and bottom) are not.
 
 **Face metric** means the same ink in the same place, whose absolute size follows the typeface: the
 browser's x-height is 0.535 em against Palladio's 0.43, and its parenthesis descends 0.16 em against
 Palladio's 0.26. The rules that hang off those metrics are correct by construction — the clearance is
 the same, the absolute height is not — so the row is recorded, not retuned.
 
-Every row here is in that class. The three rows that were open in the last round were defects, not
+**Design step** means the size is ours, not the typeset's. The payment frequency `(m)` and the
+precedence numbers are set at 0.85 of what they sit on (`--act-freq-scale`, `--act-preced-scale`),
+so their ink falls short of the PDF's and the top of the display follows it. The displacement is
+recorded in those rows and is not retuned: shrinking the mark is the point, not a regression away
+from it.
+
+Most rows here are face metrics; the frequency and precedence rows are the design step above. The three rows that were open in the last round were defects, not
 metrics, and are fixed in the table above: the angle has the package's one tail with the capital's
 difference in the enclosed baseline, the prefix's stacked corner hangs where the PDF puts it, and the
 precedence number clears the bracket it sits on.
@@ -192,22 +216,30 @@ precedence number clears the bracket it sits on.
 | `\px` | `\px[t]{x}` | +0.06 | −0.04 | 0.48 → 0.55 top, 0.28 → 0.24 bottom | x-height 0.43 → 0.535 em; bar and angle ride `--act-xh` | face metric |
 | `\qx` | `\qx[t]{x}` | +0.06 | −0.03 | 0.49 → 0.55 top, 0.27 → 0.24 bottom | x-height 0.43 → 0.535 em; bar and angle ride `--act-xh` | face metric |
 | `\sx` | `\sx{x:\angln}` | +0.06 | −0.02 | 0.48 → 0.55 top, 0.34 → 0.33 bottom | x-height 0.43 → 0.535 em; bar and angle ride `--act-xh` | face metric |
-| `\endow` | `\ax**{\endow{x}{n}}` | +0.06 | −0.01 | 0.65 → 0.71 top, 0.34 → 0.33 bottom | x-height 0.43 → 0.535 em; bar and angle ride `--act-xh` | face metric |
-| `\endowxn` | `\ax**{\endowxn}` | +0.06 | −0.02 | 0.66 → 0.71 top, 0.34 → 0.33 bottom | x-height 0.43 → 0.535 em; bar and angle ride `--act-xh` | face metric |
-| `\angl` | `\ax{\angl{K}}` | +0.06 | −0.00 | 0.48 → 0.55 top, 0.48 → 0.48 bottom | the top is the principal `a`'s x-height (0.484 → 0.545 em); the stroke foot is fixed | face metric |
 | `\premium` | `\premium[t]{\Ax*{x}}` | +0.04 | −0.10 | 0.80 → 0.83 top, 0.26 → 0.16 bottom | parenthesis depth 0.26 → 0.16 em; tops agree to 0.04 | face metric |
 | `\reserve` | `\reserve[t]{\ax**{x}}` | −0.03 | −0.10 | 0.74 → 0.71 top, 0.26 → 0.16 bottom | parenthesis depth 0.26 → 0.16 em; tops agree to 0.03 | face metric |
 | `\paidup` | `\paidup[k]{\Ax*{x}}` | +0.04 | −0.10 | 0.80 → 0.83 top, 0.26 → 0.16 bottom | parenthesis depth 0.26 → 0.16 em; tops agree to 0.04 | face metric |
+| `\term` | `\Ax{\term{x}{n}}` | −0.07 | −0.01 | 0.89 → 0.82 top, 0.34 → 0.33 bottom | the precedence index is set at 0.85 of its status (`--act-preced-scale`), so its ink sits below the typeset’s | design step |
+| `\termxn` | `\Ax{\termxn}` | −0.06 | −0.02 | 0.89 → 0.82 top, 0.34 → 0.33 bottom | the precedence index is set at 0.85 of its status (`--act-preced-scale`), so its ink sits below the typeset’s | design step |
+| `\pureendow` | `\Ax{\pureendow{x}{n}}` | −0.09 | −0.01 | 1.01 → 0.93 top, 0.34 → 0.33 bottom | the precedence index is set at 0.85 of its status (`--act-preced-scale`), so its ink sits below the typeset’s | design step |
+| `\pureendowxn` | `\Ax{\pureendowxn}` | −0.09 | −0.02 | 1.02 → 0.93 top, 0.34 → 0.33 bottom | the precedence index is set at 0.85 of its status (`--act-preced-scale`), so its ink sits below the typeset’s | design step |
+| `\endow` | `\ax**{\endow{x}{n}}` | +0.06 | −0.01 | 0.65 → 0.71 top, 0.34 → 0.33 bottom | x-height 0.43 → 0.535 em; bar and angle ride `--act-xh` | face metric |
+| `\endowxn` | `\ax**{\endowxn}` | +0.06 | −0.02 | 0.66 → 0.71 top, 0.34 → 0.33 bottom | x-height 0.43 → 0.535 em; bar and angle ride `--act-xh` | face metric |
 | `\Da` | `\Da{x}` | −0.04 | −0.09 | 0.75 → 0.71 top, 0.25 → 0.16 bottom | parenthesis depth 0.25 → 0.16 em; tops agree to 0.04 | face metric |
-| `\DbA` | `\DbA_x` | +0.05 | −0.10 | 0.79 → 0.83 top, 0.26 → 0.16 bottom | parenthesis depth 0.26 → 0.16 em; tops agree to 0.05 | face metric |
-| `\DmA` | `\DmA_x` | −0.05 | −0.10 | 0.89 → 0.84 top, 0.26 → 0.16 bottom | parenthesis depth 0.26 → 0.16 em; tops agree to 0.05 | face metric |
+| `\DbA` | `\DbA{x}` | +0.05 | −0.10 | 0.79 → 0.83 top, 0.26 → 0.16 bottom | parenthesis depth 0.26 → 0.16 em; tops agree to 0.05 | face metric |
+| `\DmA` | `\DmA{x}` | −0.17 | −0.10 | 0.89 → 0.72 top, 0.26 → 0.16 bottom | the `(m)` in `.twolet-sup` is set at 0.85 of the corner script; parenthesis depth 0.26 → 0.16 em | design step |
 | `\Ds` | `\Ds{x}` | −0.03 | −0.10 | 0.75 → 0.71 top, 0.26 → 0.16 bottom | parenthesis depth 0.26 → 0.16 em; tops agree to 0.03 | face metric |
-| `\IA` | `\IA_x` | −0.03 | −0.10 | 0.75 → 0.71 top, 0.26 → 0.16 bottom | parenthesis depth 0.26 → 0.16 em; tops agree to 0.03 | face metric |
+| `\IA` | `\IA{x}` | −0.03 | −0.10 | 0.75 → 0.71 top, 0.26 → 0.16 bottom | parenthesis depth 0.26 → 0.16 em; tops agree to 0.03 | face metric |
 | `\Ia` | `\Ia{x}` | −0.04 | −0.09 | 0.75 → 0.71 top, 0.25 → 0.16 bottom | parenthesis depth 0.25 → 0.16 em; tops agree to 0.04 | face metric |
-| `\IbA` | `\IbA_x` | +0.05 | −0.10 | 0.79 → 0.83 top, 0.26 → 0.16 bottom | parenthesis depth 0.26 → 0.16 em; tops agree to 0.05 | face metric |
-| `\ImA` | `\ImA_x` | −0.05 | −0.10 | 0.89 → 0.84 top, 0.26 → 0.16 bottom | parenthesis depth 0.26 → 0.16 em; tops agree to 0.05 | face metric |
+| `\IbA` | `\IbA{x}` | +0.05 | −0.10 | 0.79 → 0.83 top, 0.26 → 0.16 bottom | parenthesis depth 0.26 → 0.16 em; tops agree to 0.05 | face metric |
+| `\ImA` | `\ImA{x}` | −0.17 | −0.10 | 0.89 → 0.72 top, 0.26 → 0.16 bottom | the `(m)` in `.twolet-sup` is set at 0.85 of the corner script; parenthesis depth 0.26 → 0.16 em | design step |
 | `\Is` | `\Is{x}` | −0.03 | −0.10 | 0.75 → 0.71 top, 0.26 → 0.16 bottom | parenthesis depth 0.26 → 0.16 em; tops agree to 0.03 | face metric |
 | `\twoletsymb` | `\twoletsymb{\bar{D}}{\bar{A}}` | +0.04 | −0.09 | 0.79 → 0.83 top, 0.25 → 0.16 bottom | parenthesis depth 0.25 → 0.16 em; tops agree to 0.04 | face metric |
+| `\nthtop` | `\actsymb{A}{\nthtop{1}{x}:\angln}` | −0.06 | −0.02 | 0.89 → 0.82 top, 0.34 → 0.33 bottom | the precedence index is set at 0.85 of its status (`--act-preced-scale`), so its ink sits below the typeset’s | design step |
+| `\angl` | `\ax{\angl{K}}` | +0.06 | 0.00 | 0.48 → 0.55 top, 0.48 → 0.48 bottom | the top is the principal `a`'s x-height (0.484 → 0.545 em); the stroke foot is fixed | face metric |
+| `\group` | `\Vx[t]{\itop{\group{xy}}:\angln}` | −0.07 | −0.04 | 0.89 → 0.82 top, 0.36 → 0.33 bottom | the precedence index is set at 0.85 of its status (`--act-preced-scale`), so its ink sits below the typeset’s | design step |
+| `\ax**` | `\ax**{x}[(m)]` | −0.10 | −0.03 | 1.05 → 0.95 top, 0.18 → 0.15 bottom | the `(m)` frequency is set at 0.85 of its corner script (`--act-freq-scale`) | design step |
+| `\aringx` (ring) | `\aringx{x}[(m)]` | −0.10 | −0.03 | 1.05 → 0.95 top, 0.18 → 0.15 bottom | the `(m)` frequency is set at 0.85 of its corner script (`--act-freq-scale`) | design step |
 
 ## Reading the remaining numbers
 

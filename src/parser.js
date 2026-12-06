@@ -104,9 +104,16 @@ function renderSymbolGrid({ prefix = '', ul = '', ll = '', principal = '', ur = 
   // TeX lifts a superscript clear of the subscript set under it (TeXbook
   // appendix G, rule 18), so a corner holding both scripts is marked stacked
   // and its upper script rises higher than a lone one's.
+  // The payment frequency [(m)] is the symbol's upper script, so TeX sets it a
+  // style down from the status beside it. Mark it here, where every macro and
+  // every element goes through, and leave a plain [1] at the corner's size.
+  const upperCell = (value) =>
+    /^\([^()]+\)$/.test(value.trim())
+      ? `<span class="freq">${render(value, depth + 1)}</span>`
+      : render(value, depth + 1);
   const corner = (side, upper, lower) =>
     `<span class="scripts ${side}${upper.trim() && lower.trim() ? ' stacked' : ''}">` +
-    `<span class="script u${side[0]}" part="u${side[0]}">${render(upper, depth + 1)}</span>` +
+    `<span class="script u${side[0]}" part="u${side[0]}">${upperCell(upper)}</span>` +
     `<span class="script l${side[0]}" part="l${side[0]}">${render(lower, depth + 1)}</span></span>`;
   const principalCell = `<span class="principal${scriptClass(principal)}" part="principal"><span class="accent-wrap">${prefix ? '' : accentHtml}${principal}</span></span>`;
 
