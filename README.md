@@ -71,7 +71,7 @@ Both forms compile to the same four-corner grid. Use the macro form for notation
 │  ├─ views/                   playground (code + preview) and documentation
 │  └─ components/              cheat-sheet dialog
 ├─ examples/kitchen-sink.html  every macro family on one page
-├─ docs/                       source archive of the released v1.1.0 tree
+├─ test/                       node:test suite for the parser
 ├─ build.mjs                   esbuild bundling for the library
 ├─ index.d.ts                  TypeScript declarations
 ├─ vite.config.js              demo dev server and static build
