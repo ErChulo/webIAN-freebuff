@@ -19,7 +19,7 @@ test('scripts: the corner scale is a length, so it cannot fall back to 100%', ()
   // The frequency and the precedence numbers are each a step smaller than what
   // they sit on, and both scales are declared so an author can retune them.
   assert.match(css, /--act-freq-scale:\s*0\.85;/);
-  assert.match(css, /--act-preced-scale:\s*0\.85;/);
+  assert.match(css, /--act-preced-scale:\s*0\.75;/);
   assert.match(rule('.freq'), /font-size:\s*calc\(var\(--act-freq-scale\)\s*\*\s*1em\)/);
   assert.match(rule('.preced-num'), /font-size:\s*calc\(var\(--act-preced-scale\)\s*\*\s*1em\)/);
   assert.equal(rule('.preced-num').includes('font-size: 1em'), false,

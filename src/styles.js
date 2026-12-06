@@ -14,7 +14,7 @@ export const css = `
     /* The frequency (m) and the precedence numbers are set a step below what
        they sit on, as the manual's scriptscript style sets them. */
     --act-freq-scale: 0.85;
-    --act-preced-scale: 0.85;
+    --act-preced-scale: 0.75;
     --act-script-gap: 0.04em;
     /* Corner-script baselines, in em of the principal symbol. TeX raises a
        superscript 0.36em and drops a subscript 0.15em below the baseline. */
