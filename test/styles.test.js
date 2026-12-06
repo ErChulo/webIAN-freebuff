@@ -55,6 +55,25 @@ test('accents: the annuity-due dots are drawn and anchored to the x-height', () 
   assert.match(rule('.accent-due'), /left:\s*50%/);
 });
 
+test('angle: the bracket keeps the enclosed baseline and runs past it', () => {
+  const angl = rule('.angl');
+  assert.ok(angl, '.angl rule missing');
+  const height = angl.match(/height:\s*([\d.]+)em/);
+  assert.ok(height, '.angl has no height');
+  // A box shorter than the drawn bracket puts the bar close to the enclosed
+  // symbol and lets the right stroke end below the symbol's baseline, which is
+  // where actuarialangle takes it.
+  assert.ok(Number(height[1]) < 0.5, 'the angle box must not reach the cap height');
+  assert.match(angl, /line-height:\s*[\d.]+em/);
+  assert.match(angl, /border-right:\s*var\(--act-stroke\)/);
+});
+
+test('precedence: an index over an actuarial angle clears the top rule', () => {
+  const over = css.match(/\.preced-wrap:has\(\.angl\) > \.preced-num:first-child\s*\{([^}]*)\}/);
+  assert.ok(over, 'index-over-angle rule missing');
+  assert.match(over[1], /bottom:\s*calc\(100% - 0\.13em\)/);
+});
+
 test('precedence: the stacked number is tucked toward the status letter', () => {
   const top = css.match(/\.preced-wrap > \.preced-num:first-child\s*\{([^}]*)\}/);
   assert.ok(top, 'stacked-above precedence rule missing');

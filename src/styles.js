@@ -81,13 +81,15 @@ sheet.replaceSync(`
   }
 
   /* Actuarial Angle (\\angl): the bar sits on the cap line and the right
-     stroke stops at the baseline, so the box is exactly cap height tall and
-     its own baseline is the bottom edge. */
+     stroke runs a little past the enclosed symbol's baseline, the way
+     actuarialangle draws it. The box keeps the enclosed baseline, so the
+     stroke below it has to be added on. */
   .angl {
+    position: relative;
     display: inline-block;
     box-sizing: border-box;
-    height: 0.69em;
-    line-height: 0.69em;
+    height: 0.37em;
+    line-height: 0.37em;
     vertical-align: baseline;
     border-top: var(--act-stroke) solid currentColor;
     border-right: var(--act-stroke) solid currentColor;
@@ -141,6 +143,9 @@ sheet.replaceSync(`
      the status x-height, where actuarialsymbol sets \\firsttop. */
   .preced-wrap > .preced-num:first-child { bottom: calc(100% - 0.34em); }
   .preced-wrap > .preced-num:last-child { top: 100%; }
+  /* Over an actuarial angle the index clears the bracket's top rule instead
+     of resting on it. */
+  .preced-wrap:has(.angl) > .preced-num:first-child { bottom: calc(100% - 0.13em); }
 
   /* Top accents (continuous bar, paid-up tilde, ring). Each glyph has its own
      ink height, so each one is offset to land just above the cap line. */
