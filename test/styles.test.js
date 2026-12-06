@@ -165,17 +165,17 @@ test('corners: the prefix stack hangs below a status, on the script rise', () =>
 test('precedence: an index over an actuarial angle clears the top rule', () => {
   const over = css.match(/\.preced-wrap:has\(\.angl\) > \.preced-num:first-child\s*\{([^}]*)\}/);
   assert.ok(over, 'index-over-angle rule missing');
-  assert.match(over[1], /bottom:\s*calc\(100% - 0\.07em\)/);
+  assert.match(over[1], /bottom:\s*calc\(100% \+ 0\.17em\)/);
   const onIt = css.match(/\.preced-wrap:has\(> \.angl\) > \.preced-num:first-child\s*\{([^}]*)\}/);
   assert.ok(onIt, 'index sitting on the angle rule missing');
-  assert.match(onIt[1], /bottom:\s*calc\(100% - 0\.016em\)/,
+  assert.match(onIt[1], /bottom:\s*calc\(100% \+ 0\.229em\)/,
     'over the angle itself the index lifts off the bracket box, not the text ascent');
 });
 
 test('precedence: the stacked number is tucked toward the status letter', () => {
   const top = css.match(/\.preced-wrap > \.preced-num:first-child\s*\{([^}]*)\}/);
   assert.ok(top, 'stacked-above precedence rule missing');
-  assert.match(top[1], /bottom:\s*calc\(100% - 0\.19em\)/, 'the number hangs a full ascent above the letter');
+  assert.match(top[1], /bottom:\s*calc\(100% - 0\.01em\)/, 'the tuck follows the index size, not the status size');
   const below = css.match(/\.preced-wrap > \.preced-num:last-child\s*\{([^}]*)\}/);
   assert.ok(below, 'stacked-below precedence rule missing');
   assert.match(below[1], /top:\s*100%/);

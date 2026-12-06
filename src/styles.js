@@ -335,20 +335,21 @@ export const css = `
     white-space: nowrap;
   }
   /* A stacked number hangs from the edge of the status line box, and the top
-     of that box is a full font ascent above the cap, so the number floats well
-     clear of the letter. Tuck it back down until its baseline sits just above
-     the status x-height, where actuarialsymbol sets \\firsttop. */
-  .preced-wrap > .preced-num:first-child { bottom: calc(100% - 0.19em); }
+     of that box is a full font ascent above the cap. The tuck was 0.19em when
+     the index was a script digit; at --act-preced-scale (0.75) the digit's
+     ascent is smaller, so its ink fell 0.18em toward the letter and the tuck
+     is smaller by the same amount. Re-measured on \\term, \\termxn, \\nthtop and
+     \\group. */
+  .preced-wrap > .preced-num:first-child { bottom: calc(100% - 0.01em); }
   .preced-wrap > .preced-num:last-child { top: 100%; }
-  /* Over an actuarial angle the index clears the bracket's top rule instead
-     of resting on it. The rule now hangs off the x-height, a \overbarkern
-     higher than the box top used to be, so the number is lowered by the same
-     amount to keep its clearance. */
-  .preced-wrap:has(.angl) > .preced-num:first-child { bottom: calc(100% - 0.07em); }
+  /* Over an actuarial angle the index clears the bracket's top rule instead of
+     resting on it, and at 0.75 it sat 0.14em below the typeset's, so the tuck
+     becomes a lift. Re-measured on \\pureendow. */
+  .preced-wrap:has(.angl) > .preced-num:first-child { bottom: calc(100% + 0.17em); }
   /* When the number sits on the angle itself the wrap's top is the angle's
-     box, a bracket clearance taller than the text ascent, so the index needs
-     the extra lift measured on \\pureendowxn (0.054em). */
-  .preced-wrap:has(> .angl) > .preced-num:first-child { bottom: calc(100% - 0.016em); }
+     box, a bracket clearance taller than the text ascent: 0.054em of extra
+     lift at the old size became 0.229em at 0.75 (measured on \\pureendowxn). */
+  .preced-wrap:has(> .angl) > .preced-num:first-child { bottom: calc(100% + 0.229em); }
 
   /* Top accents (continuous bar, paid-up tilde, ring). Each glyph has its own
      ink height, so each one is offset to land just above the cap line. */
