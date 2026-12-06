@@ -237,6 +237,18 @@ function render(input, depth) {
       out += `<span class="accent-wrap"><span class="accent-tilde${barClass(bare)}"></span>${render(value, depth + 1)}</span>`;
       continue;
     }
+    // \\ddot and \\mathring are math accents too: actuarialsymbol.dtx writes the
+    // annuity-due diaeresis and the complete-annuity ring with them, so they
+    // take the same one-token treatment as \\bar and \\tilde.
+    if (cmd === 'ddot' || cmd === 'mathring') {
+      const arg = readBrace(input, i);
+      if (arg) i = arg.nextPos;
+      const value = arg?.value || '';
+      const bare = value.replace(/[{}]/g, '').trim();
+      const accent = cmd === 'ddot' ? 'accent-due' : 'accent-ring';
+      out += `<span class="accent-wrap"><span class="${accent}${barClass(bare)}"></span>${render(value, depth + 1)}</span>`;
+      continue;
+    }
 
     if (cmd === 'joint' || cmd === 'overline') {
       const arg = readBrace(input, i);

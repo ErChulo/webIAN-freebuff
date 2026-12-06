@@ -23,9 +23,9 @@ const GOLDEN = [
   },
   {
     family: "accent commands",
-    label: "\\bar and \\tilde are math accents, and a capital lifts the angle",
-    input: "\\bar{k} \\tilde{A} \\angl{K}",
-    expected: `<span class="accent-wrap"><span class="accent-bar cap"></span>k</span> <span class="accent-wrap"><span class="accent-tilde cap"></span>A</span> <span class="angl cap">K</span>`,
+    label: "\\bar, \\tilde, \\ddot and \\mathring are math accents, and a capital lifts the angle",
+    input: "\\bar{k} \\tilde{A} \\ddot{a} \\mathring{a} \\angl{K}",
+    expected: `<span class="accent-wrap"><span class="accent-bar cap"></span>k</span> <span class="accent-wrap"><span class="accent-tilde cap"></span>A</span> <span class="accent-wrap"><span class="accent-due"></span>a</span> <span class="accent-wrap"><span class="accent-ring"></span>a</span> <span class="angl cap">K</span>`,
   },
   {
     family: "joint-life",
@@ -149,12 +149,19 @@ test('README2: every documented macro is recognised by renderTex', () => {
 // glyph: the spacing mark floats at its own height and cannot be centred on
 // the letter it belongs to.
 test('accent: a due symbol draws its dots instead of the spacing diaeresis', () => {
-  for (const input of ['\\ax**{x}', '\\sx**{x}', '\\Ia**{x}', '\\Da**{x:\\angln}']) {
+  for (const input of ['\\ax**{x}', '\\sx**{x}', '\\Ia**{x}', '\\Da**{x:\\angln}', '\\ddot{a}']) {
     const html = renderTex(input);
     assert.equal(html.includes('&uml;'), false, `${input} still uses &uml;`);
     assert.ok(html.includes('<span class="accent-due"></span>'), `${input} draws no dots`);
   }
   assert.equal(renderTex('\\ax*{x}').includes('accent-due'), false, 'the continuous bar is not a due accent');
+
+  // \\ddot and \\mathring are the commands behind the two attributes' marks;
+  // over a capital or an ascender the mark rises to the measured cap height.
+  assert.ok(renderTex('\\mathring{a}').includes('<span class="accent-ring"></span>a'), '\\mathring draws the ring');
+  assert.ok(renderTex('\\ddot{A}').includes('<span class="accent-due cap"></span>A'), '\\ddot over a capital lifts');
+  assert.ok(renderTex('\\mathring{A}').includes('<span class="accent-ring cap"></span>A'), '\\mathring over a capital lifts');
+  assert.equal(renderTex('\\ddot{a}').includes('&uml;'), false, '\\ddot never falls back to the diaeresis glyph');
 });
 
 // One scale, one baseline: x, the colon, n and the angle all sit inside the

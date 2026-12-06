@@ -377,6 +377,7 @@ export const css = `
     vertical-align: calc(var(--act-xh, 1ex) + 0.07em);
     pointer-events: none;
   }
+  .accent-ring.cap { vertical-align: calc(var(--act-cap, 0.72em) + 0.07em); }
   .accent-ring::before {
     content: "";
     position: absolute;
@@ -428,6 +429,7 @@ export const css = `
     vertical-align: calc(var(--act-xh, 1ex) + 0.09em);
     pointer-events: none;
   }
+  .accent-due.cap { vertical-align: calc(var(--act-cap, 0.72em) + 0.09em); }
   .accent-due::before,
   .accent-due::after {
     content: "";

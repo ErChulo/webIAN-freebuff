@@ -56,6 +56,12 @@ test('accents: the annuity-due dots are drawn and anchored to the x-height', () 
   assert.match(css, /\.accent-due::before,\s*\n?\s*\.accent-due::after/);
   assert.match(rule('.accent-due'), /vertical-align:\s*calc\(var\(--act-xh, 1ex\) \+ 0\.09em\)/);
   assert.match(rule('.accent-due'), /left:\s*50%/);
+  // The ring is drawn the same way, and both marks rise to the cap height when
+  // the nucleus is a capital, exactly as the bar and the tilde do.
+  assert.match(rule('.accent-ring'), /vertical-align:\s*calc\(var\(--act-xh, 1ex\) \+ 0\.07em\)/);
+  assert.match(rule('.accent-ring::before'), /border-radius:\s*50%/);
+  assert.match(rule('.accent-due.cap'), /vertical-align:\s*calc\(var\(--act-cap, 0\.72em\) \+ 0\.09em\)/);
+  assert.match(rule('.accent-ring.cap'), /vertical-align:\s*calc\(var\(--act-cap, 0\.72em\) \+ 0\.07em\)/);
 });
 
 test('angle: the rule rides the x-height and the stroke runs past the baseline', () => {
