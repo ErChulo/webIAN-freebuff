@@ -196,6 +196,15 @@ export const css = `
   .angl.cap::after {
     height: calc(100% + 0.33em / var(--act-script-scale));
   }
+  /* The package takes the tail from a mathstrut, not from the letter, so an
+     ascender gets the same foot as an x-height letter: measured on a local
+     typeset of \angl{k} against the manual's \angl{n} and \angl{K}, the tail
+     is 0.261em of the angle's own style em in all three (0.191em of the
+     surrounding text em), so this rule states the value rather than leaving
+     the case to inherit it. See tools/pdf-deltas/measure-angle.py. */
+  .angl.asc::after {
+    height: calc(100% + 0.19em / var(--act-script-scale));
+  }
 
   /* Joint overline (\\joint) and joint-status roof (\\overanglebracket /
      \\group). actuarialangle hangs its rule one \\overbarkern above the

@@ -87,6 +87,13 @@ test('angle: the rule rides the x-height and the stroke runs past the baseline',
   assert.ok(capStroke, 'enclosed capital tail missing');
   assert.match(capStroke[1], /height:\s*calc\(100% \+ 0\.33em \/ var\(--act-script-scale\)\)/,
     'a capital pushes the foot lower than an x-height letter does');
+  // measured from actuarialangle itself: the tail is the depth of a mathstrut,
+  // so \angl{k} gets the x-height foot (0.261em of the style em, 0.191em of the
+  // text em) instead of inheriting it by accident
+  const ascStroke = css.match(/\.angl\.asc::after\s*\{([^}]*)\}/);
+  assert.ok(ascStroke, 'ascender tail missing');
+  assert.match(ascStroke[1], /height:\s*calc\(100% \+ 0\.19em \/ var\(--act-script-scale\)\)/,
+    'the ascender tail must be the measured one, not a guess');
 });
 
 test('roof: the legs start under the rule, so no corner pokes above it', () => {

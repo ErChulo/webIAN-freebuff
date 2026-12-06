@@ -1,0 +1,26 @@
+% Reference for the angle's right stroke over an ascender.
+%
+% \actuarialangle draws the stroke as a \vrule whose depth is \dp of a
+% \mathstrut in the current math style (actuarialangle.sty, \acta@angle), so
+% the tail should not depend on the letter it encloses. The manual only ever
+% sets \angl{K}, \angl{T} and \angl{K + 1}, so there is no crop of an ascender
+% angle; this file typesets one with the same packages and size, next to two
+% cases the manual does have, so the method can be checked against real crops
+% before its number is used.
+%
+% Compiled and measured by tools/pdf-deltas/measure-angle.py.
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo}
+\usepackage{actuarialsymbol}
+\usepackage{actuarialangle}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{8pt}
+\begin{document}
+$\ax{x:\angln}$\par
+$\ax{\angl{K}}$\par
+$\ax{\angl{k}}$\par
+$\scriptstyle\angl{k}$\par
+$\textstyle\angl{k}$\par
+\end{document}

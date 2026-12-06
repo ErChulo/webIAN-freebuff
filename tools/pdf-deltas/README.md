@@ -23,6 +23,22 @@ python3 tools/pdf-deltas/analyze.py           # metrics.json + compare.png
 which side of the code cell the display sits, for rows that do not follow the default. A row with
 `"skip": true` is listed in the report but not measured.
 
+## The angle's tail where the manual has no crop
+
+`actuarialangle.sty` draws the angle's right stroke from a `\mathstrut`, so its depth does not
+depend on the letter inside. The manual only ever sets `\angl{K}`, `\angl{T}` and `\angl{K + 1}`,
+which leaves the ascender case (`.angl.asc`) with no crop to measure. `angle-tail.tex` typesets it,
+next to the manual's two angle displays, and `measure-angle.py` reads the glyph baselines and the
+rule from the PDF:
+
+```bash
+python3 tools/pdf-deltas/measure-angle.py      # PDF_DELTAS_DIR picks where the build goes
+```
+
+It prints the tail in the angle's own style em and the enclosed baseline's drop, and fails if the
+manual's own two cases (`\angl{n}` 0.339 em, `\angl{K}` 0.484 em below the principal's baseline) do
+not come back within tolerance, or if the tail is not the same for every case.
+
 How the two sides are made equal — the baseline rule, the neighbour ink that is painted out and the
 table rules that are dropped — is written up in
 [`refs/render-deltas.md`](../../refs/render-deltas.md).
