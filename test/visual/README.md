@@ -29,6 +29,8 @@ node tools/pdf-deltas/life-script-subset.mjs   # the same check, as a pass/fail 
 
 `.github/workflows/life-script-subset.yml` runs that probe on every push and pull request, so a
 subset that stops drawing the three letters fails a check instead of quietly returning to tofu.
+`PLAYWRIGHT_BROWSER=firefox` (or `webkit`) runs it in another engine; all three were measured and
+pass — see [`../../tools/pdf-deltas/README.md`](../../tools/pdf-deltas/README.md).
 
 `screenshots/` holds the sheets captured in Chromium 159 and WebKit 27.2 next to the same notation
 typeset by the CTAN `actuarialsymbol` and `actuarialangle` packages, so a reader can check a

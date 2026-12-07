@@ -196,6 +196,29 @@ applied it: the same bytes registered with `document.fonts` render the letters, 
 now registers the face from the element, and `test/styles.test.js` fails if the face goes back into
 the shadow stylesheet.
 
+That registration is document-wide, so its effect on host text was measured before it was accepted.
+A paragraph and a heading (16–32 px, system face) were screenshotted from two otherwise identical
+pages, one loading the bundle and one not: **0 differing pixels**, and the same 6,819 and 2,136
+colour-fringed pixels in both — the fringing is subpixel antialiasing, so it survives. Adding and
+deleting an unrelated `FontFace` also moves nothing (0 px), while deleting the subset changes only
+the symbol that carries ℓ (372 px in its own crop). Host text never reaches the family at all:
+`unicode-range` limits it to the three codepoints. There is therefore nothing to scope to the shadow
+tree — which is just as well, since Chromium does not apply a shadow root's `@font-face`.
+
+The probe runs in the other engines as well, by naming one: `PLAYWRIGHT_BROWSER=firefox` or
+`webkit`. Measured at the page's 96 px em, subset / control (monospace):
+
+| engine | ℓ | ℒ | 𝒟 |
+| :-- | :-- | :-- | :-- |
+| Chromium | 40 / 45.98 | 74 / 79.97 | 84 / 77 |
+| Firefox | 40.03 / 57.62 | 73.92 / 115.2 | 83.62 / 83.62 (heights 132 and 113) |
+| WebKit | 40.05 / 49.92 | 73.92 / 79.97 | 83.63 / 76.61 |
+
+All three draw the bundle and pass the probe. Firefox's monospace happens to give 𝒟 the same width
+as the subset, which is why the shape comparison includes the height; the advance fingerprint is the
+primary check either way. The page's `local()` declarations do not strip installed faces in any of the
+three engines, which is what the fingerprint exists for.
+
 Hiding the math faces was the first design, and it does not work: an `@font-face` with an
 unresolvable `local()` does not shadow an installed family of the same name. With every family on
 the stack declared that way, Chromium still fell back to the installed Latin Modern Math here, and to

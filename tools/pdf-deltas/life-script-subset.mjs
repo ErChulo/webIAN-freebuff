@@ -29,9 +29,10 @@
 // DELTAS_URL moves the page off 127.0.0.1:5599.
 import process from 'node:process';
 
-const { chromium } = await import(
-  process.env.PLAYWRIGHT_MODULE || 'playwright'
-);
+const playwright = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
+// PLAYWRIGHT_BROWSER=firefox|webkit runs the same check in another engine.
+const engine = playwright[process.env.PLAYWRIGHT_BROWSER || 'chromium'];
+if (!engine) throw new Error(`unknown PLAYWRIGHT_BROWSER: ${process.env.PLAYWRIGHT_BROWSER}`);
 
 const PAGE =
   process.env.DELTAS_URL ||
@@ -54,7 +55,7 @@ const fail = (message) => problems.push(message);
 const round = (n) => Number(n.toFixed(2));
 const shape = (g) => `${round(g.width)}x${round(g.height)}`;
 
-const browser = await chromium.launch();
+const browser = await engine.launch();
 const page = await browser.newPage({
   viewport: { width: 1200, height: 900 },
   deviceScaleFactor: 1,
