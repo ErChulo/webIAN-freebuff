@@ -107,6 +107,13 @@ function publishLowerTuck(root, fallbackText = '') {
     for (const wrap of root.querySelectorAll('.preced-wrap')) {
       const num = wrap.querySelector(':scope > .preced-num:last-child');
       if (!num) continue;
+      // An inline --act-lower-tuck shadows a rule the author set on :root, on
+      // the symbol or on the number itself for good, so take this element's own
+      // write back out before asking the cascade, as publishInkMetrics does, and
+      // stop when it supplies a value. Nothing paints between this removal and
+      // the write below, so the number never shows without its tuck.
+      num.style.removeProperty('--act-lower-tuck');
+      if (getComputedStyle(num).getPropertyValue('--act-lower-tuck').trim()) continue;
       // The class on a starred wrap comes from the parser. A plain run of two
       // or more lower numbers takes the same tuck from the stylesheet's own
       // sibling rule, which needs no measurement and is right on first paint,

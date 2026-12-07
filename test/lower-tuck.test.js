@@ -91,3 +91,25 @@ test('tuck: the stylesheet fallback is the descending constant', () => {
     'a page without the element would keep a different tuck than the manual shows',
   );
 });
+
+// An inline --act-lower-tuck on the number shadows a rule on :root or on the
+// symbol for good, which is what used to make the property unsettable: the
+// element wrote its measurement over whatever the author set. It now takes its
+// own write back out and asks the cascade first, so a value set on the symbol
+// wins. The page-level proof is tools/pdf-deltas/override-lower-tuck.mjs, which
+// measures the number's box in a browser; this pins the two steps it relies on.
+test('tuck: a value set on the symbol wins over the measured one', () => {
+  const element = readFileSync(new URL('../src/actuarial-symbols.js', import.meta.url), 'utf8');
+  const fn = element.match(/function publishLowerTuck[\s\S]*?\n\}/);
+  assert.ok(fn, 'publishLowerTuck is gone');
+  assert.match(
+    fn[0],
+    /removeProperty\('--act-lower-tuck'\)/,
+    'the element has to take its own write back out before it can see an authored value',
+  );
+  assert.match(
+    fn[0],
+    /getComputedStyle\(num\)\.getPropertyValue\('--act-lower-tuck'\)[\s\S]{0,40}continue/,
+    'an authored value has to stop the element from writing over it',
+  );
+});

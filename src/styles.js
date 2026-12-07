@@ -368,8 +368,10 @@ export const css = `
      are 0.32 em of the index's own font (0.51 of the principal's) and 0.70 em
      when the status descends; both sit 0.15 em higher here (0.17 and 0.55 em),
      because at display sizes a lone index read too far from the status it
-     marks. The element measures the status to pick between them; a page without
-     it keeps 0.55em. */
+     marks. The element measures the status to pick between them, and leaves a
+     --act-lower-tuck an author set on :root, on the symbol or on the number
+     itself alone rather than shadowing it with its own write; a page without
+     the element keeps 0.55em. */
   .preced-wrap > .preced-num:last-child {
     top: calc(100% + var(--act-lower-tuck, 0.55em));
   }
