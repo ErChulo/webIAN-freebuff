@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 import {
+  alignRuns,
   lowerTuck,
   LOWER_TUCK,
   LOWER_TUCK_DESCENDING,
@@ -77,6 +78,49 @@ test('tuck: nothing measured means no write, and no made-up conversion', () => {
   assert.equal(lowerTuck({ descent: 0, tail: 0.26, size: NaN, numSize: 102 }), LOWER_TUCK);
   assert.equal(lowerTuck({ descent: 0, tail: 0, size: 136, numSize: 102 }), LOWER_TUCK);
   assert.equal(lowerTuck({ descent: 0, tail: null, size: 136, numSize: 102 }), LOWER_TUCK);
+});
+
+test('run: two lower numbers on one status bottom-align, a lone one does not', () => {
+  const run = {};
+  const first = { bottom: true, run };
+  const second = { bottom: true, run };
+  assert.deepEqual(alignRuns([first, second]), [first, second]);
+
+  const lone = { bottom: true, run: {} };
+  assert.deepEqual(
+    alignRuns([lone]),
+    [],
+    'one lower number keeps the tuck of the status above it',
+  );
+  assert.deepEqual(alignRuns([first, lone]), [],
+    'a number in another run does not pair with this one');
+});
+
+test('run: the grouping is by run, not by how many numbers are on the symbol', () => {
+  const one = {};
+  const other = {};
+  const a = { bottom: true, run: one };
+  const b = { bottom: true, run: one };
+  const c = { bottom: true, run: other };
+  assert.deepEqual(alignRuns([a, b, c]), [a, b], 'only the pair shares a run');
+  assert.deepEqual(alignRuns([a, c]), []);
+  const d = { bottom: true, run: other };
+  assert.deepEqual(alignRuns([a, b, c, d]), [a, b, c, d], 'a second pair aligns on its own');
+});
+
+test('run: a top number never joins a lower run', () => {
+  const run = {};
+  const top = { bottom: false, run };
+  const low = { bottom: true, run };
+  assert.deepEqual(alignRuns([top, low]), [], 'the top number leaves the lower one alone');
+  const lower = { bottom: true, run };
+  assert.deepEqual(alignRuns([top, low, lower]), [low, lower]);
+});
+
+test('run: nothing to group is nothing to align', () => {
+  assert.deepEqual(alignRuns(), []);
+  assert.deepEqual(alignRuns([]), []);
+  assert.deepEqual(alignRuns([null, { bottom: true }]), [], 'a wrap with no run cannot pair');
 });
 
 // The two sides of the same rule: a page with no element to measure keeps the

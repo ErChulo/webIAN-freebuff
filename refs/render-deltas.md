@@ -162,8 +162,9 @@ display sets it 1.04 em below the principal's baseline, and with the rule back a
 browser puts it at 0.68 em. Both are measured — the second by re-running the pipeline on the
 untucked rule — and the 0.36 host em between them is what the rule carries, as 0.70 em of the
 index's own font (0.51 of the principal's). The 0.60 em this row read before the browser's window
-was widened was that window's cut, not a placement. With the tuck, the row reads Δtop −0.02,
-Δbottom 0.00.
+was widened was that window's cut, not a placement. With the tuck, the row read Δtop −0.02,
+Δbottom 0.00, and it reads −0.07 at the bottom since the run of two lower numbers was set level (the
+paragraph after the next one).
 
 The 0.20 em stagger between the manual's two numbers is the descender of the letter above, not a
 rule of its own: they sit 0.206 em apart and the italic `y`'s ink depth is 0.207 em, because
@@ -176,6 +177,21 @@ is what checks the first half: it read +0.19 em at the bottom before the split a
 The arithmetic behind those two values — the split at the 0.1 em floor, the starred wrap's skip
 and the angle's tail — is `src/lower-tuck.js`, unit-tested in `test/lower-tuck.test.js`, so CI
 covers it and not only this pipeline.
+
+A plain run of two or more lower numbers now takes the starred tuck, so the 0.206 em stagger above
+survives only for a lone number under its status. The reason is the one this document has measured
+all along: the manual's own pair is level at 0.965 em in the starred display, and the plain form's
+stagger is a property of `\nthbottomsep` under two different letters, not of the letters' order. At
+display sizes the stagger reads as numbers under the wrong letters — `1` hanging 0.075 em below `2`
+looks like a mis-ordering rather than a typographic nicety — so a run of two or more bottoms is
+aligned by the element (`alignRuns`), and the stylesheet's single `.aligned` rule carries it. The
+measured row for the plain form is the one below, which has two bottoms: it moves from the 1.04 /
+0.84 pair to 0.965 / 0.965 and reads Δbottom −0.07, because the manual's plain display is the
+staggered one and this row is now set to the level the manual's starred display shows. That is a
+recorded design step, not a drift; a lone lower number — every other measured row — is untouched.
+Like every other measured tuck this one is applied by the element, so a page that renders the markup
+without it (SSR, or scripting off) keeps the stylesheet's plain form and can show the stagger on its
+first paint.
 
 The starred form has a measured row of its own, because it is the manual's other half of that
 evidence: `\nthbottom*` leaves one `\nthbottomskip` (0.82 em, p33) instead of a `\nthbottomsep` under
@@ -248,7 +264,7 @@ the calligraphic letters come from whichever math face the platform ships.
 | `\twoletsymb` | `\twoletsymb{\bar{D}}{\bar{A}}` | +0.79 | +0.83 | +0.04 | −0.09 |
 | `\nthtop` | `\actsymb{A}{\nthtop{1}{x}:\angln}` | +0.89 | +0.88 | −0.01 | −0.02 |
 | `\nthtop` | `\actsymb{A}{x:\nthtop{1}{\angln}}` | +1.02 | +1.02 | 0.00 | −0.02 |
-| `\nthbottom` | `\actsymb{A}{\nthtop{3}{x}\nthbottom{1}{y}\nthbottom{2}{z}}` | +0.90 | +0.88 | −0.02 | 0.00 |
+| `\nthbottom` | `\actsymb{A}{\nthtop{3}{x}\nthbottom{1}{y}\nthbottom{2}{z}}` | +0.90 | +0.88 | −0.02 | −0.07 |
 | `\nthbottom*` | `\actsymb{A}{\nthtop{3}{x}\nthbottom*{1}{y}\nthbottom*{2}{z}}` | +0.90 | +0.88 | −0.02 | 0.00 |
 | `\angl` | `\ax{\angl{K}}` | +0.48 | +0.55 | +0.06 | 0.00 |
 | `\joint` | `\Ax{\joint{xy}}` | +0.71 | +0.71 | +0.01 | −0.05 |
@@ -280,7 +296,9 @@ the same, the absolute height is not — so the row is recorded, not retuned.
 is re-derived rather than left on a constant that was measured for the old size: the precedence tuck
 was rebuilt for the smaller digit, so those rows stay within 0.02 em and are not listed here. The
 frequency rows do move, and that displacement is recorded, not retuned — shrinking the mark is the
-point, not a regression away from it.
+point, not a regression away from it. The same reading covers the lower indices: a run of two or
+more of them is set level at the starred tuck, since a stagger of 0.07 em reads as numbers under the
+wrong letters at display sizes, and the level pair is what the manual's own starred display shows.
 
 Most rows here are face metrics; the frequency rows are the design step above, and `\DmA` and
 `\ImA` carry both a face metric and the `(m)` step. The three rows that were open in the last round were defects, not
@@ -310,6 +328,7 @@ precedence number clears the bracket it sits on.
 | `\ImA` | `\ImA{x}` | −0.12 | −0.10 | 0.89 → 0.78 top, 0.26 → 0.16 bottom | the `(m)` now rides inside the parenthesis, so that sets the top: 0.89 → 0.78 em, depth 0.26 → 0.16 em | face metric |
 | `\Is` | `\Is{x}` | −0.03 | −0.10 | 0.75 → 0.71 top, 0.26 → 0.16 bottom | parenthesis depth 0.26 → 0.16 em; tops agree to 0.03 | face metric |
 | `\twoletsymb` | `\twoletsymb{\bar{D}}{\bar{A}}` | +0.04 | −0.09 | 0.79 → 0.83 top, 0.25 → 0.16 bottom | parenthesis depth 0.25 → 0.16 em; tops agree to 0.04 | face metric |
+| `\nthbottom` | `\actsymb{A}{\nthtop{3}{x}\nthbottom{1}{y}\nthbottom{2}{z}}` | −0.02 | −0.07 | 0.90 → 0.88 top, 1.04 → 0.96 bottom | a run of two or more lower numbers is set level at the starred tuck, which is p7's own level display; the manual's plain display is staggered by `y`'s descender | design step |
 | `\angl` | `\ax{\angl{K}}` | +0.06 | 0.00 | 0.48 → 0.55 top, 0.48 → 0.48 bottom | the top is the principal `a`'s x-height (0.484 → 0.545 em); the stroke foot is fixed | face metric |
 | `\ax**` | `\ax**{x}[(m)]` | −0.10 | −0.03 | 1.05 → 0.95 top, 0.18 → 0.15 bottom | the `(m)` frequency is a deliberate step below its corner script (`--act-freq-scale`) | design step |
 | `\aringx` (ring) | `\aringx{x}[(m)]` | −0.10 | −0.03 | 1.05 → 0.95 top, 0.18 → 0.15 bottom | the `(m)` frequency is a deliberate step below its corner script (`--act-freq-scale`) | design step |
@@ -337,9 +356,12 @@ this section, are now measured against the PDF and fixed.
   at 0.68, and the 0.36 host em between those two is what the rule carries, derived as 0.70 em of
   the index's own font (0.51 of the principal's). The row's own `bottom` and `foreign` (1.35, 1.3)
   keep them inside the crop and in the window the browser is measured over. With the tuck the row
-  reads Δtop −0.02, Δbottom 0.00. The manual sets the two of them 0.206 em apart because `y`
+  reads Δtop −0.02, Δbottom −0.07 (it was 0.00 while the pair was staggered). The manual sets the two
+  of them 0.206 em apart because `y`
   descends and `z` does not, so the tuck is 0.70 em of the index's font under a descender and
-  0.32 em under a flat letter, chosen from the status the element measures. The starred example on
+  0.32 em under a flat letter, chosen from the status the element measures — but only for a lone
+  number: this row has two, and a run of two or more bottoms is set level at the starred tuck
+  (0.965 em) so it reads as a row of indices rather than a stagger. The starred example on
   the same page starts with the same code line, so its row keys on the second one
   (`\nthbottom*{1}{y}\nthbottom*{2}{z}}`); the row under `\angl{n}` is a typeset witness, because the
   manual never hangs a lower index under anything but `y` and `z`.

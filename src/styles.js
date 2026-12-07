@@ -377,7 +377,12 @@ export const css = `
      descender. One tuck for all of them, and the element does not measure the
      status for a starred wrap. The 0.965 em is measured; 0.56 em of the
      index's font (0.285 of the principal's) is what the rule carries to reach
-     it from the 0.68 em the wrap's own edge leaves. */
+     it from the 0.68 em the wrap's own edge leaves.
+
+     A plain run of two or more lower numbers takes the same class: the manual
+     sets that pair with the same stagger, which at display sizes reads as
+     numbers under the wrong letters, so the element marks the run and this one
+     tuck carries all of it. A lone lower number keeps its status's depth. */
   .preced-wrap.aligned > .preced-num:last-child {
     top: calc(100% + var(--act-lower-tuck-aligned, 0.56em));
   }

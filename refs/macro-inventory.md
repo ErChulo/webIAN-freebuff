@@ -96,7 +96,9 @@ equal em; the measured deltas and the defects they exposed are recorded in
 - `\nthtop*` differs from `\nthtop` only in TeX's vertical skip (`\nthtopsep` vs `\nthtopskip`):
   the browser's top number already hangs from the wrap's own top edge, one constant for every
   status, so the two render alike and the star needs no markup. `\nthbottom*` is the exception —
-  it bottom-aligns its numbers, so it carries the `aligned` class and one tuck of its own. The
+  it bottom-aligns its numbers, so it carries the `aligned` class and one tuck of its own, and a
+  plain run of two or more lower numbers is given the same class by the element so a row of indices
+  stays level. The
   shortcuts are the same commands: the dtx defines `\firstbottom` as
   `\@ifstar{\@varnthbottom{1}}{\@nthbottom{1}}` (and so on for the second and third), so
   `\firstbottom*`, `\secondbottom*` and `\thirdbottom*` carry that class too, and so do their

@@ -326,7 +326,7 @@ All macros below can be used inside `<act-math>...</act-math>` or passed to `ren
 | `\joint` | `\joint{status}` | Draws a top overline bar over `status`. |
 | `\nthtop` | `\nthtop[len]{num}{status}` | Places `num` directly above `status`. |
 | `\nthtop*` | `\nthtop*[len]{num}{status}` | Places `num` directly above `status`. The starred form reserves a constant skip in TeX so numbers stay level over a status holding a horizontal rule; here the number already hangs from the wrap's own top edge, one constant for every status, so it renders exactly like the plain form. |
-| `\nthbottom` | `\nthbottom[len]{num}{status}` | Places `num` directly below `status`, each number a constant gap below its status's box, so a status with a descender carries its number lower. |
+| `\nthbottom` | `\nthbottom[len]{num}{status}` | Places `num` directly below `status`, each number a constant gap below its status's box, so a status with a descender carries its number lower. Two or more lower numbers on one status bottom-align at `\nthbottom*`'s tuck instead, so a row of indices stays level. |
 | `\nthbottom*` | `\nthbottom*[len]{num}{status}` | Places `num` below `status` with one skip for every number, so stacked numbers bottom-align whatever the status above them descends. |
 | `\firsttop` | `\firsttop{status}` | Places `1` above `status`. |
 | `\secondtop` | `\secondtop{status}` | Places `2` above `status`. |

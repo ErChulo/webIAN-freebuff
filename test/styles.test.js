@@ -223,6 +223,13 @@ test('precedence: the stacked number is tucked toward the status letter', () => 
   assert.ok(aligned, 'starred-below precedence rule missing');
   assert.match(aligned[1], /top:\s*calc\(100% \+ var\(--act-lower-tuck-aligned, 0\.56em\)\)/,
     'the starred tuck is the measured bottom-align, not a per-status one');
+  // A plain run of lower numbers takes the same class, so one rule has to serve
+  // both; a second rule would split one bottom-align into two numbers.
+  assert.equal(
+    (css.match(/--act-lower-tuck-aligned/g) || []).length,
+    1,
+    'a second bottom-align rule splits the starred and run tucks apart',
+  );
 });
 
 test('overline and roof: the rule hangs off the x-height, not the font ascent', () => {
