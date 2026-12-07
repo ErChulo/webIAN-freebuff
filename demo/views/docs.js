@@ -434,6 +434,14 @@ function styling() {
         ),
       )}
 
+      <p>
+        <b>A deliberate step.</b> The manual hangs a lower index <code>0.32em</code> below a flat
+        status and <code>0.70em</code> below one with a descender; these two properties carry
+        <code>0.17em</code> and <code>0.55em</code>, 0.15em higher, because at display sizes the
+        number read too far from the letter it marks. The starred and level tuck, <code>0.41em</code>,
+        takes the same step so a row of indices stays level.
+      </p>
+
       ${codeBlock(':root {\n  --act-script-scale: 0.72;\n  --act-row-offset: 0.4em;\n}')}
 
       <h3>Shadow parts</h3>
