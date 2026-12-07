@@ -1,6 +1,14 @@
 import { sheet } from './styles.js';
 import { escapeHtml, renderTex } from './parser.js';
 import { lowerTuck } from './lower-tuck.js';
+import { registerLifeScriptFont } from './life-script-font.js';
+
+// The bundled script face (ℓ, ℒ, 𝒟) has to be registered with the document
+// here rather than declared in the shadow stylesheet: Chromium ignores an
+// @font-face in a shadow root's constructed stylesheet, which left \lx, \Lx and
+// \Dx on whatever math face the machine happened to have. A document-less
+// import (SSR, a build step) gets null and carries on.
+registerLifeScriptFont();
 
 // Text faces disagree about what 1ex means: some report the x-height, others a
 // fraction of the em taken from a substituted fallback font. The angle rule,

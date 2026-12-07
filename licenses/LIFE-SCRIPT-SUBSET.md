@@ -1,8 +1,11 @@
 # Act Life Script — the bundled subset of Latin Modern Math
 
-`src/life-script-font.js` carries a WOFF2 face named **Act Life Script**, which
-`src/styles.js` declares with `unicode-range: U+2112-2113, U+1D49F` so that
-`\lx`, `\Lx` and `\Dx` render on a system with no math face installed.
+`src/life-script-font.js` carries a WOFF2 face named **Act Life Script** and
+registers it with the document (`document.fonts`) under a `unicode-range` of
+`U+2112-2113, U+1D49F`, so that `\lx`, `\Lx` and `\Dx` render on a system with no
+math face installed. It is registered from script rather than declared in the
+stylesheet because Chromium does not apply an `@font-face` that lives in a
+shadow root's constructed stylesheet (measured).
 
 ## The Work it derives from
 
@@ -26,7 +29,7 @@ One subsetting run with fontTools 4.69.1:
 ```bash
 pyftsubset latinmodern-math.otf --unicodes=U+2113,U+2112,U+1D49F \
   --flavor=woff2 --output-file=lm-subset.woff2 --name-IDs='*' \
-  --layout-features='*' --no-hinting
+  --layout-features='*'
 ```
 
 then name records 1, 4, 6 and 16 set to `Act Life Script` / `ActLifeScript`,
@@ -42,7 +45,10 @@ records 5 and 10 added, and the file saved as WOFF2 again.
   `Version 1.959 (Act Life Script subset, actuarial-symbols)`; name ID 10 states
   that the face is a modified subset, what was changed, where this log is, and
   where to obtain the unmodified Work.
-- **Size**: 3,004 bytes, carried as a base64 data URI.
+- **Hinting**: kept. A first cut dropped it (`--no-hinting`) and that alone moved one
+  measured row — `\Dx`'s foot by 0.01 em — so the hinting stays, and with it every row
+  of [`refs/render-deltas.md`](../refs/render-deltas.md) is unchanged.
+- **Size**: 3,144 bytes, carried as a base64 data URI.
 
 ## What the licences ask for, and where it is met
 

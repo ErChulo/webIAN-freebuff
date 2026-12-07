@@ -1,19 +1,13 @@
 /* The shadow stylesheet is only needed once a component runs in a browser: a
    bundle imported in plain Node (SSR, a build step, the dist import test) has
    no CSSStyleSheet and must still hand out renderTex() and the classes. */
-import { lifeScriptFont } from './life-script-font.js';
-
 export const css = `
   /* The life-table script letters (\ell, \mathcal{L}, \mathcal{D}) come from a
      bundled subset first, so they render on a machine with no math face at
-     all; the unicode-range keeps the face off every other glyph, so it can
-     never stand in for text. src/life-script-font.js records the source. */
-  @font-face {
-    font-family: "Act Life Script";
-    src: url(${lifeScriptFont}) format("woff2");
-    unicode-range: U+2112-2113, U+1D49F;
-  }
-
+     all. The face is registered with the document from src/life-script-font.js
+     instead of being declared here: Chromium does not apply an @font-face that
+     lives in a shadow root's constructed stylesheet (measured), so a rule here
+     was ignored and the letters fell back. */
   :host {
     display: inline-flex;
     align-items: baseline;

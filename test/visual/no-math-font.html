@@ -102,6 +102,13 @@ advance cannot pass for the subset's.</p>
      canvas silently measures a fallback instead (measured: 45.98 px for ℓ at
      96 px, against the 40.05 px the element actually renders). */
   window.measureLifeScript = async () => {
+    const size = getComputedStyle(
+      document.querySelector('#rack .case act-math').shadowRoot.querySelector('.principal')
+    ).fontSize;
+    // The face is registered with the document by the element, so it can be
+    // awaited here instead of guessed at.
+    await document.fonts.load(`${size} "Act Life Script"`, '\u2113\u2112\u{1D49F}');
+    await document.fonts.ready;
     await new Promise((resolve) =>
       requestAnimationFrame(() => requestAnimationFrame(resolve)));
     const glyphs = [...document.querySelectorAll('#rack .case')].map((cell) => {

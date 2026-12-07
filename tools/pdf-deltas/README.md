@@ -184,11 +184,17 @@ if the page renders the wrong character, if two of them share a width and height
 advance is more than 0.6 px from the face's, or if the control state measures the same. The page's
 button points `--act-life-script-font` at `monospace` for that control (45.98, 79.97 and 77.00 px).
 
-The glyphs have to be read with a Range inside the shadow tree; a canvas cannot see this face at
-all. `@font-face` inside a shadow root is scoped to that tree, so "Act Life Script" never appears in
-`document.fonts` — measured: the document's font set lists only the page's own declarations, and a
-canvas asked for the family at 96 px returns the fallback's 45.98 px while the element renders
-40.05 px. An earlier version measured with a canvas and passed for that reason.
+The glyphs are read with a Range over the rendered text. A canvas is not usable here: it can only
+see fonts registered for the document, and this face is registered by the element when the bundle
+loads — before that (and in any copy that only declares it in the shadow sheet) a canvas silently
+measures the fallback, which is what an earlier version of this probe did, and why it passed on a
+runner where the subset was drawing nothing.
+
+The face itself used to be declared as an `@font-face` in the shadow stylesheet, and Chromium never
+applied it: the same bytes registered with `document.fonts` render the letters, the rule did not, so
+`\lx`, `\Lx` and `\Dx` were coming from the system's math face all along. `src/life-script-font.js`
+now registers the face from the element, and `test/styles.test.js` fails if the face goes back into
+the shadow stylesheet.
 
 Hiding the math faces was the first design, and it does not work: an `@font-face` with an
 unresolvable `local()` does not shadow an installed family of the same name. With every family on

@@ -303,18 +303,44 @@ test('ink heights: the measured values stay overridable, so the fallback sits at
 });
 
 test('life script: the bundled subset leads the stack, behind a range that fits it', () => {
+  // The face is registered from script: Chromium ignores an @font-face that
+  // lives in a shadow root's constructed stylesheet (measured), so a rule here
+  // would be dead weight that reads as if it worked.
   const source = readFileSync(new URL('../src/styles.js', import.meta.url), 'utf8');
-  assert.ok(source.includes('font-family: "Act Life Script";'),
-    'the subset face is not declared');
-  assert.ok(source.includes("src: url(${lifeScriptFont}) format(\"woff2\");"),
-    'the subset face must carry the bundled data URI');
-  assert.ok(source.includes('unicode-range: U+2112-2113, U+1D49F;'),
-    'the subset must be ranged, so it can never stand in for another glyph');
+  assert.doesNotMatch(source, /@font-face\s*\{/,
+    'the shadow stylesheet must not carry the face; register it with the document');
+  const element = readFileSync(new URL('../src/actuarial-symbols.js', import.meta.url), 'utf8');
+  assert.ok(element.includes('registerLifeScriptFont()'),
+    'the element must register the bundled face when it loads');
   const life = rule('.life-script');
   assert.ok(life, '.life-script rule missing');
   assert.match(life, /font-family:\s*var\(--act-life-script-font,\s*\n?\s*"Act Life Script",/,
     'the subset has to be the first family, or a missing math face wins');
   assert.match(life, /"Latin Modern Math"/, 'the faces the manual was measured against must stay behind it');
+});
+
+test('life script: the subset is registered with the document, ranged to its three glyphs', async () => {
+  const { registerLifeScriptFont, lifeScriptFamily, lifeScriptRange } =
+    await import('../src/life-script-font.js');
+  // A document-less import (SSR, a build step) has to be harmless.
+  assert.equal(registerLifeScriptFont(null), null);
+  const added = [];
+  const original = globalThis.FontFace;
+  globalThis.FontFace = class {
+    constructor(family, source, descriptors) {
+      Object.assign(this, { family, source, descriptors });
+    }
+  };
+  try {
+    const face = registerLifeScriptFont({ fonts: { add: (f) => added.push(f) } });
+    assert.equal(face.family, lifeScriptFamily);
+    assert.match(face.source, /^url\(data:font\/woff2;base64,[A-Za-z0-9+/=]+\)$/);
+    assert.equal(face.descriptors.unicodeRange, lifeScriptRange);
+    assert.equal(added.length, 1, 'the face was not added to the document');
+    assert.equal(registerLifeScriptFont({ fonts: { add: () => {} } }), null, 'registration must happen once');
+  } finally {
+    globalThis.FontFace = original;
+  }
 });
 
 test('life script: the bundled face is a WOFF2 of a size that fits a bundle', async () => {
