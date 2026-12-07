@@ -343,9 +343,10 @@ export const css = `
   .preced-wrap > .preced-num:first-child { bottom: calc(100% - 0.01em); }
   /* A number under a status hangs from the same edge, but the manual sets it
      further down: on p7's \\actsymb{A}{\\nthtop{3}{x}\\nthbottom{1}{y}\\nthbottom{2}{z}}
-     the lower indices reach 1.04 em below the principal's baseline and the wrap
-     edge they hung from was 0.60 em, so the rule carries the 0.44 em in the
-     index's own em (0.51 em of the principal's): 0.70em. The manual sets the
+     the lower indices reach 1.04 em below the principal's baseline; with the
+     rule at top: 100% they sat at 0.68 em, so the gap is 0.36 em of the
+     principal's, which is 0.70 em of the index's own (0.51 of the
+     principal's) and is what this carries. The manual sets the
      two of them 0.20 em apart, the one under the descender lower; this sets
      them level, so that second one hangs 0.20 em below the manual's. */
   .preced-wrap > .preced-num:last-child { top: calc(100% + 0.70em); }

@@ -139,10 +139,13 @@ table, with `\DA` — whose status carries the index — leaving with them: the 
 PDF's, its place is the PDF's.
 
 The lower index has a row of its own now, and it was hanging too high: `\nthbottom`'s manual
-display sets it 1.04 em below the principal's baseline where `top: 100%` put it at 0.60, so the
-rule carries 0.70 em of the index's em and the row reads Δtop −0.02, Δbottom 0.00. The manual
-staggers its two indices by 0.20 em, the one under the descender lower; the browser sets them
-level, so the second one sits 0.20 em below the manual's.
+display sets it 1.04 em below the principal's baseline, and with the rule back at `top: 100%` the
+browser puts it at 0.68 em. Both are measured — the second by re-running the pipeline on the
+untucked rule — and the 0.36 host em between them is what the rule carries, as 0.70 em of the
+index's own font (0.51 of the principal's). The 0.60 em this row read before the browser's window
+was widened was that window's cut, not a placement. With the tuck, the row reads Δtop −0.02,
+Δbottom 0.00. The manual staggers its two indices by 0.20 em, the one under the descender lower;
+the browser sets them level, so the second one sits 0.20 em below the manual's.
 
 The frequency rows still displace the top because the `(m)` was their tallest ink: `\ax**` and
 `\aringx` (ring) −0.10. In `\DmA` and `\ImA` the `(m)` rides inside the parenthesis, so the
@@ -278,11 +281,11 @@ this section, are now measured against the PDF and fixed.
 - **`\nthbottom`.** Its row in the manual is a two-line display whose sample sits below both code
   lines rather than beside the first, so it does not sit on the code text's baseline either:
   `extract.py` takes the principal-size baseline nearest the code's when no principal glyph stands
-  on it. Measured, the lower indices reach 1.04 em below that baseline where the browser set them
-  at 0.60, because `top: 100%` hung them on the wrap's edge; the row's own `bottom` and `foreign`
-  (1.35, 1.3) keep them inside the crop and in the window the browser is measured over. The rule
-  now carries 0.70 em of the index's own em (0.44 host em) and the row reads Δtop −0.02, Δbottom
-  0.00. The manual sets the two of them 0.20 em apart — the one under the descender lower — and
+  on it. Measured, the lower indices reach 1.04 em below that baseline where `top: 100%` left them
+  at 0.68, and the 0.36 host em between those two is what the rule carries, derived as 0.70 em of
+  the index's own font (0.51 of the principal's). The row's own `bottom` and `foreign` (1.35, 1.3)
+  keep them inside the crop and in the window the browser is measured over. With the tuck the row
+  reads Δtop −0.02, Δbottom 0.00. The manual sets the two of them 0.20 em apart — the one under the descender lower — and
   the browser sets them level, so that second one hangs 0.20 em below the manual's.
 
 ## Reproducing
