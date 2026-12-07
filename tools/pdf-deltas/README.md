@@ -22,6 +22,40 @@ python3 tools/pdf-deltas/regen-tables.py      # rewrite the tables from metrics.
 python3 tools/pdf-deltas/audit-table.py       # every measured cell in refs/render-deltas.md
 ```
 
+## One command, in the order the steps require
+
+`run-deltas.py` runs the steps below in that order, from an empty directory or a populated one:
+
+```bash
+export PLAYWRIGHT_MODULE=/path/to/node_modules/playwright/index.mjs   # unless playwright resolves
+PDF_DELTAS_DIR=/tmp/pdf-deltas python3 tools/pdf-deltas/run-deltas.py
+```
+
+It creates `$PDF_DELTAS_DIR`, traces the manual, copies `spec.json` in from this directory so no
+stale copy is measured, and stops at the first step that fails. The `make-ref.py --check` foot is a
+gate, not an optional step: a row is never measured against a crop the check did not pass. It shows
+the tables with `regen-tables.py --check`, and `--write` rewrites them instead. The harness on
+127.0.0.1:5599 is reused if it is already answering and started (then stopped) if it is not.
+
+The individual steps, for when one of them needs a hand:
+
+```bash
+export PDF_DELTAS_DIR=/tmp/pdf-deltas        # anywhere writable; holds the caches and outputs
+mkdir -p "$PDF_DELTAS_DIR"
+mutool draw -F stext -o "$PDF_DELTAS_DIR/f%d.xml" refs/actuarialsymbol.pdf 1-37
+cp tools/pdf-deltas/spec.json "$PDF_DELTAS_DIR/"   # extract.py and capture.mjs read it there
+
+python3 tools/pdf-deltas/extract.py           # crops each construct at its own em and baseline
+python3 tools/pdf-deltas/make-ref.py --check   # the typeset crops reproduce a manual row
+python3 tools/pdf-deltas/make-ref.py           # crops for rows the manual has no page for
+npm run build                                # the harness serves dist/, so it must match src/
+python3 -m http.server 5599 --bind 127.0.0.1 &
+node tools/pdf-deltas/capture.mjs             # the same constructs at 200px em
+python3 tools/pdf-deltas/analyze.py           # metrics.json + compare.png
+python3 tools/pdf-deltas/regen-tables.py      # rewrite the tables from metrics.json
+python3 tools/pdf-deltas/audit-table.py       # every measured cell in refs/render-deltas.md
+```
+
 `compare.png` is committed at 0.62 scale as `test/visual/screenshots/pdf-deltas.png`.
 
 `extract.py` rewrites `ref/index.json` from the manual, but carries forward the typeset rows
