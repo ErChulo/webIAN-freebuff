@@ -374,5 +374,13 @@
     "tex": "\\paidup*[k][h]{\\Ax*{x}}",
     "page": 11,
     "key": "\\paidup*[k][h]{\\Ax*{x}}"
+  },
+  {
+    "slug": "nthbottomz",
+    "macro": "\\nthbottom",
+    "tex": "\\actsymb{A}{\\nthtop{3}{x}\\nthbottom{1}{z}}",
+    "display": "\\actsymb{A}{\\nthtop{3}{x}\\nthbottom{1}{z}}",
+    "refsource": "typeset",
+    "bottom": 1.35
   }
 ]

@@ -34,7 +34,11 @@ BAND_TOP = 1.02
 BAND_BOTTOM = 0.6
 # the displays of angle-tail.tex, in the order they are typeset
 DISPLAYS = [r"\ax{x:\angln}", r"\ax{\angl{K}}", r"\ax{\angl{k}}",
-            r"\scriptstyle\angl{k}", r"\textstyle\angl{k}"]
+            r"\scriptstyle\angl{k}", r"\textstyle\angl{k}",
+            r"\actsymb{A}{\nthtop{3}{x}\nthbottom{1}{z}}"]
+# A display's script sits under it, nearer than the next display (a line plus the
+# 8pt parskip is about 2 em); 1.3 em keeps a stacked number with its own line.
+STACK_EM = 1.3
 
 
 def build():
@@ -87,7 +91,9 @@ def geometry(trace):
     # baselines are measured from the page top, so a larger one is lower down
     groups, current = [], []
     for g in sorted(glyphs, key=lambda g: g["baseline"]):
-        if current and abs(g["baseline"] - current[0]["baseline"]) > 4:
+        if current and abs(g["baseline"] - current[0]["baseline"]) > STACK_EM * max(
+            x["size"] for x in current
+        ):
             groups.append(current)
             current = []
         current.append(g)
@@ -112,13 +118,13 @@ def geometry(trace):
     return out
 
 
-def crop(page, geo, slug, display):
+def crop(page, geo, slug, display, band_top=BAND_TOP, band_bottom=BAND_BOTTOM):
     em_px = geo["em"] * PT
     base_px = geo["baseline"] * PT
     left = max(0, int((geo["left"] - PAD_EM * geo["em"]) * PT))
     right = min(page.width, int((geo["right"] + PAD_EM * geo["em"]) * PT) + 1)
-    top = max(0, int(base_px - BAND_TOP * em_px))
-    bottom = min(page.height, int(base_px + BAND_BOTTOM * em_px))
+    top = max(0, int(base_px - band_top * em_px))
+    bottom = min(page.height, int(base_px + band_bottom * em_px))
     sub = page.crop((left, top, right, bottom))
 
     ink = sub.point(lambda v: 255 if v < 200 else 0).getbbox()
@@ -138,8 +144,8 @@ def crop(page, geo, slug, display):
         "key": display,
         "em_px": em_px,
         "base_px": base_px - top,
-        "band_top_em": BAND_TOP,
-        "band_bottom_em": BAND_BOTTOM,
+        "band_top_em": band_top,
+        "band_bottom_em": band_bottom,
         "width_px": sub.width,
         "height_px": sub.height,
         "origin_pt": [left / PT, top / PT],
@@ -194,7 +200,9 @@ def main():
         display = spec.get("display") or spec["tex"]
         if display not in DISPLAYS:
             raise SystemExit(f"{spec['slug']}: {display!r} is not a display of angle-tail.tex")
-        meta, ink = crop(page, displays[DISPLAYS.index(display)], spec["slug"], display)
+        meta, ink = crop(page, displays[DISPLAYS.index(display)], spec["slug"], display,
+                         spec.get("top", BAND_TOP), spec.get("bottom", BAND_BOTTOM))
+        meta["macro"] = spec.get("macro", meta["macro"])
         by_slug[spec["slug"]] = meta
         print(f"  {spec['slug']:12} {display:22} em {meta['em_px']:6.1f}px "
               f"base {meta['base_px']:6.1f} {meta['width_px']}x{meta['height_px']} "

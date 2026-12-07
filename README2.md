@@ -137,7 +137,7 @@ aside.summary act-math {
 <act-math style="--act-stroke: 2px">\ax{x:\angln}</act-math>
 ```
 
-`--act-xh`, `--act-cap` and `--act-asc` are the only variables the element fills in itself: it measures
+`--act-xh`, `--act-cap`, `--act-asc` and `--act-lower-tuck` are the variables the element fills in itself: it measures
 the face actually used and writes them on the element, so the values above are the fallbacks for a
 browser without canvas metrics. Set one yourself — on `:root`, on a container, or on a single symbol —
 and your value stands, because the element never overwrites a value it did not write. The measurement
@@ -399,6 +399,7 @@ All components inherit `font-family`, `font-size`, and `color` from their surrou
 | `--act-script-gap` | `0.04em` | Horizontal padding between the principal symbol and corner scripts. |
 | `--act-script-rise` | `0.36` | Baseline of the upper scripts, in em above the principal's baseline. |
 | `--act-status-drop` | `0.15` | Baseline of the lower scripts, in em below the principal's baseline. |
+| `--act-lower-tuck` | `0.70em` | How far a precedence number under a status is tucked below the wrap, in the index's own font size. The element measures the status and sets `0.32em` for a letter without a descender and `0.70em` for one with, which is the difference the manual sets between `y` and `z`. |
 | `--act-row-offset` | `0.36em` | Vertical clearance kept above and below the symbol so the corner scripts never collide with surrounding lines. |
 | `--act-stroke` | `max(1px, 0.065em)` | Line thickness for actuarial angles, roofs, overlines, and continuous bars. |
 | `--act-xh` | `1ex` | x-height of the host face. The element measures it from the font actually used unless you set it, so angle rules, roofs, tildes, bars and annuity dots clear the letters in any typeface. |

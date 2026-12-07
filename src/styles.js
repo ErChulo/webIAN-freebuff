@@ -342,14 +342,19 @@ export const css = `
      \\group. */
   .preced-wrap > .preced-num:first-child { bottom: calc(100% - 0.01em); }
   /* A number under a status hangs from the same edge, but the manual sets it
-     further down: on p7's \\actsymb{A}{\\nthtop{3}{x}\\nthbottom{1}{y}\\nthbottom{2}{z}}
-     the lower indices reach 1.04 em below the principal's baseline; with the
-     rule at top: 100% they sat at 0.68 em, so the gap is 0.36 em of the
-     principal's, which is 0.70 em of the index's own (0.51 of the
-     principal's) and is what this carries. The manual sets the
-     two of them 0.20 em apart, the one under the descender lower; this sets
-     them level, so that second one hangs 0.20 em below the manual's. */
-  .preced-wrap > .preced-num:last-child { top: calc(100% + 0.70em); }
+     further down, and by an amount that depends on the status: \nthbottom puts
+     it a constant \nthbottomsep below the status's box, so a letter with a
+     descender carries its number lower. Measured on p7's
+     \\actsymb{A}{\\nthtop{3}{x}\\nthbottom{1}{y}\\nthbottom{2}{z}} the two
+     numbers sit 0.206 em apart, which is the italic y's own ink depth (0.207),
+     and the typeset's single number under z sits 0.16 em higher than that.
+     With the rule at top: 100% an index sat at 0.68 em, so the plain tuck is
+     0.32 em of the index's own font (0.51 of the principal's) and 0.70 em when
+     the status descends. The element measures the status to pick between them;
+     a page without it keeps 0.70em, which is what p7 measures. */
+  .preced-wrap > .preced-num:last-child {
+    top: calc(100% + var(--act-lower-tuck, 0.70em));
+  }
   /* A number over a status that carries the angle: the wrap's top is the
      angle's box, a bracket higher than the text ascent, so the tuck becomes a
      lift. It does not matter whether the angle is the wrap's own child

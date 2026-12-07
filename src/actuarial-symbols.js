@@ -33,6 +33,52 @@ function measureInk(font, glyph, fontSize) {
   }
 }
 
+/* A number under a status sits a constant \\nthbottomsep below the status's box
+   in the manual, so a letter with a descender carries its number lower: p7's
+   two-number display puts them 0.206 em apart, the italic y's ink depth. The
+   offsets are those measured constants, not the browser face's own depth, which
+   would move the layout away from the manual; the face only decides which of
+   the two applies. The stylesheet keeps 0.70em until an element measures. */
+const LOWER_TUCK = 0.32;
+const LOWER_TUCK_DESCENDING = 0.7;
+const DESCENDER_FLOOR = 0.1;
+
+function measureDescent(font, text, fontSize) {
+  try {
+    inkCanvas ||= document.createElement('canvas');
+    const ctx = inkCanvas.getContext('2d');
+    if (!ctx) return null;
+    ctx.font = font;
+    const descent = ctx.measureText(text).actualBoundingBoxDescent;
+    if (!Number.isFinite(descent)) return null;
+    return descent / fontSize;
+  } catch {
+    return null;
+  }
+}
+
+function publishLowerTuck(root, fallbackText = '') {
+  try {
+    for (const wrap of root.querySelectorAll('.preced-wrap')) {
+      const num = wrap.querySelector(':scope > .preced-num:last-child');
+      if (!num) continue;
+      const status = [...wrap.children].find((node) => node !== num);
+      const text = ((status && status.textContent) || fallbackText).trim();
+      if (!text) continue;
+      const cs = getComputedStyle(status || wrap);
+      const size = parseFloat(cs.fontSize);
+      if (!Number.isFinite(size) || size <= 0) continue;
+      const font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      const descent = measureDescent(font, text, size);
+      if (descent == null) continue;
+      const tuck = descent > DESCENDER_FLOOR ? LOWER_TUCK_DESCENDING : LOWER_TUCK;
+      num.style.setProperty('--act-lower-tuck', `${tuck}em`);
+    }
+  } catch {
+    /* no canvas or no CSSOM: the rule keeps its 0.70em */
+  }
+}
+
 function inkMetrics(font, size) {
   let metrics = inkCache.get(font);
   if (!metrics) {
@@ -86,7 +132,10 @@ function publishInkMetrics(el) {
 // each element's ResizeObserver, not here.
 function refreshInkMetrics() {
   inkCache.clear();
-  for (const el of liveElements) publishInkMetrics(el);
+  for (const el of liveElements) {
+    publishInkMetrics(el);
+    if (el.shadowRoot) publishLowerTuck(el.shadowRoot, el.textContent || '');
+  }
 }
 
 if (typeof document !== 'undefined' && document.fonts) {
@@ -153,6 +202,7 @@ export class ActPreced extends BaseActuarialElement {
     this.shadowRoot.innerHTML = pos === 'bottom'
       ? `<span class="preced-wrap"><slot></slot>${numEl}</span>`
       : `<span class="preced-wrap">${numEl}<slot></slot></span>`;
+    publishLowerTuck(this.shadowRoot, this.textContent || '');
   }
 }
 
@@ -275,6 +325,7 @@ export class ActMath extends BaseActuarialElement {
   }
   render() {
     this.shadowRoot.innerHTML = renderTex(this.textContent.trim());
+    publishLowerTuck(this.shadowRoot, this.textContent || '');
   }
 }
 

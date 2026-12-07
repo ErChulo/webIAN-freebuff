@@ -25,26 +25,30 @@ the constructs whose rendering differed visibly were fixed.
   is cropped to the notation: the mark is page furniture in the upright text face, not part of the
   symbol.
 
-The sheet carries 49 rows: the 47 measured against the manual above, and two measured against a
-**local typeset** — `\anglk` and `\ax{\angl{k}}` — because the manual sets the angle over `K` and
-`T` but never over an ascender. `extract.py` skips a row whose `refsource` is not `pdf`;
+The sheet carries 50 rows: the 47 measured against the manual above, and three measured against a
+**local typeset** — `\anglk`, `\ax{\angl{k}}` and `\nthbottom{1}{z}` — because the manual sets the
+angle over `K` and `T` but never over an ascender, and it hangs a lower index under `y` and `z`
+together, never under a letter that does not descend. `extract.py` skips a row whose `refsource` is not `pdf`;
 `make-ref.py` cuts its crop out of `angle-tail.tex` at the same em, band and padding as the manual's
 crops; `analyze.py` then measures and draws it like any other row. The path itself is checked against
 a construct the manual does have: the typeset's `\ax{\angl{K}}` crops to top +0.486 em and foot
 +0.493 em against the manual crop's 0.484 and 0.484, so `make-ref.py --check` passes at 0.02 em
 before either row is trusted.
 
-What the two say, reference → browser: `\anglk` +0.89 → +0.94 top and +0.26 → +0.26 bottom (Δ +0.05 /
+What the three say, reference → browser: `\anglk` +0.89 → +0.94 top and +0.26 → +0.26 bottom (Δ +0.05 /
 −0.00, width +0.21 em because DejaVu's `k` is wider than Palladio's); `\ax{\angl{k}}` +0.49 → +0.55 top
-and +0.52 → +0.51 bottom (Δ +0.06 / −0.01). That second row is what witnesses the ascender drop: with the
-enclosed letter left at status height its bottom would read −0.20 em instead of −0.01.
+and +0.52 → +0.51 bottom (Δ +0.06 / −0.01); `\nthbottom{1}{z}` +0.91 → +0.88 top and +0.84 → +0.85
+bottom (Δ −0.03 / +0.00). The second row witnesses the ascender drop: with the enclosed letter left at
+status height its bottom would read −0.20 em instead of −0.01. The third witnesses the lower index's
+descender rule: hung at the depth the manual reserves for a number under a descender it read +0.19 em
+at the bottom, and +0.00 once the tuck followed the status.
 
 **They are a regression witness, not independent evidence.** The typeset is where the 0.26 em tail and
 the 0.334 em drop in the stylesheet came from, so a row measured against it can catch a layout
 mistake — an inline angle taking a status drop, a bracket in the wrong place, a rule that no longer
 clears the letter — but it cannot confirm the constants themselves, and the −0.01 em it leaves on the
 bottom is the Pazo-against-Computer-Modern difference the capital row has too. The manual's 47 rows
-remain the only independent comparison, which is why these two sit outside the tables below.
+remain the only independent comparison, which is why these three sit outside the tables below.
 
 The side-by-side layout is in `test/visual/screenshots/pdf-deltas.png`. Four narrower sheets use
 the same comparison with the pre-fix build as a second column, so a fix can be seen rather than
@@ -144,8 +148,16 @@ browser puts it at 0.68 em. Both are measured — the second by re-running the p
 untucked rule — and the 0.36 host em between them is what the rule carries, as 0.70 em of the
 index's own font (0.51 of the principal's). The 0.60 em this row read before the browser's window
 was widened was that window's cut, not a placement. With the tuck, the row reads Δtop −0.02,
-Δbottom 0.00. The manual staggers its two indices by 0.20 em, the one under the descender lower;
-the browser sets them level, so the second one sits 0.20 em below the manual's.
+Δbottom 0.00.
+
+The 0.20 em stagger between the manual's two numbers is the descender of the letter above, not a
+rule of its own: they sit 0.206 em apart and the italic `y`'s ink depth is 0.207 em, because
+`\nthbottom` hangs each number a constant `\nthbottomsep` (0.18 em, p33) below the status's box,
+and `y`'s box carries that depth where `z`'s does not. The manual says so twice over — p7's starred
+display, `\nthbottom*` with the same two letters, is level at 0.965 em — so the command, not the
+letters, sets the depth. The library now sets the tuck from each status's measured descent: 0.32 em
+of the index's font under a flat letter, 0.70 em under a descending one. The typeset row under `z`
+is what checks the first half: it read +0.19 em at the bottom before the split and +0.00 after.
 
 The frequency rows still displace the top because the `(m)` was their tallest ink: `\ax**` and
 `\aringx` (ring) −0.10. In `\DmA` and `\ImA` the `(m)` rides inside the parenthesis, so the
@@ -285,8 +297,9 @@ this section, are now measured against the PDF and fixed.
   at 0.68, and the 0.36 host em between those two is what the rule carries, derived as 0.70 em of
   the index's own font (0.51 of the principal's). The row's own `bottom` and `foreign` (1.35, 1.3)
   keep them inside the crop and in the window the browser is measured over. With the tuck the row
-  reads Δtop −0.02, Δbottom 0.00. The manual sets the two of them 0.20 em apart — the one under the descender lower — and
-  the browser sets them level, so that second one hangs 0.20 em below the manual's.
+  reads Δtop −0.02, Δbottom 0.00. The manual sets the two of them 0.206 em apart because `y`
+  descends and `z` does not, so the tuck is 0.70 em of the index's font under a descender and
+  0.32 em under a flat letter, chosen from the status the element measures.
 
 ## Reproducing
 
