@@ -154,7 +154,8 @@ node tools/pdf-deltas/override-angle-tail.mjs   # DELTAS_URL moves the harness o
 
 `.github/workflows/browser-probes.yml` runs the three probes on every push to `main` and every pull
 request against it, against the freshly built `dist`, with Playwright pinned to 1.65.2 and kept out of
-`package.json`. The fallback probe runs once per engine there; the other two stay on Chromium. They
+`package.json`. Each of the three page probes runs once per engine there — Chromium, Firefox and
+WebKit — because a movement or a cascade measured in one parser is a claim about one parser. They
 share one workflow because they need the same served harness and the same Playwright install; it is a workflow of its own rather than a job in `ci.yml`, so disabling it in the
 Actions tab is all it takes to opt out, and `workflow_dispatch` runs it by hand.
 
@@ -165,6 +166,14 @@ each, an inline `0.66em` by 54.39, and a `40px` tail by 4.64 — always the new 
 baseline, in px. It also reports the two limits the measurement found: a value on `:root` does not reach the angle, because a
 declaration on the symbol beats an inherited one, and a change applied after the symbol rendered
 moves the stroke at once but the tuck only on the next render, when the element measures again.
+
+The tie is identical in all three engines: the same 0.26 em baseline (35.36 px), the same stroke
+heights (133.27, 160.45, 187.66 and 137.91 px) and the same movement — 27.2, 54.4 and 4.64 px — from
+all three routes, with `:root` reaching neither the stroke nor the tuck. The index's distance below
+the angle differs by engine because that is a font metric, not the tail: 166.59 px in Chromium,
+165.62 in Firefox and 166.09 in WebKit at the default, each engine constant across the routes, so
+only the change matters. Firefox lands the exact deltas (27.2, 54.4, 4.63) where Chromium and WebKit
+carry a −0.02 px rounding on the stroke-versus-tuck difference.
 
 ## The tuck's override, measured
 
@@ -184,6 +193,11 @@ At a 200 px em the index's em is 102 px: `y` under a status measures 0.55 em, a 
 `0.30em` from either the symbol or `:root` leaves the element's write out and puts the number 30.59 px
 below the wrap, against the 30.6 px the property predicts. A rule cannot reach the wrap itself, which
 lives in the shadow tree, so the symbol and `:root` are the two hooks.
+
+The override holds in all three engines: `0.30em` from the symbol and from `:root` reaches the
+number and the element leaves it alone (no inline write) in Chromium, Firefox and WebKit alike. The
+gap reads 30.59 px in Chromium and WebKit and 30.6 in Firefox; the default reads 56.09 against 56.1,
+the same hundredth-of-a-pixel layout rounding the fallback probe sees.
 
 ## The fallback where `:has()` is missing, measured
 

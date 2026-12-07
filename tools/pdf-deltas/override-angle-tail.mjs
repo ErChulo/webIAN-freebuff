@@ -17,12 +17,14 @@
 // DELTAS_URL moves the harness off 127.0.0.1:5599. The override has to be in
 // place before the symbol is created, because the element measures the tuck
 // when it renders; a change applied afterwards is reported, not failed, since
-// the next render picks it up.
+// the next render picks it up. PLAYWRIGHT_BROWSER=firefox|webkit runs the same
+// tie check in another engine, so the movement is compared across parsers.
 import process from 'node:process';
 
-const { chromium } = await import(
-  process.env.PLAYWRIGHT_MODULE || 'playwright'
-);
+const playwright = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const engineName = process.env.PLAYWRIGHT_BROWSER || 'chromium';
+const engine = playwright[engineName];
+if (!engine) throw new Error(`unknown PLAYWRIGHT_BROWSER: ${engineName}`);
 
 const HARNESS =
   process.env.DELTAS_URL || 'http://127.0.0.1:5599/test/visual/harness.html';
@@ -32,7 +34,7 @@ const EM = 200;
 const TEX = '\\actsymb{A}{\\nthbottom{1}{\\angl{n}}}';
 const TOLERANCE = 0.6;
 
-const browser = await chromium.launch();
+const browser = await engine.launch();
 const page = await browser.newPage({
   viewport: { width: 1200, height: 800 },
   deviceScaleFactor: 1,
@@ -125,6 +127,7 @@ for (const { key, route } of ROUTES) {
   rows.push({ key, ...(await read()) });
 }
 
+console.log(`engine  ${engineName} ${browser.version()}`);
 console.log(
   'case                       tail computed  script px  stroke px  index top rel. angle  inline tuck'
 );

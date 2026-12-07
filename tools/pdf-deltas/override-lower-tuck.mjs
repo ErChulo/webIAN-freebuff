@@ -17,11 +17,14 @@
 //
 // DELTAS_URL moves the harness off 127.0.0.1:5599. Every case builds a fresh
 // symbol, because the element measures its tuck when it renders.
+// PLAYWRIGHT_BROWSER=firefox|webkit runs the same measurement in another engine,
+// so the cascade is checked by more than the parser it was written in.
 import process from 'node:process';
 
-const { chromium } = await import(
-  process.env.PLAYWRIGHT_MODULE || 'playwright'
-);
+const playwright = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const engineName = process.env.PLAYWRIGHT_BROWSER || 'chromium';
+const engine = playwright[engineName];
+if (!engine) throw new Error(`unknown PLAYWRIGHT_BROWSER: ${engineName}`);
 
 const HARNESS =
   process.env.DELTAS_URL || 'http://127.0.0.1:5599/test/visual/harness.html';
@@ -31,7 +34,7 @@ const TEX = '\\actsymb{A}{\\nthbottom{1}{y}}';
 const AUTHORED = '0.30em';
 const TOLERANCE = 0.6;
 
-const browser = await chromium.launch();
+const browser = await engine.launch();
 const page = await browser.newPage({
   viewport: { width: 1200, height: 800 },
   deviceScaleFactor: 1,
@@ -118,6 +121,7 @@ for (const { key, selector } of CASES) {
   rows.push({ key, selector, ...(await read()) });
 }
 
+console.log(`engine  ${engineName} ${browser.version()}`);
 console.log(
   'case                      computed  inline    index px  gap px  tuck in px'
 );

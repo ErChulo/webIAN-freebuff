@@ -8,8 +8,8 @@ name: Browser probes
 # fallback a browser without :has() gets: the arithmetic and the source are
 # under `npm test` (test/lower-tuck.test.js), these three probes check the page,
 # against the dist the demo and the package ship. The fallback probe runs in
-# Chromium, Firefox and WebKit, because the split it measures is a promise about
-# other parsers; the other two keep to Chromium.
+# Chromium, Firefox and WebKit: a movement, a cascade or a selector split
+# measured in one parser is a claim about one parser.
 
 on:
   push:
@@ -77,13 +77,39 @@ jobs:
           cat "$RUNNER_TEMP/harness.log"
           exit 1
 
-      - name: Measure the angle-tail tie
+      # Each probe runs in every engine the job installs, so a measured
+      # movement is not a claim about one parser. PLAYWRIGHT_BROWSER picks it.
+      - name: Measure the angle-tail tie (Chromium)
         run: node tools/pdf-deltas/override-angle-tail.mjs
+        env:
+          PLAYWRIGHT_BROWSER: chromium
+
+      - name: Measure the angle-tail tie (Firefox)
+        run: node tools/pdf-deltas/override-angle-tail.mjs
+        env:
+          PLAYWRIGHT_BROWSER: firefox
+
+      - name: Measure the angle-tail tie (WebKit)
+        run: node tools/pdf-deltas/override-angle-tail.mjs
+        env:
+          PLAYWRIGHT_BROWSER: webkit
 
       # The tuck's own override: the element has to leave a --act-lower-tuck
       # set on the symbol or on :root alone instead of writing over it.
-      - name: Measure the lower-tuck override
+      - name: Measure the lower-tuck override (Chromium)
         run: node tools/pdf-deltas/override-lower-tuck.mjs
+        env:
+          PLAYWRIGHT_BROWSER: chromium
+
+      - name: Measure the lower-tuck override (Firefox)
+        run: node tools/pdf-deltas/override-lower-tuck.mjs
+        env:
+          PLAYWRIGHT_BROWSER: firefox
+
+      - name: Measure the lower-tuck override (WebKit)
+        run: node tools/pdf-deltas/override-lower-tuck.mjs
+        env:
+          PLAYWRIGHT_BROWSER: webkit
 
       # The docs promise that a plain run falls back to the per-status stagger
       # where :has() is missing while the starred form stays level. The probe
