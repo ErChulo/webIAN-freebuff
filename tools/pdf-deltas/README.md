@@ -89,8 +89,11 @@ several rounds. Pass another document path to audit a copy.
 which side of the code cell the display sits, for rows that do not follow the default. A row with
 `"skip": true` is listed in the report but not measured. A row with `"refsource": "typeset"` and a
 `display` takes its reference from `angle-tail.tex` instead of the manual: `extract.py` skips it,
-`make-ref.py` cuts the crop, and `analyze.py` measures it like any other. `\anglk` and `\ax{\angl{k}}` are the two such rows — the
-manual sets the angle over `K` and `T` but never over an ascender — and `make-ref.py --check` runs
+`make-ref.py` cuts the crop, and `analyze.py` measures it like any other. Four rows are typeset that
+way: `\anglk` and `\ax{\angl{k}}` (the manual sets the angle over `K` and `T` but never over an
+ascender), `\nthbottom{1}{z}` and `\nthbottom{1}{\angl{n}}` (the manual hangs its lower indices under
+the two letters of one display, never under a flat letter alone or under a status that is not a
+letter). `make-ref.py --check` runs
 the same crop path on `\ax{\angl{K}}`, a construct the manual does have, and requires the foot to
 land within 0.02 em of the manual crop's 0.484 before either row is trusted. All the scripts read
 `spec.json` from `$PDF_DELTAS_DIR`, so copy it there (the command block above does).
@@ -99,8 +102,11 @@ A display is not always set on its code text's baseline: `\nthbottom`'s p7 examp
 sample below both of the example's code lines, so `extract.py` falls back to the principal-size
 baseline nearest the code text's when no principal glyph sits on the code's own. `foreign` is how
 far (in em) ink may sit from the display's baseline before it counts as a neighbouring line and is
-painted out (default 0.8); that row raises it to 1.3 and its `bottom` to 1.35, because the indices
-reach 1.04 em below the baseline and the defaults would paint them out and cut them off.
+painted out (default 0.8); the plain and the starred row each raise it to 1.3 and their `bottom` to
+1.35, because the indices reach 1.04 em below the baseline and the defaults would paint them out and
+cut them off. The starred row takes the second code line of the same display as its `key`, because
+both examples start with the same first line; `extract.py` matches lines, so that is what tells them
+apart.
 
 **The typeset is a regression witness, not independent evidence.** It is where the 0.26 em tail and
 the 0.334 em drop in the stylesheet came from, so a row measured against it proves the layout still

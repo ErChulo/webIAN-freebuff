@@ -35,7 +35,8 @@ BAND_BOTTOM = 0.6
 # the displays of angle-tail.tex, in the order they are typeset
 DISPLAYS = [r"\ax{x:\angln}", r"\ax{\angl{K}}", r"\ax{\angl{k}}",
             r"\scriptstyle\angl{k}", r"\textstyle\angl{k}",
-            r"\actsymb{A}{\nthtop{3}{x}\nthbottom{1}{z}}"]
+            r"\actsymb{A}{\nthtop{3}{x}\nthbottom{1}{z}}",
+            r"\actsymb{A}{\nthbottom{1}{\angl{n}}}"]
 # A display's script sits under it, nearer than the next display (a line plus the
 # 8pt parskip is about 2 em); 1.3 em keeps a stacked number with its own line.
 STACK_EM = 1.3

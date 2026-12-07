@@ -40,6 +40,18 @@ const GOLDEN = [
     expected: `<span class="preced-wrap"><span class="preced-num">2</span><span>xy</span></span> <span class="preced-wrap"><span class="preced-num">1</span><span>x</span></span><span class="preced-wrap"><span>y</span><span class="preced-num">2</span></span>`,
   },
   {
+    family: "precedence",
+    label: "\\nthbottom* marks the wrap that bottom-aligns its numbers",
+    input: "\\actsymb{A}{\\nthtop{3}{x}\\nthbottom*{1}{y}}",
+    expected: `<span class="grid" part="grid"><span class="scripts left"><span class="script ul" part="ul"></span><span class="script ll" part="ll"></span></span><span class="principal" part="principal"><span class="accent-wrap">A</span></span><span class="scripts right"><span class="script ur" part="ur"></span><span class="script lr" part="lr"><span class="preced-wrap"><span class="preced-num">3</span><span>x</span></span><span class="preced-wrap aligned"><span>y</span><span class="preced-num">1</span></span></span></span></span>`,
+  },
+  {
+    family: "precedence",
+    label: "the plain \\nthbottom keeps its wrap unmarked, so it can follow the status",
+    input: "\\actsymb{A}{\\nthtop{3}{x}\\nthbottom{1}{y}}",
+    expected: `<span class="grid" part="grid"><span class="scripts left"><span class="script ul" part="ul"></span><span class="script ll" part="ll"></span></span><span class="principal" part="principal"><span class="accent-wrap">A</span></span><span class="scripts right"><span class="script ur" part="ur"></span><span class="script lr" part="lr"><span class="preced-wrap"><span class="preced-num">3</span><span>x</span></span><span class="preced-wrap"><span>y</span><span class="preced-num">1</span></span></span></span></span>`,
+  },
+  {
     family: "star variants",
     label: "continuous and due accents",
     input: "\\Ax*{\\endowxn} \\ax**{x:\\angln}",

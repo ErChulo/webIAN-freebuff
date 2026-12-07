@@ -325,7 +325,8 @@ All macros below can be used inside `<act-math>...</act-math>` or passed to `ren
 | `\group` | `\group{status}` | Alias for `\overanglebracket{status}`. |
 | `\joint` | `\joint{status}` | Draws a top overline bar over `status`. |
 | `\nthtop` | `\nthtop[len]{num}{status}` | Places `num` directly above `status`. |
-| `\nthbottom` | `\nthbottom[len]{num}{status}` | Places `num` directly below `status`. |
+| `\nthbottom` | `\nthbottom[len]{num}{status}` | Places `num` directly below `status`, each number a constant gap below its status's box, so a status with a descender carries its number lower. |
+| `\nthbottom*` | `\nthbottom*[len]{num}{status}` | Places `num` below `status` with one skip for every number, so stacked numbers bottom-align whatever the status above them descends. |
 | `\firsttop` | `\firsttop{status}` | Places `1` above `status`. |
 | `\secondtop` | `\secondtop{status}` | Places `2` above `status`. |
 | `\thirdtop` | `\thirdtop{status}` | Places `3` above `status`. |
@@ -399,7 +400,8 @@ All components inherit `font-family`, `font-size`, and `color` from their surrou
 | `--act-script-gap` | `0.04em` | Horizontal padding between the principal symbol and corner scripts. |
 | `--act-script-rise` | `0.36` | Baseline of the upper scripts, in em above the principal's baseline. |
 | `--act-status-drop` | `0.15` | Baseline of the lower scripts, in em below the principal's baseline. |
-| `--act-lower-tuck` | `0.70em` | How far a precedence number under a status is tucked below the wrap, in the index's own font size. The element measures the status and sets `0.32em` for a letter without a descender and `0.70em` for one with, which is the difference the manual sets between `y` and `z`. |
+| `--act-lower-tuck` | `0.70em` | How far a precedence number under a status is tucked below the wrap, in the index's own font size. The element measures the status and sets `0.32em` for a letter without a descender and `0.70em` for one with, which is the difference the manual sets between `y` and `z`; under an angle it adds the stroke's tail where that reaches below the letters, because the manual hangs the number from the angle's box and the canvas probe only sees the text. |
+| `--act-lower-tuck-aligned` | `0.56em` | How far a number under a status is tucked below the wrap in `\nthbottom*`, in the index's own font size. The starred form bottom-aligns its numbers whatever the status above descends, so this one constant serves every status; the manual's p7 starred display puts their ink at 0.965 em. |
 | `--act-row-offset` | `0.36em` | Vertical clearance kept above and below the symbol so the corner scripts never collide with surrounding lines. |
 | `--act-stroke` | `max(1px, 0.065em)` | Line thickness for actuarial angles, roofs, overlines, and continuous bars. |
 | `--act-xh` | `1ex` | x-height of the host face. The element measures it from the font actually used unless you set it, so angle rules, roofs, tildes, bars and annuity dots clear the letters in any typeface. |

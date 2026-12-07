@@ -376,6 +376,25 @@
     "key": "\\paidup*[k][h]{\\Ax*{x}}"
   },
   {
+    "slug": "nthbottomstar",
+    "macro": "\\nthbottom",
+    "tex": "\\actsymb{A}{\\nthtop{3}{x}\\nthbottom*{1}{y}\\nthbottom*{2}{z}}",
+    "page": 7,
+    "key": "\\nthbottom*{1}{y}\\nthbottom*{2}{z}}",
+    "side": "right",
+    "bottom": 1.35,
+    "foreign": 1.3,
+    "band": 1.0
+  },
+  {
+    "slug": "nthbottomangle",
+    "macro": "\\nthbottom",
+    "tex": "\\actsymb{A}{\\nthbottom{1}{\\angl{n}}}",
+    "display": "\\actsymb{A}{\\nthbottom{1}{\\angl{n}}}",
+    "refsource": "typeset",
+    "bottom": 1.35
+  },
+  {
     "slug": "nthbottomz",
     "macro": "\\nthbottom",
     "tex": "\\actsymb{A}{\\nthtop{3}{x}\\nthbottom{1}{z}}",

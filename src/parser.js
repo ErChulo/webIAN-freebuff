@@ -275,9 +275,14 @@ function render(input, depth) {
       if (stArg) i = stArg.nextPos;
       const numHtml = `<span class="preced-num">${render(numArg?.value || '', depth + 1)}</span>`;
       const stHtml = `<span>${render(stArg?.value || '', depth + 1)}</span>`;
+      // \nthbottom* leaves \nthbottomskip under every number instead of the
+      // \nthbottomsep under each status's own box (dtx, p7's two displays), so
+      // a starred number bottom-aligns with the others however deep the status
+      // above it sits. The class says so; the tuck stays one constant.
+      const aligned = cmd === 'nthbottom' && star.stars ? ' aligned' : '';
       out += cmd === 'nthtop'
         ? `<span class="preced-wrap">${numHtml}${stHtml}</span>`
-        : `<span class="preced-wrap">${stHtml}${numHtml}</span>`;
+        : `<span class="preced-wrap${aligned}">${stHtml}${numHtml}</span>`;
       continue;
     }
 

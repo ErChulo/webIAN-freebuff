@@ -355,6 +355,16 @@ export const css = `
   .preced-wrap > .preced-num:last-child {
     top: calc(100% + var(--act-lower-tuck, 0.70em));
   }
+  /* \nthbottom* leaves one \nthbottomskip for every number, so the numbers
+     bottom-align however deep the status above them is: p7's starred display,
+     the same y and z, is level at 0.965 em where the plain one staggers by the
+     descender. One tuck for all of them, and the element does not measure the
+     status for a starred wrap. The 0.965 em is measured; 0.56 em of the
+     index's font (0.285 of the principal's) is what the rule carries to reach
+     it from the 0.68 em the wrap's own edge leaves. */
+  .preced-wrap.aligned > .preced-num:last-child {
+    top: calc(100% + var(--act-lower-tuck-aligned, 0.56em));
+  }
   /* A number over a status that carries the angle: the wrap's top is the
      angle's box, a bracket higher than the text ascent, so the tuck becomes a
      lift. It does not matter whether the angle is the wrap's own child

@@ -38,10 +38,21 @@ function measureInk(font, glyph, fontSize) {
    two-number display puts them 0.206 em apart, the italic y's ink depth. The
    offsets are those measured constants, not the browser face's own depth, which
    would move the layout away from the manual; the face only decides which of
-   the two applies. The stylesheet keeps 0.70em until an element measures. */
+   the two applies. \\nthbottom* is the manual's other half: it leaves one
+   \\nthbottomskip so the numbers bottom-align, so a starred wrap keeps the one
+   tuck the stylesheet states and is never measured. The stylesheet keeps
+   0.70em until an element measures. */
 const LOWER_TUCK = 0.32;
 const LOWER_TUCK_DESCENDING = 0.7;
 const DESCENDER_FLOOR = 0.1;
+/* The angle's right stroke is a vrule in the status's own (script) em, 0.26 em
+   of it below the enclosed letter's baseline, and the manual's status box is as
+   deep as that tail: a number under \\angl{n} hangs from the tail's foot, 0.19
+   em lower than one under a bare n (measured on the local typeset, where the
+   number reads 1.03 em against the bare letter's 0.84). The canvas probe only
+   sees the text, so the tail is added where it reaches past the letters' own
+   depth - an \\angl{y} is as deep as its y and gains nothing. */
+const ANGLE_TAIL = 0.26;
 
 function measureDescent(font, text, fontSize) {
   try {
@@ -61,7 +72,7 @@ function publishLowerTuck(root, fallbackText = '') {
   try {
     for (const wrap of root.querySelectorAll('.preced-wrap')) {
       const num = wrap.querySelector(':scope > .preced-num:last-child');
-      if (!num) continue;
+      if (!num || wrap.classList.contains('aligned')) continue;
       const status = [...wrap.children].find((node) => node !== num);
       const text = ((status && status.textContent) || fallbackText).trim();
       if (!text) continue;
@@ -71,7 +82,13 @@ function publishLowerTuck(root, fallbackText = '') {
       const font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
       const descent = measureDescent(font, text, size);
       if (descent == null) continue;
-      const tuck = descent > DESCENDER_FLOOR ? LOWER_TUCK_DESCENDING : LOWER_TUCK;
+      let tuck = descent > DESCENDER_FLOOR ? LOWER_TUCK_DESCENDING : LOWER_TUCK;
+      const angle = status && status.querySelector('.angl');
+      if (angle) {
+        const numSize = parseFloat(getComputedStyle(num).fontSize);
+        const extra = ((ANGLE_TAIL - descent) * size) / numSize;
+        if (Number.isFinite(extra) && extra > 0) tuck += extra;
+      }
       num.style.setProperty('--act-lower-tuck', `${tuck}em`);
     }
   } catch {

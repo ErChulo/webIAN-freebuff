@@ -186,6 +186,12 @@ test('precedence: the stacked number is tucked toward the status letter', () => 
   assert.ok(below, 'stacked-below precedence rule missing');
   assert.match(below[1], /top:\s*calc\(100% \+ var\(--act-lower-tuck, 0\.70em\)\)/,
     'the lower index hangs at the depth the manual sets it, not at the wrap box edge');
+  // \nthbottom* leaves one skip for every number, so the starred form keeps one
+  // tuck and its numbers bottom-align however deep the status above is.
+  const aligned = css.match(/\.preced-wrap\.aligned > \.preced-num:last-child\s*\{([^}]*)\}/);
+  assert.ok(aligned, 'starred-below precedence rule missing');
+  assert.match(aligned[1], /top:\s*calc\(100% \+ var\(--act-lower-tuck-aligned, 0\.56em\)\)/,
+    'the starred tuck is the measured bottom-align, not a per-status one');
 });
 
 test('overline and roof: the rule hangs off the x-height, not the font ascent', () => {

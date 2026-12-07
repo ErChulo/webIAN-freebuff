@@ -16,7 +16,10 @@
 \usepackage{actuarialangle}
 \pagestyle{empty}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{8pt}
+% Wide enough that a 1.35em crop band under one display stops short of the
+% next display's tallest ink: at 8pt the rows are 21.5pt apart, and a lower
+% index's band reached the A of the display below.
+\setlength{\parskip}{14pt}
 \begin{document}
 $\ax{x:\angln}$\par
 $\ax{\angl{K}}$\par
@@ -28,4 +31,9 @@ $\textstyle\angl{k}$\par
 % so a row measured from it witnesses where a number sits when nothing above it
 % descends.
 $\actsymb{A}{\nthtop{3}{x}\nthbottom{1}{z}}$\par
+% A lower index under a status that is not a letter: the angle carries ink of
+% its own below the baseline (the stroke's tail and the enclosed letter's drop),
+% none of which a canvas probe of the status text can see, so this row witnesses
+% the flat end of the descent measurement on a non-letter status.
+$\actsymb{A}{\nthbottom{1}{\angl{n}}}$\par
 \end{document}
