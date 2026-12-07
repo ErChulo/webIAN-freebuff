@@ -24,6 +24,14 @@ python3 tools/pdf-deltas/audit-table.py       # every measured cell in refs/rend
 
 `compare.png` is committed at 0.62 scale as `test/visual/screenshots/pdf-deltas.png`.
 
+`extract.py` rewrites `ref/index.json` from the manual, but carries forward the typeset rows
+`make-ref.py` added to it, so re-extracting part-way through the pipeline does not empty those rows
+out of the index (it used to, and the next step then measured them against nothing). The 600 dpi
+page rasters in `ref/` are reused only while they are newer than `actuarialsymbol.pdf`, so a raster
+left from an older PDF is redrawn rather than measured. If a metrics row still has no reference
+crop, `regen-tables.py` and `audit-table.py` stop with the slug named and the missing step, instead
+of a `KeyError: 'refmeta'`.
+
 `regen-tables.py` is the writer to the audit's reader: it rewrites the numeric cells of both tables
 from `metrics.json` and rebuilds the over-0.05 membership, keeping each listed row's cause and status
 verbatim. A display that has just crossed 0.05 em is written with an `**open**` status and an empty

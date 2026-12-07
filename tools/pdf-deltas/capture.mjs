@@ -5,7 +5,7 @@ import fs from 'node:fs';
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 
-const BASE = process.env.PDF_DELTAS_DIR || '/tmp/actest/p6';
+const BASE = process.env.PDF_DELTAS_DIR || '/tmp/pdf-deltas';
 const specs = JSON.parse(fs.readFileSync(`${BASE}/spec.json`, 'utf8')).filter(
   (s) => s.slug !== 'joint3' && !s.skip
 );

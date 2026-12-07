@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 import os
 
-BASE = os.environ.get('PDF_DELTAS_DIR', '/tmp/actest/p6')
+BASE = os.environ.get('PDF_DELTAS_DIR', '/tmp/pdf-deltas')
 REF = os.path.join(BASE, 'ref')
 WEB = os.path.join(BASE, 'web')
 OUT = BASE

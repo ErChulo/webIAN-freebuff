@@ -13,7 +13,7 @@ import subprocess
 import numpy as np
 from PIL import Image
 
-BASE = os.environ.get("PDF_DELTAS_DIR", "/tmp/actest/p6")
+BASE = os.environ.get("PDF_DELTAS_DIR", "/tmp/pdf-deltas")
 HERE = os.path.dirname(os.path.abspath(__file__))
 PDF = os.path.normpath(os.path.join(HERE, "../../refs/actuarialsymbol.pdf"))
 STEXT = BASE
@@ -91,7 +91,9 @@ def page_data(page):
 
 def raster(page):
     path = f"{OUT}/page-{page}-{DPI}.png"
-    if not os.path.exists(path):
+    # A raster left over from an earlier PDF would be measured as this page, so
+    # the cache only stands while the PDF is older than it.
+    if not os.path.exists(path) or os.path.getmtime(path) < os.path.getmtime(PDF):
         subprocess.run(
             ["mutool", "draw", "-q", "-r", str(DPI), "-o", path, PDF, str(page)],
             check=True,
@@ -364,7 +366,24 @@ if __name__ == "__main__":
             out.append(crop(spec))
         except SystemExit as e:
             print("!!", spec["slug"], e)
-    json.dump(out, open(f"{OUT}/index.json", "w"), indent=1)
+    # make-ref.py adds its typeset crops to this same index. Rewriting it from
+    # the manual alone would drop them (and re-extracting mid-pipeline is an
+    # ordinary thing to do), leaving those rows with no reference at all: carry
+    # them forward, in spec order, instead of starting from nothing.
+    index_path = f"{OUT}/index.json"
+    have = {m["slug"] for m in out}
+    typeset = {s["slug"] for s in specs if s.get("refsource") == "typeset"}
+    kept = []
+    if os.path.exists(index_path):
+        kept = [
+            m
+            for m in json.load(open(index_path))
+            if m.get("refsource") == "typeset" and m["slug"] in typeset and m["slug"] not in have
+        ]
+    out.extend(kept)
+    json.dump(out, open(index_path, "w"), indent=1)
+    if kept:
+        print(f"kept {len(kept)} typeset crop(s): {', '.join(m['slug'] for m in kept)}")
     print(f"{len(out)} crops")
     for m in out:
         print(

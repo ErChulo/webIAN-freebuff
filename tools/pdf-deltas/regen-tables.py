@@ -64,8 +64,16 @@ def main(argv):
     check = "--check" in argv
     doc = next((a for a in argv if not a.startswith("-")), os.path.join(REPO, "refs", "render-deltas.md"))
 
-    rows = [r for r in json.load(open(os.path.join(BASE, "metrics.json")))
-            if r["refmeta"].get("refsource", "pdf") == "pdf"]
+    raw = json.load(open(os.path.join(BASE, "metrics.json")))
+    # A row with no reference crop cannot be written from a measurement, and a
+    # KeyError does not say why. Name the rows and the step that makes them.
+    unreferenced = [r["slug"] for r in raw if not r.get("refmeta")]
+    if unreferenced:
+        raise SystemExit(
+            "no reference crop for %s: run make-ref.py after extract.py"
+            % ", ".join(unreferenced)
+        )
+    rows = [r for r in raw if r["refmeta"].get("refsource", "pdf") == "pdf"]
     by_tex, by_name = {}, {}
     for r in rows:
         by_tex.setdefault(clean(r["tex"]), r)

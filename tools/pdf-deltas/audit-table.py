@@ -51,7 +51,17 @@ def cells(line):
 
 
 def main():
-    rows = [r for r in json.load(open(os.path.join(BASE, "metrics.json")))
+    raw = json.load(open(os.path.join(BASE, "metrics.json")))
+    problems = []
+    # A row measured against nothing is not a passing row: say which step is
+    # missing rather than dropping it from both tables and reporting success.
+    unreferenced = [r["slug"] for r in raw if not r.get("refmeta")]
+    if unreferenced:
+        problems.append(
+            "no reference crop for %s: run make-ref.py after extract.py"
+            % ", ".join(unreferenced)
+        )
+    rows = [r for r in raw
             if "refmeta" in r and r["refmeta"].get("refsource", "pdf") == "pdf"]
     by_tex = {}
     by_name = {}
@@ -64,7 +74,6 @@ def main():
         return by_tex.get(clean(example)) or by_name.get(clean(construct).lstrip("\\"))
 
     md = open(DOC).read().splitlines()
-    problems = []
 
     # 1. the measured table: PDF top, browser top, Δtop and Δbottom
     start = next(i for i, l in enumerate(md) if l.startswith("| construct | example | PDF top"))
@@ -89,8 +98,8 @@ def main():
                                    ("Δtop", c[4], dt), ("Δbottom", c[5], db)):
             if not same(cell, value):
                 problems.append(f"main table {c[0]}: {label} {cell} → {num(value)}")
-    typeset = [r["slug"] for r in json.load(open(os.path.join(BASE, "metrics.json")))
-               if r["refmeta"].get("refsource") == "typeset"]
+    typeset = [r["slug"] for r in raw
+               if r.get("refmeta") and r["refmeta"].get("refsource") == "typeset"]
     print(f"main table: {checked} measured rows checked against metrics.json"
           + (f" ({len(typeset)} typeset-referenced row(s) excluded: {', '.join(typeset)})" if typeset else ""))
 
