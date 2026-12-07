@@ -19,7 +19,10 @@ const page = await browser.newPage({
   viewport: { width: 1400, height: 900 },
   deviceScaleFactor: 1
 });
-await page.goto('http://127.0.0.1:5599/test/visual/harness.html');
+// run-deltas.py passes DELTAS_URL so a run can use a port of its own.
+await page.goto(
+  process.env.DELTAS_URL || 'http://127.0.0.1:5599/test/visual/harness.html'
+);
 await page.waitForFunction(() => customElements.get('act-math'));
 await page.evaluate(() => document.fonts.ready);
 

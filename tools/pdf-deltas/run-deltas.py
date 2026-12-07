@@ -20,11 +20,16 @@ that fails. It shows the tables against `refs/render-deltas.md` with
 `regen-tables.py --check`; pass `--write` to rewrite the document and the
 over-0.05 membership instead.
 
+It ends by writing the commit-ready sheet: `compare.png` at 0.62 scale, 16
+colours, as `test/visual/screenshots/pdf-deltas.png`, so the picture the
+numbers are read from comes out of the same run that measured them.
+
 `capture.mjs` needs the harness on 127.0.0.1:5599. An already running one is
 reused and left alone; otherwise the script starts `python3 -m http.server`
-and stops it again afterwards. Playwright is not a dependency of the package,
-so `PLAYWRIGHT_MODULE` has to point at an installed copy unless plain
-`playwright` resolves.
+and stops it again afterwards. `DELTAS_PORT` moves both the server and the
+capture to another port, for a run that must not disturb one already there.
+Playwright is not a dependency of the package, so `PLAYWRIGHT_MODULE` has to
+point at an installed copy unless plain `playwright` resolves.
 """
 import os
 import shutil
@@ -38,8 +43,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 BASE = os.environ.get("PDF_DELTAS_DIR") or "/tmp/pdf-deltas"
 PDF = os.path.join(REPO, "refs", "actuarialsymbol.pdf")
-PORT = 5599
+PORT = int(os.environ.get("DELTAS_PORT") or 5599)
 HARNESS = f"http://127.0.0.1:{PORT}/test/visual/harness.html"
+SHEET = os.path.join(REPO, "test", "visual", "screenshots", "pdf-deltas.png")
+SHEET_SCALE = 0.62
 
 
 def say(step, text):
@@ -49,12 +56,32 @@ def say(step, text):
 def run(step, cmd, cwd=REPO):
     """Run one step, echoing what it is; return False on a non-zero exit."""
     say(step, " ".join(cmd))
-    env = dict(os.environ, PDF_DELTAS_DIR=BASE)
+    env = dict(os.environ, PDF_DELTAS_DIR=BASE, DELTAS_URL=HARNESS)
     done = subprocess.run(cmd, cwd=cwd, env=env)
     if done.returncode != 0:
         say(step, f"failed with exit {done.returncode}; later steps would read a half-built tree")
         return False
     return True
+
+
+def make_sheet():
+    """The committed screenshot, cut from the compare.png this run produced.
+
+    It used to be resized by hand after the fact, which is how a document and
+    its picture can drift apart: the sheet is the measurement sheet.
+    """
+    from PIL import Image
+
+    image = Image.open(os.path.join(BASE, "compare.png")).convert("RGB")
+    image = image.resize(
+        (int(image.width * SHEET_SCALE), int(image.height * SHEET_SCALE)),
+        Image.LANCZOS,
+    )
+    adaptive = getattr(getattr(Image, "Palette", None), "ADAPTIVE", None) or Image.ADAPTIVE
+    image = image.convert("P", palette=adaptive, colors=16)
+    os.makedirs(os.path.dirname(SHEET), exist_ok=True)
+    image.save(SHEET, optimize=True)
+    return image.size, os.path.getsize(SHEET)
 
 
 def harness_up():
@@ -125,12 +152,14 @@ def main(argv):
     if not run(6, [sys.executable, os.path.join(HERE, "analyze.py")]):
         return 1
     regen = [sys.executable, os.path.join(HERE, "regen-tables.py")]
-    if not run(7, regen if write else regen + ["--check"]):
-        say(7, "the tables and metrics.json disagree; --write rewrites them")
+    size, size_bytes = make_sheet()
+    say(7, f"{os.path.relpath(SHEET, REPO)} {size[0]}x{size[1]} {size_bytes} B")
+    if not run(8, regen if write else regen + ["--check"]):
+        say(8, "the tables and metrics.json disagree; --write rewrites them")
         return 1
-    if not run(8, [sys.executable, os.path.join(HERE, "audit-table.py")]):
+    if not run(9, [sys.executable, os.path.join(HERE, "audit-table.py")]):
         return 1
-    say(9, f"pipeline complete: {os.path.join(BASE, 'metrics.json')}, "
+    say(10, f"pipeline complete: {os.path.join(BASE, 'metrics.json')}, "
            f"{os.path.join(BASE, 'compare.png')}")
     return 0
 

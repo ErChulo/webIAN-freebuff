@@ -35,7 +35,11 @@ It creates `$PDF_DELTAS_DIR`, traces the manual, copies `spec.json` in from this
 stale copy is measured, and stops at the first step that fails. The `make-ref.py --check` foot is a
 gate, not an optional step: a row is never measured against a crop the check did not pass. It shows
 the tables with `regen-tables.py --check`, and `--write` rewrites them instead. The harness on
-127.0.0.1:5599 is reused if it is already answering and started (then stopped) if it is not.
+127.0.0.1:5599 is reused if it is already answering and started (then stopped) if it is not;
+`DELTAS_PORT` moves the run to another port. The last thing it writes is the commit-ready
+`test/visual/screenshots/pdf-deltas.png` — `compare.png` at 0.62 scale and 16 colours — so the
+sheet in the repository comes from the same run as the numbers, instead of being resized by hand
+afterwards.
 
 The individual steps, for when one of them needs a hand:
 
