@@ -289,13 +289,20 @@ function render(input, depth) {
     const ordMap = { first: '1', second: '2', third: '3' };
     const ordMatch = cmd.match(/^(first|second|third)(top|bottom)$/);
     if (ordMatch) {
+      const star = readStars(input, i);
+      i = star.nextPos;
       const stArg = readBrace(input, i);
       if (stArg) i = stArg.nextPos;
       const numHtml = `<span class="preced-num">${ordMap[ordMatch[1]]}</span>`;
       const stHtml = `<span>${render(stArg?.value || '', depth + 1)}</span>`;
+      // The dtx defines each shortcut as \@ifstar{\@varnthtop{n}}{\@nthtop{n}}
+      // (or the bottom pair), so a starred bottom ordinal is exactly
+      // \nthbottom*: it takes the one bottom-aligned tuck. A starred top one
+      // only changes TeX's skip, which this layout derives from the box.
+      const aligned = ordMatch[2] === 'bottom' && star.stars ? ' aligned' : '';
       out += ordMatch[2] === 'top'
         ? `<span class="preced-wrap">${numHtml}${stHtml}</span>`
-        : `<span class="preced-wrap">${stHtml}${numHtml}</span>`;
+        : `<span class="preced-wrap${aligned}">${stHtml}${numHtml}</span>`;
       continue;
     }
 

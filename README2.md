@@ -331,9 +331,9 @@ All macros below can be used inside `<act-math>...</act-math>` or passed to `ren
 | `\firsttop` | `\firsttop{status}` | Places `1` above `status`. |
 | `\secondtop` | `\secondtop{status}` | Places `2` above `status`. |
 | `\thirdtop` | `\thirdtop{status}` | Places `3` above `status`. |
-| `\firstbottom` | `\firstbottom{status}` | Places `1` below `status`. |
-| `\secondbottom` | `\secondbottom{status}` | Places `2` below `status`. |
-| `\thirdbottom` | `\thirdbottom{status}` | Places `3` below `status`. |
+| `\firstbottom` | `\firstbottom{status}` | Places `1` below `status`. The starred form (`\firstbottom*`) is the `\nthbottom*` form with the number fixed, so it bottom-aligns. |
+| `\secondbottom` | `\secondbottom{status}` | Places `2` below `status`. The starred form (`\secondbottom*`) is the `\nthbottom*` form with the number fixed, so it bottom-aligns. |
+| `\thirdbottom` | `\thirdbottom{status}` | Places `3` below `status`. The starred form (`\thirdbottom*`) is the `\nthbottom*` form with the number fixed, so it bottom-aligns. |
 | `\term` | `\term{x}{n}` | Formats term status (`1` over `x` followed by `:\angl{n}`). |
 | `\termxn` | `\termxn` | Shorthand for `\term{x}{n}`. |
 | `\pureendow` | `\pureendow{x}{n}` | Formats pure endowment status (`x:` followed by `1` over `\angl{n}`). |

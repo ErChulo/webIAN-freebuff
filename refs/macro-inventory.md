@@ -97,6 +97,10 @@ equal em; the measured deltas and the defects they exposed are recorded in
   the browser's top number already hangs from the wrap's own top edge, one constant for every
   status, so the two render alike and the star needs no markup. `\nthbottom*` is the exception —
   it bottom-aligns its numbers, so it carries the `aligned` class and one tuck of its own. The
-  `\itop`-family starred forms are skip-only too and render alike.
+  shortcuts are the same commands: the dtx defines `\firstbottom` as
+  `\@ifstar{\@varnthbottom{1}}{\@nthbottom{1}}` (and so on for the second and third), so
+  `\firstbottom*`, `\secondbottom*` and `\thirdbottom*` carry that class too, while the top
+  shortcuts and the `\itop` family are skip-only and render alike. The star is read before the
+  status on every one of them, so `\firsttop*{x}` no longer leaves a literal `*` in the output.
 - `\actsymb`'s third optional argument is the prefix symbol (`P`, `V`, `W`, `h`); the
   prefix is set outside the parenthesis as the manual does.

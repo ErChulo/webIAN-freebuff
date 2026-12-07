@@ -52,6 +52,18 @@ const GOLDEN = [
     expected: `<span class="grid" part="grid"><span class="scripts left"><span class="script ul" part="ul"></span><span class="script ll" part="ll"></span></span><span class="principal" part="principal"><span class="accent-wrap">A</span></span><span class="scripts right"><span class="script ur" part="ur"></span><span class="script lr" part="lr"><span class="preced-wrap"><span class="preced-num">3</span><span>x</span></span><span class="preced-wrap"><span>y</span><span class="preced-num">1</span></span></span></span></span>`,
   },
   {
+    family: "precedence",
+    label: "the bottom shortcuts are \\nthbottom with a fixed number, starred or not",
+    input: "\\firstbottom*{y}\\secondbottom*{z}\\thirdbottom{z}",
+    expected: `<span class="preced-wrap aligned"><span>y</span><span class="preced-num">1</span></span><span class="preced-wrap aligned"><span>z</span><span class="preced-num">2</span></span><span class="preced-wrap"><span>z</span><span class="preced-num">3</span></span>`,
+  },
+  {
+    family: "precedence",
+    label: "a star on a top shortcut is consumed and places the number as the plain form does",
+    input: "\\firsttop*{x}\\secondtop{y}",
+    expected: `<span class="preced-wrap"><span class="preced-num">1</span><span>x</span></span><span class="preced-wrap"><span class="preced-num">2</span><span>y</span></span>`,
+  },
+  {
     family: "star variants",
     label: "continuous and due accents",
     input: "\\Ax*{\\endowxn} \\ax**{x:\\angln}",
@@ -76,6 +88,29 @@ for (const { family, label, input, expected } of GOLDEN) {
     assert.equal(renderTex(input), expected);
   });
 }
+
+// The dtx builds every shortcut as \@ifstar{\@varnthtop{n}}{\@nthtop{n}} (or
+// the bottom pair), so a starred bottom shortcut is the \nthbottom* command
+// with its number fixed: the same markup, and so the same aligned tuck.
+test('precedence: a starred bottom shortcut is the \\nthbottom* form', () => {
+  for (const [shortcut, num] of [['firstbottom', '1'], ['secondbottom', '2'], ['thirdbottom', '3']]) {
+    assert.equal(
+      renderTex(`\\${shortcut}*{y}`),
+      renderTex(`\\nthbottom*{${num}}{y}`),
+      `\\${shortcut}* must be \\nthbottom*{${num}}`,
+    );
+    assert.equal(
+      renderTex(`\\${shortcut}{y}`),
+      renderTex(`\\nthbottom{${num}}{y}`),
+      `\\${shortcut} must be \\nthbottom{${num}}`,
+    );
+  }
+  // The top ones are the skip-only half, so a star changes nothing at all.
+  for (const [shortcut, num] of [['firsttop', '1'], ['secondtop', '2'], ['thirdtop', '3']]) {
+    assert.equal(renderTex(`\\${shortcut}*{x}`), renderTex(`\\${shortcut}{x}`));
+    assert.equal(renderTex(`\\${shortcut}*{x}`), renderTex(`\\nthtop{${num}}{x}`));
+  }
+});
 
 // The star on \nthtop is TeX's skip (\nthtopskip against \nthtopsep), reserving
 // room for a horizontal rule in the status, not a placement: the browser's
