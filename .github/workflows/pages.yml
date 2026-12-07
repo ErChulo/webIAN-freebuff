@@ -15,12 +15,15 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
+# Upload and deploy are separate jobs on purpose. deploy-pages looks the
+# artifact up exactly once, and right after a same-job upload it can still be
+# missing from the listing (actions/deploy-pages#451): the run then fails with
+# "Found 0 artifact(s)", and re-running it uploads a second artifact, which the
+# lookup refuses as "Multiple artifacts". A job boundary puts seconds between the
+# two and is the layout GitHub's own Pages workflows use.
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -45,6 +48,13 @@ jobs:
         with:
           path: demo/dist
 
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy to Pages
         id: deployment
         uses: actions/deploy-pages@v4
