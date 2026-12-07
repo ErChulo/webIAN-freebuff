@@ -154,8 +154,8 @@ node tools/pdf-deltas/override-angle-tail.mjs   # DELTAS_URL moves the harness o
 
 `.github/workflows/browser-probes.yml` runs the three probes on every push to `main` and every pull
 request against it, against the freshly built `dist`, with Playwright pinned to 1.65.2 and kept out of
-`package.json`. They share one workflow because they need the same served harness and the same
-Playwright install; it is a workflow of its own rather than a job in `ci.yml`, so disabling it in the
+`package.json`. The fallback probe runs once per engine there; the other two stay on Chromium. They
+share one workflow because they need the same served harness and the same Playwright install; it is a workflow of its own rather than a job in `ci.yml`, so disabling it in the
 Actions tab is all it takes to opt out, and `workflow_dispatch` runs it by hand.
 
 `override-angle-tail.mjs` reads the baseline tail from the page rather than assuming the stylesheet's default, so retuning
@@ -208,6 +208,23 @@ numbers' tops are 38.77 px apart, exactly the 0.38 em the descender adds — the
 not a row that reads level. The starred run is 41.81 px square either way, and its wraps carry no
 inline tuck at all, because the element never measures a starred wrap. Deleting the rule takes the
 sheet from 62 rules to 61; the probe restores it and the run is level again.
+
+The probe runs in all three engines, by naming one: `PLAYWRIGHT_BROWSER=firefox` or `webkit`, and
+`.github/workflows/browser-probes.yml` runs it three times — Chromium and Firefox as gates, WebKit
+`continue-on-error` because its launch depends on the runner's GTK and GStreamer libraries. Measured
+here, all three pass, and what differs is half a pixel of box rounding:
+
+| engine | run level with the rule | run deleted (y / z) | stagger | starred, either way |
+| :-- | :-- | :-- | :-- | :-- |
+| Chromium 159 | 41.81 / 41.81 | 56.09 / 17.33 | 38.77 | 41.81 / 41.81 |
+| Firefox 159 | 41.82 / 41.82 | 56.1 / 17.33 | 38.77 | 41.82 / 41.82 |
+| WebKit 27.2 | 41.81 / 41.81 | 56.09 / 17.33 | 38.77 | 41.81 / 41.81 |
+
+Firefox lays the wrap boxes out half a pixel lower (bottom edge 394.5 px against 395) and lands the
+0.41 em tuck on 41.82 px rather than 41.81; the stagger, the measured inline tucks, the rule count
+(62 to 61), the selector the probe takes out and the no-inline-tuck rule for a starred wrap are
+identical everywhere. All three engines support `:has()`, so all three are measured by deleting the
+rule rather than by an engine that dropped it.
 
 ## The bundled script subset, measured
 

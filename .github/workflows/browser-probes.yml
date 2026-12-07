@@ -7,7 +7,9 @@ name: Browser probes
 # neither can the cascade that lets an author's --act-lower-tuck stand, nor the
 # fallback a browser without :has() gets: the arithmetic and the source are
 # under `npm test` (test/lower-tuck.test.js), these three probes check the page,
-# against the dist the demo and the package ship.
+# against the dist the demo and the package ship. The fallback probe runs in
+# Chromium, Firefox and WebKit, because the split it measures is a promise about
+# other parsers; the other two keep to Chromium.
 
 on:
   push:
@@ -56,7 +58,7 @@ jobs:
       - name: Install Playwright
         run: |
           npm install --no-save --no-package-lock playwright@1.65.2
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps chromium firefox webkit
 
       - name: Serve the harness
         run: |
@@ -84,9 +86,26 @@ jobs:
       # The docs promise that a plain run falls back to the per-status stagger
       # where :has() is missing while the starred form stays level. The probe
       # deletes the run rule from the sheet an engine without :has() would drop
-      # and measures both halves.
-      - name: Measure the no-:has() fallback
+      # and measures both halves, so the split is checked by three parsers and
+      # not just the one it was written in. PLAYWRIGHT_BROWSER picks the engine.
+      - name: Measure the no-:has() fallback (Chromium)
         run: node tools/pdf-deltas/no-has-fallback.mjs
+        env:
+          PLAYWRIGHT_BROWSER: chromium
+
+      - name: Measure the no-:has() fallback (Firefox)
+        run: node tools/pdf-deltas/no-has-fallback.mjs
+        env:
+          PLAYWRIGHT_BROWSER: firefox
+
+      # WebKit is measured where the runner can launch it: it needs the GTK and
+      # GStreamer libraries `--with-deps` installs, and a runner that cannot
+      # start it says so here instead of failing the two passes that do run.
+      - name: Measure the no-:has() fallback (WebKit)
+        run: node tools/pdf-deltas/no-has-fallback.mjs
+        env:
+          PLAYWRIGHT_BROWSER: webkit
+        continue-on-error: true
 
       - name: Stop the harness
         if: always()

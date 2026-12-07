@@ -8,12 +8,15 @@
 // and reading the source cannot show it: this probe takes the run rule out of
 // the page and measures what is left.
 //
-// Chromium has :has(), so the probe cannot ask an engine to forget it. It does
-// the next closest thing: finds the run rule in the stylesheet the element
-// adopts and deletes it from that sheet with deleteRule, which is the cascade
-// an engine without :has() produces once the rule is gone, then puts the same
-// text back with insertRule at the same index. The rule is told apart from the
-// other :has() rule (the index over an angle) by the property it sets.
+// None of the engines Playwright drives is old enough to lack :has(), so the
+// probe cannot ask a browser to forget it. It does the next closest thing: finds
+// the run rule in the stylesheet the element adopts and deletes it from that
+// sheet with deleteRule, which is the cascade an engine without :has() produces
+// once the rule is gone, then puts the same text back with insertRule at the
+// same index. The rule is told apart from the other :has() rule (the index over
+// an angle) by the property it sets. Every engine is measured the same way, so
+// the starred rule and the run can be compared across parsers rather than only
+// argued from one.
 //
 // Measured: a number's box sits one tuck below its wrap's bottom edge, so the
 // distance between the boxes is the tuck in pixels. A plain run of `y` then `z`
@@ -29,11 +32,13 @@
 //
 // DELTAS_URL moves the harness off 127.0.0.1:5599. Each case builds a fresh
 // symbol, because the element measures its tuck when it renders.
+// PLAYWRIGHT_BROWSER=firefox|webkit runs the same measurement in another engine.
 import process from 'node:process';
 
-const { chromium } = await import(
-  process.env.PLAYWRIGHT_MODULE || 'playwright'
-);
+const playwright = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const engineName = process.env.PLAYWRIGHT_BROWSER || 'chromium';
+const engine = playwright[engineName];
+if (!engine) throw new Error(`unknown PLAYWRIGHT_BROWSER: ${engineName}`);
 
 const HARNESS =
   process.env.DELTAS_URL || 'http://127.0.0.1:5599/test/visual/harness.html';
@@ -46,7 +51,7 @@ const DESCENDING = 0.55;
 const FLAT = 0.17;
 const TOLERANCE = 0.6;
 
-const browser = await chromium.launch();
+const browser = await engine.launch();
 const page = await browser.newPage({
   viewport: { width: 1200, height: 800 },
   deviceScaleFactor: 1,
@@ -216,7 +221,7 @@ function check(name, pass, detail) {
 }
 
 console.log(
-  `browser  :has() ${supportsHas ? 'supported, so the run rule is deleted from the adopted sheet' : 'unsupported, so the engine has dropped the rule itself'}`
+  `engine   ${engineName} ${browser.version()}, :has() ${supportsHas ? 'supported, so the run rule is deleted from the adopted sheet' : 'unsupported, so the engine has dropped the rule itself'}`
 );
 
 // The rule has to be found and taken out for the measurement to mean anything.
