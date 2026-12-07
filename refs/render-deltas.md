@@ -276,13 +276,14 @@ this section, are now measured against the PDF and fixed.
   the trim that row is 2.56 em wide against the PDF's 2.71 (Δw −0.15, from −0.04); what remains is
   the sans `x` and `y`, which are wider than Palladio's italic.
 - **`\nthbottom`.** Its row in the manual is a two-line display whose sample sits below both code
-  lines rather than beside the first, so the spec widens the search for it (`codeoffset`), the
-  row it collects (`rowband`) and the band that keeps neighbouring ink out (`foreign`). Measured,
-  the lower indices reach 1.04 em below the principal's baseline where the browser set them at
-  0.60, because `top: 100%` hung them on the wrap's edge. The rule now carries 0.70 em of the
-  index's own em (0.44 host em) and the row reads Δtop −0.02, Δbottom 0.00. The manual sets the
-  two of them 0.20 em apart — the one under the descender lower — and the browser sets them
-  level, so that second one hangs 0.20 em below the manual's.
+  lines rather than beside the first, so it does not sit on the code text's baseline either:
+  `extract.py` takes the principal-size baseline nearest the code's when no principal glyph stands
+  on it. Measured, the lower indices reach 1.04 em below that baseline where the browser set them
+  at 0.60, because `top: 100%` hung them on the wrap's edge; the row's own `bottom` and `foreign`
+  (1.35, 1.3) keep them inside the crop and in the window the browser is measured over. The rule
+  now carries 0.70 em of the index's own em (0.44 host em) and the row reads Δtop −0.02, Δbottom
+  0.00. The manual sets the two of them 0.20 em apart — the one under the descender lower — and
+  the browser sets them level, so that second one hangs 0.20 em below the manual's.
 
 ## Reproducing
 

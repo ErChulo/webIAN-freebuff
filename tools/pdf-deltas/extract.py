@@ -272,33 +272,9 @@ def crop(spec):
             # line and keeps the code's own.
             if abs(nearest - code_base) > 0.3 * em_pt:
                 base_pt = nearest
-    if abs(base_pt - code_base) > spec.get("codeoffset", 0.3) * em_pt:
-        raise SystemExit(
-            f"baseline for {want!r} sits {((base_pt - code_base) / em_pt):+.2f} em "
-            "off the code text; check the cell"
-        )
     # A cell can also pick up the line below when the two share an x range:
-    # keep its own line, its scripts and its precedence numbers. Those can sit
-    # outside the band that found the code cell - \\actsymb's two-line p7
-    # example prints its sample below both code lines, digits and all - so the
-    # row is collected from the page over the cell's own x span, not from the
-    # band alone.
-    rowband = spec.get("rowband", 1.0) * em_pt
-    if sel and spec.get("rowband"):
-        cell_left = min(c["x0"] for c in sel) - 1.0
-        cell_right = max(c["x1"] for c in sel) + 1.0
-        row = [
-            c
-            for c in chars
-            if c["c"].strip()
-            and c["c"].strip() not in FOOTNOTE_MARKS
-            and c["x1"] > cell_left
-            and c["x0"] < cell_right
-            and abs(c["base"] - base_pt) <= rowband
-        ]
-        sel = row or sel
-    else:
-        sel = [c for c in sel if abs(c["base"] - base_pt) <= rowband]
+    # keep its own line, its scripts and its precedence numbers.
+    sel = [c for c in sel if abs(c["base"] - base_pt) <= 1.0 * em_pt]
 
     left = min(c["x0"] for c in sel) - 0.45 * em_pt
     right = max(c["x1"] for c in sel) + 0.45 * em_pt
