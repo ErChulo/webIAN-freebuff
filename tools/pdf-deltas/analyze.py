@@ -62,7 +62,11 @@ def scale_crop(path, em, base):
 rows = []
 for slug, w in web_index.items():
     r = ref_index.get(slug)
-    wm = metrics(mask_of(w['shot']), w['em'], w['baseline'])
+    # The browser side is measured over the same window as its reference, or a
+    # mark the reference keeps (a lower precedence index) is cut off by the
+    # default band and the row reads short at the bottom.
+    wb = max(0.6, r.get('band_bottom_em', 0.6)) if r else 0.6
+    wm = metrics(mask_of(w['shot']), w['em'], w['baseline'], 1.02, wb)
     rec = {'slug': slug, 'macro': w['macro'], 'tex': w['tex'], 'web': wm}
     if r:
         rm = metrics(

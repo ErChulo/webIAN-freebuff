@@ -25,7 +25,7 @@ the constructs whose rendering differed visibly were fixed.
   is cropped to the notation: the mark is page furniture in the upright text face, not part of the
   symbol.
 
-The sheet carries 48 rows: the 46 measured against the manual above, and two measured against a
+The sheet carries 49 rows: the 47 measured against the manual above, and two measured against a
 **local typeset** — `\anglk` and `\ax{\angl{k}}` — because the manual sets the angle over `K` and
 `T` but never over an ascender. `extract.py` skips a row whose `refsource` is not `pdf`;
 `make-ref.py` cuts its crop out of `angle-tail.tex` at the same em, band and padding as the manual's
@@ -43,7 +43,7 @@ enclosed letter left at status height its bottom would read −0.20 em instead o
 the 0.334 em drop in the stylesheet came from, so a row measured against it can catch a layout
 mistake — an inline angle taking a status drop, a bracket in the wrong place, a rule that no longer
 clears the letter — but it cannot confirm the constants themselves, and the −0.01 em it leaves on the
-bottom is the Pazo-against-Computer-Modern difference the capital row has too. The manual's 46 rows
+bottom is the Pazo-against-Computer-Modern difference the capital row has too. The manual's 47 rows
 remain the only independent comparison, which is why these two sit outside the tables below.
 
 The side-by-side layout is in `test/visual/screenshots/pdf-deltas.png`. Four narrower sheets use
@@ -138,6 +138,12 @@ gone. With those, the seven rows come back inside 0.03 em of the typeset (`\term
 table, with `\DA` — whose status carries the index — leaving with them: the mark is smaller than the
 PDF's, its place is the PDF's.
 
+The lower index has a row of its own now, and it was hanging too high: `\nthbottom`'s manual
+display sets it 1.04 em below the principal's baseline where `top: 100%` put it at 0.60, so the
+rule carries 0.70 em of the index's em and the row reads Δtop −0.02, Δbottom 0.00. The manual
+staggers its two indices by 0.20 em, the one under the descender lower; the browser sets them
+level, so the second one sits 0.20 em below the manual's.
+
 The frequency rows still displace the top because the `(m)` was their tallest ink: `\ax**` and
 `\aringx` (ring) −0.10. In `\DmA` and `\ImA` the `(m)` rides inside the parenthesis, so the
 parenthesis sets the row's top (−0.12), and `.twolet-sup` divides its lift by both scales so the mark
@@ -188,7 +194,7 @@ the calligraphic letters come from whichever math face the platform ships.
 | `\twoletsymb` | `\twoletsymb{\bar{D}}{\bar{A}}` | +0.79 | +0.83 | +0.04 | −0.09 |
 | `\nthtop` | `\actsymb{A}{\nthtop{1}{x}:\angln}` | +0.89 | +0.88 | −0.01 | −0.02 |
 | `\nthtop` | `\actsymb{A}{x:\nthtop{1}{\angln}}` | +1.02 | +1.02 | 0.00 | −0.02 |
-| `\nthbottom` | `\actsymb{A}{\nthtop{3}{x}\nthbottom{1}{y}\nthbottom{2}{z}}` | — | — | — | — |
+| `\nthbottom` | `\actsymb{A}{\nthtop{3}{x}\nthbottom{1}{y}\nthbottom{2}{z}}` | +0.90 | +0.88 | −0.02 | 0.00 |
 | `\angl` | `\ax{\angl{K}}` | +0.48 | +0.55 | +0.06 | 0.00 |
 | `\joint` | `\Ax{\joint{xy}}` | +0.71 | +0.71 | +0.01 | −0.05 |
 | `\tilde` | `\actsymb{\tilde{A}}{\termxn}` | +0.89 | +0.90 | 0.00 | −0.02 |
@@ -269,9 +275,14 @@ this section, are now measured against the PDF and fixed.
   two bars no longer merge into one rule, and `\group`'s roof no longer overhangs its letters. After
   the trim that row is 2.56 em wide against the PDF's 2.71 (Δw −0.15, from −0.04); what remains is
   the sans `x` and `y`, which are wider than Palladio's italic.
-- **`\nthbottom` has no crop.** Its row in the manual is a two-line display that the code-cell
-  matcher cannot pin, so it is listed without a reference rather than measured against the wrong
-  cell.
+- **`\nthbottom`.** Its row in the manual is a two-line display whose sample sits below both code
+  lines rather than beside the first, so the spec widens the search for it (`codeoffset`), the
+  row it collects (`rowband`) and the band that keeps neighbouring ink out (`foreign`). Measured,
+  the lower indices reach 1.04 em below the principal's baseline where the browser set them at
+  0.60, because `top: 100%` hung them on the wrap's edge. The rule now carries 0.70 em of the
+  index's own em (0.44 host em) and the row reads Δtop −0.02, Δbottom 0.00. The manual sets the
+  two of them 0.20 em apart — the one under the descender lower — and the browser sets them
+  level, so that second one hangs 0.20 em below the manual's.
 
 ## Reproducing
 

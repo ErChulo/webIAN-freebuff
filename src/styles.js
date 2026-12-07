@@ -341,7 +341,14 @@ export const css = `
      is smaller by the same amount. Re-measured on \\term, \\termxn, \\nthtop and
      \\group. */
   .preced-wrap > .preced-num:first-child { bottom: calc(100% - 0.01em); }
-  .preced-wrap > .preced-num:last-child { top: 100%; }
+  /* A number under a status hangs from the same edge, but the manual sets it
+     further down: on p7's \\actsymb{A}{\\nthtop{3}{x}\\nthbottom{1}{y}\\nthbottom{2}{z}}
+     the lower indices reach 1.04 em below the principal's baseline and the wrap
+     edge they hung from was 0.60 em, so the rule carries the 0.44 em in the
+     index's own em (0.51 em of the principal's): 0.70em. The manual sets the
+     two of them 0.20 em apart, the one under the descender lower; this sets
+     them level, so that second one hangs 0.20 em below the manual's. */
+  .preced-wrap > .preced-num:last-child { top: calc(100% + 0.70em); }
   /* A number over a status that carries the angle: the wrap's top is the
      angle's box, a bracket higher than the text ascent, so the tuck becomes a
      lift. It does not matter whether the angle is the wrap's own child

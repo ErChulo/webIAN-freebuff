@@ -95,6 +95,15 @@ the same crop path on `\ax{\angl{K}}`, a construct the manual does have, and req
 land within 0.02 em of the manual crop's 0.484 before either row is trusted. All the scripts read
 `spec.json` from `$PDF_DELTAS_DIR`, so copy it there (the command block above does).
 
+Three keys cover a display that is not set beside its code: `codeoffset` is how far (in em) the
+display's baseline may sit from the code text's before it is treated as a different line
+(default 0.3), `rowband` makes the row be collected from the whole page over the cell's own x span
+at that distance instead of only from the band that found the code cell, and `foreign` is how far
+(in em) ink may sit from the display's baseline before it counts as a neighbouring line and is
+painted out (default 0.8). `\nthbottom`'s p7 example is the row that needs all three: the manual
+prints its sample below both of the example's code lines, with the lower indices 1.04 em under the
+principal's baseline.
+
 **The typeset is a regression witness, not independent evidence.** It is where the 0.26 em tail and
 the 0.334 em drop in the stylesheet came from, so a row measured against it proves the layout still
 puts the bracket, the letter and the stroke where they belong — it cannot confirm those constants,

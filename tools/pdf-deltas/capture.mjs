@@ -36,7 +36,8 @@ await page.evaluate((em) => {
         font-family: system-ui, "DejaVu Sans", Arial, sans-serif;
         font-size: ${em}px;
         line-height: 1;
-        padding: 0.5em 0.45em;
+        /* the room a lower precedence index needs below the grid */
+        padding: 0.7em 0.45em 0.9em;
         white-space: nowrap;
       }
       act-math { display: inline-block; }

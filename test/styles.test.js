@@ -184,7 +184,8 @@ test('precedence: the stacked number is tucked toward the status letter', () => 
   assert.match(top[1], /bottom:\s*calc\(100% - 0\.01em\)/, 'the tuck follows the index size, not the status size');
   const below = css.match(/\.preced-wrap > \.preced-num:last-child\s*\{([^}]*)\}/);
   assert.ok(below, 'stacked-below precedence rule missing');
-  assert.match(below[1], /top:\s*100%/);
+  assert.match(below[1], /top:\s*calc\(100% \+ 0\.70em\)/,
+    'the lower index hangs at the depth the manual sets it, not at the wrap box edge');
 });
 
 test('overline and roof: the rule hangs off the x-height, not the font ascent', () => {

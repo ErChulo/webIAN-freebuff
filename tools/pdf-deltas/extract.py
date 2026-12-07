@@ -256,14 +256,49 @@ def crop(spec):
     ]
     if primary:
         base_pt = max(set(primary), key=primary.count)
-    if abs(base_pt - code_base) > 0.3 * em_pt:
+    else:
+        # The display is not always set on the code's own baseline: \\actsymb's
+        # two-line p7 example prints its sample below both code lines. Then the
+        # display's baseline is the principal-size one nearest the code text.
+        principal_bases = sorted({
+            c["base"]
+            for c in sel
+            if c["size"] >= 0.9 * em_pt and c["c"].isalnum()
+        })
+        if principal_bases:
+            nearest = min(principal_bases, key=lambda b: abs(b - code_base))
+            # Only a display set well off the code line (the two-line p7
+            # example) changes the baseline; a hair's difference is the same
+            # line and keeps the code's own.
+            if abs(nearest - code_base) > 0.3 * em_pt:
+                base_pt = nearest
+    if abs(base_pt - code_base) > spec.get("codeoffset", 0.3) * em_pt:
         raise SystemExit(
             f"baseline for {want!r} sits {((base_pt - code_base) / em_pt):+.2f} em "
             "off the code text; check the cell"
         )
     # A cell can also pick up the line below when the two share an x range:
-    # keep its own line, its scripts and its precedence numbers.
-    sel = [c for c in sel if abs(c["base"] - base_pt) <= 1.0 * em_pt]
+    # keep its own line, its scripts and its precedence numbers. Those can sit
+    # outside the band that found the code cell - \\actsymb's two-line p7
+    # example prints its sample below both code lines, digits and all - so the
+    # row is collected from the page over the cell's own x span, not from the
+    # band alone.
+    rowband = spec.get("rowband", 1.0) * em_pt
+    if sel and spec.get("rowband"):
+        cell_left = min(c["x0"] for c in sel) - 1.0
+        cell_right = max(c["x1"] for c in sel) + 1.0
+        row = [
+            c
+            for c in chars
+            if c["c"].strip()
+            and c["c"].strip() not in FOOTNOTE_MARKS
+            and c["x1"] > cell_left
+            and c["x0"] < cell_right
+            and abs(c["base"] - base_pt) <= rowband
+        ]
+        sel = row or sel
+    else:
+        sel = [c for c in sel if abs(c["base"] - base_pt) <= rowband]
 
     left = min(c["x0"] for c in sel) - 0.45 * em_pt
     right = max(c["x1"] for c in sel) + 0.45 * em_pt
@@ -292,7 +327,7 @@ def crop(spec):
         if c["c"].strip()
         and c["x1"] > left
         and c["x0"] < right
-        and abs(c["base"] - base_pt) > 0.8 * em_pt
+        and abs(c["base"] - base_pt) > spec.get("foreign", 0.8) * em_pt
     ]
     above = [c for c in foreign if c["base"] < base_pt]
     below = [c for c in foreign if c["base"] > base_pt]
