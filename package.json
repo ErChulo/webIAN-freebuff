@@ -27,6 +27,7 @@
   "files": [
     "dist",
     "src",
+    "licenses",
     "index.d.ts"
   ],
   "scripts": {

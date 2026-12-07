@@ -22,7 +22,11 @@ still supply a glyph for some of them, but it cannot supply the subset's shapes.
 ```bash
 npm run build && python3 -m http.server 5599 --bind 127.0.0.1 &
 # then open http://127.0.0.1:5599/test/visual/no-math-font.html
+node tools/pdf-deltas/life-script-subset.mjs   # the same check, as a pass/fail probe
 ```
+
+`.github/workflows/life-script-subset.yml` runs that probe on every push and pull request, so a
+subset that stops drawing the three letters fails a check instead of quietly returning to tofu.
 
 `screenshots/` holds the sheets captured in Chromium 159 and WebKit 27.2 next to the same notation
 typeset by the CTAN `actuarialsymbol` and `actuarialangle` packages, so a reader can check a

@@ -121,4 +121,10 @@ To release, push a `v*.*.*` tag. `.github/workflows/release.yml` installs with `
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT for the code. See [LICENSE](LICENSE).
+
+The bundled script-letter face in `src/life-script-font.js` is a renamed subset of Latin Modern Math,
+distributed under the GUST Font License ([GUST-FONT-LICENSE.txt](licenses/GUST-FONT-LICENSE.txt)),
+an instance of the LaTeX Project Public License 1.3c ([LPPL-1.3c.txt](licenses/LPPL-1.3c.txt)).
+[`licenses/LIFE-SCRIPT-SUBSET.md`](licenses/LIFE-SCRIPT-SUBSET.md) logs the changes and says where to
+get the unmodified font.

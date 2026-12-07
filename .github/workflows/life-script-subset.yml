@@ -1,0 +1,78 @@
+name: Life script subset
+
+# Opt-in: its own workflow, not a job in CI, so it can be disabled or deleted
+# from the Actions tab without touching the test job, and it can be run by hand.
+# It exists because whether the bundled WOFF2 subset draws ℓ, ℒ and 𝒟 (instead
+# of the host's last-resort font) cannot be checked without a browser: the font
+# asset itself is under `npm test` (test/licenses.test.js), this checks the page,
+# against the dist the demo and the package ship.
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: life-script-subset-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  subset:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build library bundles
+        run: npm run build
+
+      # Playwright stays out of package.json: the probe is the only thing that
+      # needs it, and the version is pinned to the one it was measured against.
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.65.2-${{ runner.os }}
+
+      - name: Install Playwright
+        run: |
+          npm install --no-save --no-package-lock playwright@1.65.2
+          npx playwright install --with-deps chromium
+
+      - name: Serve the stripped-math-face page
+        run: |
+          python3 -m http.server 5599 --bind 127.0.0.1 >"$RUNNER_TEMP/harness.log" 2>&1 &
+          echo $! >"$RUNNER_TEMP/harness.pid"
+          for attempt in $(seq 1 30); do
+            if curl -fsS -o /dev/null http://127.0.0.1:5599/test/visual/no-math-font.html; then
+              echo "page answering on 127.0.0.1:5599"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "::error::the page never answered on 127.0.0.1:5599"
+          cat "$RUNNER_TEMP/harness.log"
+          exit 1
+
+      - name: Measure the bundled script subset
+        run: node tools/pdf-deltas/life-script-subset.mjs
+
+      - name: Stop the server
+        if: always()
+        run: kill "$(cat "$RUNNER_TEMP/harness.pid")" 2>/dev/null || true

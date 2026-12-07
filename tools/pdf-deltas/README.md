@@ -3,9 +3,10 @@
 The scripts that produce `test/visual/screenshots/pdf-deltas.png` and every number in
 [`refs/render-deltas.md`](../../refs/render-deltas.md). They are not part of the package and are not
 part of `npm test`: they need `mutool`, `pdftoppm`, Pillow, numpy and Playwright, none of which are
-dependencies here. The one script that does run in CI is `override-angle-tail.mjs`, in its own
-opt-in workflow (`.github/workflows/angle-tail-tie.yml`), because the page-side check it makes needs
-a browser and nothing else.
+dependencies here. Two of these scripts do run in CI, each in its own opt-in workflow, because the
+page-side checks they make need a browser and nothing else: `override-angle-tail.mjs` in
+`.github/workflows/angle-tail-tie.yml`, and `life-script-subset.mjs` in
+`.github/workflows/life-script-subset.yml`.
 
 ```bash
 export PDF_DELTAS_DIR=/tmp/pdf-deltas        # anywhere writable; holds the caches and outputs
@@ -156,10 +157,36 @@ against it, against the freshly built `dist`, with Playwright pinned to 1.65.2 a
 `package.json`. It is a workflow of its own rather than a job in `ci.yml`, so disabling it in the
 Actions tab is all it takes to opt out; `workflow_dispatch` runs it by hand.
 
-It reads the baseline tail from the page rather than assuming the stylesheet's default, so retuning
+`override-angle-tail.mjs` reads the baseline tail from the page rather than assuming the stylesheet's default, so retuning
 `--act-angle-tail` leaves the prediction correct. At a 200 px em (a 136 px script em, a 102 px index
 em) with the default of 0.26 em, a page rule of `0.46em` moves the stroke and the tuck by 27.19 px
 each, an inline `0.66em` by 54.39, and a `40px` tail by 4.64 — always the new tail minus the page's
 baseline, in px. It also reports the two limits the measurement found: a value on `:root` does not reach the angle, because a
 declaration on the symbol beats an inherited one, and a change applied after the symbol rendered
 moves the stroke at once but the tuck only on the next render, when the element measures again.
+
+## The bundled script subset, measured
+
+`src/life-script-font.js` carries a WOFF2 subset of Latin Modern Math holding only U+2113, U+2112 and
+U+1D49F, so `\lx`, `\Lx` and `\Dx` render where no math face is installed.
+`test/visual/no-math-font.html` declares every family the `.life-script` stack names with a `local()`
+that does not exist, which leaves the subset as the only named source for those three characters. Its
+button switches the subset off by pointing `--act-life-script-font` at a missing family.
+`life-script-subset.mjs` measures both states through the family the rendered symbol resolves to, and
+fails if the subset does not lead the stack, if the browser does not have the face for one of the
+three, if two of them share a shape, or if a character renders identically with the subset off:
+
+```bash
+npm run build && python3 -m http.server 5599 --bind 127.0.0.1 &
+node tools/pdf-deltas/life-script-subset.mjs    # DELTAS_URL moves the page off :5599
+```
+
+At the page's 96 px em the subset gives widths of 40.03 px for ℓ, 73.92 for ℒ and 83.62 for 𝒟, three
+distinct shapes; with it switched off the same characters come out at 45.98, 79.97 and 77.00 px from
+the system's last-resort font. The comparison is what makes the check independent of the fonts a
+runner happens to have — a fallback can supply a glyph, but not the subset's shapes.
+
+`.github/workflows/life-script-subset.yml` runs this probe on every push to `main` and every pull
+request against it, against the freshly built `dist`, with Playwright pinned to 1.65.2 and kept out
+of `package.json`. Like the tie probe it is a workflow of its own, so disabling it in the Actions tab
+is all it takes to opt out; `workflow_dispatch` runs it by hand.
