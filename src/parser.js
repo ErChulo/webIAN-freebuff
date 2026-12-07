@@ -286,8 +286,20 @@ function render(input, depth) {
       continue;
     }
 
+    // The dtx aliases the i-spellings onto the shortcuts with \let
+    // (\let\itop\firsttop, \let\ibottom\firstbottom), so they are the same
+    // commands, star and all, and one branch serves both.
+    const ordAlias = {
+      itop: 'firsttop',
+      iitop: 'secondtop',
+      iiitop: 'thirdtop',
+      ibottom: 'firstbottom',
+      iibottom: 'secondbottom',
+      iiibottom: 'thirdbottom',
+    };
+    const ordName = Object.hasOwn(ordAlias, cmd) ? ordAlias[cmd] : cmd;
     const ordMap = { first: '1', second: '2', third: '3' };
-    const ordMatch = cmd.match(/^(first|second|third)(top|bottom)$/);
+    const ordMatch = ordName.match(/^(first|second|third)(top|bottom)$/);
     if (ordMatch) {
       const star = readStars(input, i);
       i = star.nextPos;
@@ -303,22 +315,6 @@ function render(input, depth) {
       out += ordMatch[2] === 'top'
         ? `<span class="preced-wrap">${numHtml}${stHtml}</span>`
         : `<span class="preced-wrap${aligned}">${stHtml}${numHtml}</span>`;
-      continue;
-    }
-
-    // \itop, \iitop and \iiitop are the manual's own spellings of the first,
-    // second and third precedence number over a status (actuarialsymbol.dtx,
-    // table of auxiliary macros). The starred forms only change TeX's vertical
-    // skip, which the browser layout derives from the font instead.
-    const itopMatch = cmd.match(/^(i{1,3})top$/);
-    if (itopMatch) {
-      const star = readStars(input, i);
-      i = star.nextPos;
-      const itopArg = readBrace(input, i);
-      if (itopArg) i = itopArg.nextPos;
-      const numHtml = `<span class="preced-num">${itopMatch[1].length}</span>`;
-      const stHtml = `<span>${render(itopArg?.value || '', depth + 1)}</span>`;
-      out += `<span class="preced-wrap">${numHtml}${stHtml}</span>`;
       continue;
     }
 

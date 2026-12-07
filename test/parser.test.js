@@ -59,6 +59,12 @@ const GOLDEN = [
   },
   {
     family: "precedence",
+    label: "the \\let aliases of the bottom shortcuts carry their star",
+    input: "\\ibottom*{y}\\iibottom*{z}\\iiibottom{z}",
+    expected: `<span class="preced-wrap aligned"><span>y</span><span class="preced-num">1</span></span><span class="preced-wrap aligned"><span>z</span><span class="preced-num">2</span></span><span class="preced-wrap"><span>z</span><span class="preced-num">3</span></span>`,
+  },
+  {
+    family: "precedence",
     label: "a star on a top shortcut is consumed and places the number as the plain form does",
     input: "\\firsttop*{x}\\secondtop{y}",
     expected: `<span class="preced-wrap"><span class="preced-num">1</span><span>x</span></span><span class="preced-wrap"><span class="preced-num">2</span><span>y</span></span>`,
@@ -93,7 +99,16 @@ for (const { family, label, input, expected } of GOLDEN) {
 // the bottom pair), so a starred bottom shortcut is the \nthbottom* command
 // with its number fixed: the same markup, and so the same aligned tuck.
 test('precedence: a starred bottom shortcut is the \\nthbottom* form', () => {
-  for (const [shortcut, num] of [['firstbottom', '1'], ['secondbottom', '2'], ['thirdbottom', '3']]) {
+  for (const [shortcut, num] of [
+    ['firstbottom', '1'],
+    ['secondbottom', '2'],
+    ['thirdbottom', '3'],
+    // The \let aliases of the dtx are the same commands, so they must answer
+    // the same way, star included.
+    ['ibottom', '1'],
+    ['iibottom', '2'],
+    ['iiibottom', '3'],
+  ]) {
     assert.equal(
       renderTex(`\\${shortcut}*{y}`),
       renderTex(`\\nthbottom*{${num}}{y}`),
@@ -106,7 +121,14 @@ test('precedence: a starred bottom shortcut is the \\nthbottom* form', () => {
     );
   }
   // The top ones are the skip-only half, so a star changes nothing at all.
-  for (const [shortcut, num] of [['firsttop', '1'], ['secondtop', '2'], ['thirdtop', '3']]) {
+  for (const [shortcut, num] of [
+    ['firsttop', '1'],
+    ['secondtop', '2'],
+    ['thirdtop', '3'],
+    ['itop', '1'],
+    ['iitop', '2'],
+    ['iiitop', '3'],
+  ]) {
     assert.equal(renderTex(`\\${shortcut}*{x}`), renderTex(`\\${shortcut}{x}`));
     assert.equal(renderTex(`\\${shortcut}*{x}`), renderTex(`\\nthtop{${num}}{x}`));
   }

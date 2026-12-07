@@ -183,8 +183,9 @@ from the measured 0.965 and the 0.68 em the wrap's own edge leaves (0.965 − 0.
 0.56 of the index's 0.51-em font). A starred wrap is not measured at all, since the command, not the
 status, sets the depth. The shortcuts are the same command in the dtx — `\firstbottom` is
 `\@ifstar{\@varnthbottom{1}}{\@nthbottom{1}}` — so `\firstbottom*`, `\secondbottom*` and
-`\thirdbottom*` are measured here too: identical markup to `\nthbottom*` with the number fixed,
-which the parser's goldens pin.
+`\thirdbottom*` are measured here too, and so are their `\let` aliases `\ibottom*`, `\iibottom*`
+and `\iiibottom*`: identical markup to `\nthbottom*` with the number fixed, which the parser's
+goldens pin.
 
 A lower number under an angle is where the descent measurement's floor meets its limit. The manual
 hangs the number from the status's box, and an angle's box is as deep as its stroke: 0.26 em of the
