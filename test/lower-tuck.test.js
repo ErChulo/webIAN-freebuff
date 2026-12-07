@@ -15,8 +15,8 @@ const close = (a, b, message) =>
 // p7's display is the manual's own evidence for both halves of the split: z is
 // flat and y descends by its 0.207 em of ink.
 test('tuck: a flat status takes one constant, a descending one the deeper', () => {
-  assert.equal(LOWER_TUCK, 0.32);
-  assert.equal(LOWER_TUCK_DESCENDING, 0.7);
+  assert.equal(LOWER_TUCK, 0.17);
+  assert.equal(LOWER_TUCK_DESCENDING, 0.55);
   assert.equal(lowerTuck({ descent: 0, size: 136, numSize: 102 }), LOWER_TUCK);
   assert.equal(lowerTuck({ descent: 0.207, size: 136, numSize: 102 }), LOWER_TUCK_DESCENDING);
 });

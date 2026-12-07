@@ -4,9 +4,11 @@
    The manual sets the number a constant \nthbottomsep (0.18 em, p33) below the
    status's box, so a letter with a descender carries its number lower: p7's
    two-number display puts its y and z 0.206 em apart, which is the italic y's
-   own ink depth (0.207). The two offsets below are those measured constants,
-   not the browser face's depth; the face only decides which of the two applies,
-   and the stylesheet keeps 0.70em until an element measures.
+   own ink depth (0.207). The manual's two offsets are 0.32 and 0.70 em, but at
+   display sizes a lone index read too far from the status it marks, so both sit
+   0.15 em higher here at the author's request (3 px at the 39 px display size)
+   and the stylesheet keeps 0.55em until an element measures. The face only
+   decides which of the two applies.
 
    \nthbottom* is the manual's other half: it leaves one \nthbottomskip so the
    numbers bottom-align, so a starred wrap keeps the one tuck the stylesheet
@@ -26,8 +28,8 @@
    Kept out of the element so a test can reach it without a DOM: the element
    measures, this decides. */
 
-export const LOWER_TUCK = 0.32;
-export const LOWER_TUCK_DESCENDING = 0.7;
+export const LOWER_TUCK = 0.17;
+export const LOWER_TUCK_DESCENDING = 0.55;
 export const DESCENDER_FLOOR = 0.1;
 
 export function lowerTuck({ aligned = false, descent, tail = null, size, numSize } = {}) {

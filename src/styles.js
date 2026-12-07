@@ -364,20 +364,24 @@ export const css = `
      \\actsymb{A}{\\nthtop{3}{x}\\nthbottom{1}{y}\\nthbottom{2}{z}} the two
      numbers sit 0.206 em apart, which is the italic y's own ink depth (0.207),
      and the typeset's single number under z sits 0.16 em higher than that.
-     With the rule at top: 100% an index sat at 0.68 em, so the plain tuck is
-     0.32 em of the index's own font (0.51 of the principal's) and 0.70 em when
-     the status descends. The element measures the status to pick between them;
-     a page without it keeps 0.70em, which is what p7 measures. */
+     With the rule at top: 100% an index sat at 0.68 em, so the manual's tucks
+     are 0.32 em of the index's own font (0.51 of the principal's) and 0.70 em
+     when the status descends; both sit 0.15 em higher here (0.17 and 0.55 em),
+     because at display sizes a lone index read too far from the status it
+     marks. The element measures the status to pick between them; a page without
+     it keeps 0.55em. */
   .preced-wrap > .preced-num:last-child {
-    top: calc(100% + var(--act-lower-tuck, 0.70em));
+    top: calc(100% + var(--act-lower-tuck, 0.55em));
   }
   /* \nthbottom* leaves one \nthbottomskip for every number, so the numbers
      bottom-align however deep the status above them is: p7's starred display,
      the same y and z, is level at 0.965 em where the plain one staggers by the
      descender. One tuck for all of them, and the element does not measure the
-     status for a starred wrap. The 0.965 em is measured; 0.56 em of the
-     index's font (0.285 of the principal's) is what the rule carries to reach
-     it from the 0.68 em the wrap's own edge leaves.
+     status for a starred wrap. The 0.965 em is measured; the manual's 0.56 em of
+     the index's font (0.285 of the principal's) is what would reach it from the
+     0.68 em the wrap's own edge leaves, and it carries 0.41 em here - the same
+     0.15 em step the two plain tucks take, so the level row still sits above a
+     lone number under a flat status and below one under a descender.
 
      A plain run of two or more lower numbers takes the same tuck from this one
      rule: the manual sets that pair with the same stagger, which at display
@@ -394,7 +398,7 @@ export const css = `
     > .preced-num:last-child,
   .preced-wrap:has(> .preced-num:last-child) ~ .preced-wrap:has(> .preced-num:last-child)
     > .preced-num:last-child {
-    top: calc(100% + var(--act-lower-tuck-aligned, 0.56em));
+    top: calc(100% + var(--act-lower-tuck-aligned, 0.41em));
   }
   /* A number over a status that carries the angle: the wrap's top is the
      angle's box, a bracket higher than the text ascent, so the tuck becomes a
