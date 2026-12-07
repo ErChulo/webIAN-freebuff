@@ -379,11 +379,21 @@ export const css = `
      index's font (0.285 of the principal's) is what the rule carries to reach
      it from the 0.68 em the wrap's own edge leaves.
 
-     A plain run of two or more lower numbers takes the same class: the manual
-     sets that pair with the same stagger, which at display sizes reads as
-     numbers under the wrong letters, so the element marks the run and this one
-     tuck carries all of it. A lone lower number keeps its status's depth. */
-  .preced-wrap.aligned > .preced-num:last-child {
+     A plain run of two or more lower numbers takes the same tuck from this one
+     rule: the manual sets that pair with the same stagger, which at display
+     sizes reads as numbers under the wrong letters. A wrap carries a lower
+     number when the number is its last child (a top number is its first), and
+     a run is such wraps sharing a parent. :has() cannot look backwards and
+     cannot nest, so the first member is the one with a lower wrap after it and
+     the sibling combinator picks the rest as ones with a lower wrap before
+     them. No measurement is involved, so a server-rendered page and a page
+     with scripting off get the level row on their first paint; only a lone
+     lower number waits for the element to choose its status's depth. */
+  .preced-wrap.aligned > .preced-num:last-child,
+  .preced-wrap:has(> .preced-num:last-child):has(~ .preced-wrap > .preced-num:last-child)
+    > .preced-num:last-child,
+  .preced-wrap:has(> .preced-num:last-child) ~ .preced-wrap:has(> .preced-num:last-child)
+    > .preced-num:last-child {
     top: calc(100% + var(--act-lower-tuck-aligned, 0.56em));
   }
   /* A number over a status that carries the angle: the wrap's top is the

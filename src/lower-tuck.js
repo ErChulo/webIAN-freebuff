@@ -12,8 +12,10 @@
    numbers bottom-align, so a starred wrap keeps the one tuck the stylesheet
    states and is never measured. Asking here returns null, which is the signal
    to write nothing and let the .aligned rule stand. A plain run of two or more
-   lower numbers takes that same answer (alignRuns below), so a row of indices
-   stays level instead of staggering by the descender of the letter above it.
+   lower numbers takes that same rule, which the stylesheet picks by itself
+   from where the wraps sit, so a row of indices stays level instead of
+   staggering by the descender of the letter above it - and does so before any
+   measurement. Only a lone lower number is measured here.
 
    An angle's box is as deep as its stroke, and the canvas probe only sees the
    enclosed letter, so the tail is added where it reaches past the letters' own
@@ -27,28 +29,6 @@
 export const LOWER_TUCK = 0.32;
 export const LOWER_TUCK_DESCENDING = 0.7;
 export const DESCENDER_FLOOR = 0.1;
-
-/* A status run that carries more than one lower number reads as a row of
-   indices, and \nthbottom would set each one a further \nthbottomsep below its
-   own status: on p7's y and z that is the 0.206 em stagger, which at display
-   sizes reads as numbers sitting under the wrong letters. \nthbottom* is the
-   manual's own answer to the same letters - one \nthbottomskip for all of them -
-   and the library takes it for the plain form too once there are two numbers to
-   read as a row. Wraps are grouped by the run they sit in, so a number
-   elsewhere on the symbol keeps its status's own depth, and a top number is
-   never part of a lower run. */
-export function alignRuns(entries = []) {
-  const runs = new Map();
-  for (const entry of entries) {
-    if (!entry || !entry.bottom || !entry.run) continue;
-    const run = runs.get(entry.run);
-    if (run) run.push(entry);
-    else runs.set(entry.run, [entry]);
-  }
-  const aligned = [];
-  for (const run of runs.values()) if (run.length > 1) aligned.push(...run);
-  return aligned;
-}
 
 export function lowerTuck({ aligned = false, descent, tail = null, size, numSize } = {}) {
   if (aligned) return null;

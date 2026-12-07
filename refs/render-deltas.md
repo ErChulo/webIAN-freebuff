@@ -183,15 +183,18 @@ survives only for a lone number under its status. The reason is the one this doc
 all along: the manual's own pair is level at 0.965 em in the starred display, and the plain form's
 stagger is a property of `\nthbottomsep` under two different letters, not of the letters' order. At
 display sizes the stagger reads as numbers under the wrong letters — `1` hanging 0.075 em below `2`
-looks like a mis-ordering rather than a typographic nicety — so a run of two or more bottoms is
-aligned by the element (`alignRuns`), and the stylesheet's single `.aligned` rule carries it. The
-measured row for the plain form is the one below, which has two bottoms: it moves from the 1.04 /
-0.84 pair to 0.965 / 0.965 and reads Δbottom −0.07, because the manual's plain display is the
-staggered one and this row is now set to the level the manual's starred display shows. That is a
-recorded design step, not a drift; a lone lower number — every other measured row — is untouched.
-Like every other measured tuck this one is applied by the element, so a page that renders the markup
-without it (SSR, or scripting off) keeps the stylesheet's plain form and can show the stagger on its
-first paint.
+looks like a mis-ordering rather than a typographic nicety — so a run of two or more bottoms takes
+the starred tuck. The stylesheet's one `.aligned` rule picks the run itself, from where the wraps
+sit: a lower number is the wrap's last child (a top one is its first), so a wrap with another such
+wrap in the same parent is in a run, and the rule names the first member (one with a lower wrap
+after it) and the rest (ones with a lower wrap before them), because `:has()` cannot look backwards
+and cannot nest. The measured row for the plain form is the one below, which has two bottoms: it
+moves from the 1.04 / 0.84 pair to 0.965 / 0.965 and reads Δbottom −0.07, because the manual's plain
+display is the staggered one and this row is now set to the level the manual's starred display
+shows. That is a recorded design step, not a drift; a lone lower number — every other measured row —
+is untouched. Because the run's tuck is a constant the stylesheet states, a page that renders the
+markup without scripting (SSR, or scripting off) sets the level row on its first paint; only a lone
+number waits for the element and shows the 0.70 em fallback until it measures.
 
 The starred form has a measured row of its own, because it is the manual's other half of that
 evidence: `\nthbottom*` leaves one `\nthbottomskip` (0.82 em, p33) instead of a `\nthbottomsep` under

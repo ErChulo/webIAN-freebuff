@@ -1,6 +1,6 @@
 import { sheet } from './styles.js';
 import { escapeHtml, renderTex } from './parser.js';
-import { alignRuns, lowerTuck } from './lower-tuck.js';
+import { lowerTuck } from './lower-tuck.js';
 import { registerLifeScriptFont } from './life-script-font.js';
 
 // The bundled script face (ℓ, ℒ, 𝒟) has to be registered with the document
@@ -102,33 +102,15 @@ function measureDescent(font, text, fontSize) {
   }
 }
 
-// Wraps this element gave the run-aligned class to, so a run that shrinks back
-// to one number returns that wrap to its status's own tuck. A starred wrap's
-// class comes from the parser and is never in here.
-const runAligned = new WeakSet();
-
 function publishLowerTuck(root, fallbackText = '') {
   try {
-    const wraps = [...root.querySelectorAll('.preced-wrap')];
-    const bottoms = [];
-    for (const wrap of wraps) {
+    for (const wrap of root.querySelectorAll('.preced-wrap')) {
       const num = wrap.querySelector(':scope > .preced-num:last-child');
-      if (num) bottoms.push({ wrap, num, run: wrap.parentNode, bottom: true });
-    }
-    // Two or more lower numbers on one run bottom-align at the starred tuck, so
-    // they read as a row of indices instead of staggering by the descender of
-    // the letter above; a lone number keeps its status's own depth.
-    const ran = new Set(alignRuns(bottoms).map((entry) => entry.wrap));
-    for (const wrap of wraps) {
-      if (ran.has(wrap)) {
-        wrap.classList.add('aligned');
-        runAligned.add(wrap);
-      } else if (runAligned.has(wrap)) {
-        wrap.classList.remove('aligned');
-        runAligned.delete(wrap);
-      }
-    }
-    for (const { wrap, num } of bottoms) {
+      if (!num) continue;
+      // The class on a starred wrap comes from the parser. A plain run of two
+      // or more lower numbers takes the same tuck from the stylesheet's own
+      // sibling rule, which needs no measurement and is right on first paint,
+      // so this element neither marks it nor measures it for that rule.
       const aligned = wrap.classList.contains('aligned');
       const status = [...wrap.children].find((node) => node !== num);
       const text = ((status && status.textContent) || fallbackText).trim();
@@ -138,8 +120,8 @@ function publishLowerTuck(root, fallbackText = '') {
       if (!Number.isFinite(size) || size <= 0) continue;
       const font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
       const angle = status && status.querySelector('.angl');
-      // A starred or run-aligned wrap is never measured: lowerTuck answers null
-      // for it, and the stylesheet's .aligned rule carries its one tuck.
+      // A starred wrap is never measured: lowerTuck answers null for it, and
+      // the stylesheet's .aligned rule carries its one tuck.
       const tail = aligned || !angle ? null : angleTail(angle);
       const descent = aligned ? null : measureDescent(font, text, size);
       const numSize = tail == null ? null : parseFloat(getComputedStyle(num).fontSize);

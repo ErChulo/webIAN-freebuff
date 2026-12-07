@@ -218,13 +218,29 @@ test('precedence: the stacked number is tucked toward the status letter', () => 
   assert.match(below[1], /top:\s*calc\(100% \+ var\(--act-lower-tuck, 0\.70em\)\)/,
     'the lower index hangs at the depth the manual sets it, not at the wrap box edge');
   // \nthbottom* leaves one skip for every number, so the starred form keeps one
-  // tuck and its numbers bottom-align however deep the status above is.
-  const aligned = css.match(/\.preced-wrap\.aligned > \.preced-num:last-child\s*\{([^}]*)\}/);
+  // tuck and its numbers bottom-align however deep the status above is. A plain
+  // run of lower numbers takes the same declaration from the same rule, so one
+  // rule has to serve both; a second rule would split one bottom-align apart.
+  const aligned = css.match(/([^{}]*)\{\s*top:\s*calc\(100% \+ var\(--act-lower-tuck-aligned[^}]*\}/);
   assert.ok(aligned, 'starred-below precedence rule missing');
-  assert.match(aligned[1], /top:\s*calc\(100% \+ var\(--act-lower-tuck-aligned, 0\.56em\)\)/,
+  const selector = aligned[1];
+  assert.match(selector, /\.preced-wrap\.aligned > \.preced-num:last-child/,
+    'the starred wrap keeps the class the parser gives it');
+  // The stylesheet finds a plain run by itself, from where the wraps sit: the
+  // first member has a lower wrap after it, the rest have one before, since
+  // :has() cannot look backwards and cannot nest.
+  assert.match(
+    selector,
+    /\.preced-wrap:has\(> \.preced-num:last-child\):has\(~ \.preced-wrap > \.preced-num:last-child\)/,
+    'no selector picks the first lower number of a run',
+  );
+  assert.match(
+    selector,
+    /\.preced-wrap:has\(> \.preced-num:last-child\) ~ \.preced-wrap:has\(> \.preced-num:last-child\)/,
+    'no selector picks a lower number that follows another',
+  );
+  assert.match(aligned[0], /top:\s*calc\(100% \+ var\(--act-lower-tuck-aligned, 0\.56em\)\)/,
     'the starred tuck is the measured bottom-align, not a per-status one');
-  // A plain run of lower numbers takes the same class, so one rule has to serve
-  // both; a second rule would split one bottom-align into two numbers.
   assert.equal(
     (css.match(/--act-lower-tuck-aligned/g) || []).length,
     1,
