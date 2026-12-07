@@ -144,7 +144,11 @@
     .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.9rem; margin: 1rem 0 1.6rem; }
     .card { border: 1px solid var(--rule); border-radius: 8px; padding: 1rem; }
     .card h4 { margin: 0 0 0.6rem; font-family: var(--sans); font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
-    .case .sym { overflow-x: auto; }
+    /* A precedence index under a status hangs below the inline box, and an
+       overflow container clips it: `overflow-x: auto` makes the other axis
+       scrollable too, which cut the second `\nthbottom` in half. Reserve the
+       depth the index reaches (0.15em measured at 23.2px em; 0.2em here). */
+    .case .sym { overflow-x: auto; padding-bottom: 0.2em; }
     .row { font-size: 1.35rem; line-height: 1.9; }
     .serif { font-family: var(--serif); }
     .sans { font-family: var(--sans); }
