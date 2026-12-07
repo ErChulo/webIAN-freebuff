@@ -173,6 +173,9 @@ display, `\nthbottom*` with the same two letters, is level at 0.965 em — so th
 letters, sets the depth. The library now sets the tuck from each status's measured descent: 0.32 em
 of the index's font under a flat letter, 0.70 em under a descending one. The typeset row under `z`
 is what checks the first half: it read +0.19 em at the bottom before the split and +0.00 after.
+The arithmetic behind those two values — the split at the 0.1 em floor, the starred wrap's skip
+and the angle's tail — is `src/lower-tuck.js`, unit-tested in `test/lower-tuck.test.js`, so CI
+covers it and not only this pipeline.
 
 The starred form has a measured row of its own, because it is the manual's other half of that
 evidence: `\nthbottom*` leaves one `\nthbottomskip` (0.82 em, p33) instead of a `\nthbottomsep` under

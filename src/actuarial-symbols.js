@@ -1,5 +1,6 @@
 import { sheet } from './styles.js';
 import { escapeHtml, renderTex } from './parser.js';
+import { lowerTuck } from './lower-tuck.js';
 
 // Text faces disagree about what 1ex means: some report the x-height, others a
 // fraction of the em taken from a substituted fallback font. The angle rule,
@@ -42,9 +43,9 @@ function measureInk(font, glyph, fontSize) {
    \\nthbottomskip so the numbers bottom-align, so a starred wrap keeps the one
    tuck the stylesheet states and is never measured. The stylesheet keeps
    0.70em until an element measures. */
-const LOWER_TUCK = 0.32;
-const LOWER_TUCK_DESCENDING = 0.7;
-const DESCENDER_FLOOR = 0.1;
+/* The values and the arithmetic are in lower-tuck.js, so the split, the starred
+   skip and the angle's tail are tested without a DOM; this element measures and
+   hands them over. */
 /* The angle's right stroke is a vrule in the status's own (script) em, 0.26 em
    of it below the enclosed letter's baseline, and the manual's status box is as
    deep as that tail: a number under \\angl{n} hangs from the tail's foot, 0.19
@@ -97,7 +98,8 @@ function publishLowerTuck(root, fallbackText = '') {
   try {
     for (const wrap of root.querySelectorAll('.preced-wrap')) {
       const num = wrap.querySelector(':scope > .preced-num:last-child');
-      if (!num || wrap.classList.contains('aligned')) continue;
+      if (!num) continue;
+      const aligned = wrap.classList.contains('aligned');
       const status = [...wrap.children].find((node) => node !== num);
       const text = ((status && status.textContent) || fallbackText).trim();
       if (!text) continue;
@@ -105,17 +107,14 @@ function publishLowerTuck(root, fallbackText = '') {
       const size = parseFloat(cs.fontSize);
       if (!Number.isFinite(size) || size <= 0) continue;
       const font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-      const descent = measureDescent(font, text, size);
-      if (descent == null) continue;
-      let tuck = descent > DESCENDER_FLOOR ? LOWER_TUCK_DESCENDING : LOWER_TUCK;
       const angle = status && status.querySelector('.angl');
-      const tail = angle ? angleTail(angle) : null;
-      if (tail != null) {
-        const numSize = parseFloat(getComputedStyle(num).fontSize);
-        const extra = ((tail - descent) * size) / numSize;
-        if (Number.isFinite(extra) && extra > 0) tuck += extra;
-      }
-      num.style.setProperty('--act-lower-tuck', `${tuck}em`);
+      // A starred wrap is never measured: lowerTuck answers null for it, and the
+      // stylesheet's .aligned rule carries its one tuck.
+      const tail = aligned || !angle ? null : angleTail(angle);
+      const descent = aligned ? null : measureDescent(font, text, size);
+      const numSize = tail == null ? null : parseFloat(getComputedStyle(num).fontSize);
+      const tuck = lowerTuck({ aligned, descent, tail, size, numSize });
+      if (tuck != null) num.style.setProperty('--act-lower-tuck', `${tuck}em`);
     }
   } catch {
     /* no canvas or no CSSOM: the rule keeps its 0.70em */
