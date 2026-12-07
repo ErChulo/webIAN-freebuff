@@ -385,17 +385,26 @@ export const css = `
      0.15 em step the two plain tucks take, so the level row still sits above a
      lone number under a flat status and below one under a descender.
 
-     A plain run of two or more lower numbers takes the same tuck from this one
-     rule: the manual sets that pair with the same stagger, which at display
-     sizes reads as numbers under the wrong letters. A wrap carries a lower
-     number when the number is its last child (a top number is its first), and
-     a run is such wraps sharing a parent. :has() cannot look backwards and
+     A plain run of two or more lower numbers takes the same tuck, and finds
+     itself without help: the manual sets that pair with the same stagger, which
+     at display sizes reads as numbers under the wrong letters. A wrap carries a
+     lower number when the number is its last child (a top number is its first),
+     and a run is such wraps sharing a parent. :has() cannot look backwards and
      cannot nest, so the first member is the one with a lower wrap after it and
      the sibling combinator picks the rest as ones with a lower wrap before
      them. No measurement is involved, so a server-rendered page and a page
      with scripting off get the level row on their first paint; only a lone
-     lower number waits for the element to choose its status's depth. */
-  .preced-wrap.aligned > .preced-num:last-child,
+     lower number waits for the element to choose its status's depth.
+
+     The starred form and the run sit in separate rules on purpose. A selector
+     list is parsed as one unit, so an engine that cannot parse :has() drops
+     every selector in the rule it appears in, and the starred form would lose
+     its tuck along with the run. Split, the starred rule survives there and
+     \\nthbottom* still levels; a plain run falls back to the measured stagger,
+     which is what the manual sets. */
+  .preced-wrap.aligned > .preced-num:last-child {
+    top: calc(100% + var(--act-lower-tuck-aligned, 0.41em));
+  }
   .preced-wrap:has(> .preced-num:last-child):has(~ .preced-wrap > .preced-num:last-child)
     > .preced-num:last-child,
   .preced-wrap:has(> .preced-num:last-child) ~ .preced-wrap:has(> .preced-num:last-child)

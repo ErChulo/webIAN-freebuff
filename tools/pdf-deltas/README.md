@@ -4,8 +4,8 @@ The scripts that produce `test/visual/screenshots/pdf-deltas.png` and every numb
 [`refs/render-deltas.md`](../../refs/render-deltas.md). They are not part of the package and are not
 part of `npm test`: they need `mutool`, `pdftoppm`, Pillow, numpy and Playwright, none of which are
 dependencies here. Two of these scripts do run in CI, each in its own opt-in workflow, because the
-page-side checks they make need a browser and nothing else: `override-angle-tail.mjs` in
-`.github/workflows/angle-tail-tie.yml`, and `life-script-subset.mjs` in
+page-side checks they make need a browser and nothing else: `override-angle-tail.mjs` and
+`override-lower-tuck.mjs` in `.github/workflows/browser-probes.yml`, and `life-script-subset.mjs` in
 `.github/workflows/life-script-subset.yml`.
 
 ```bash
@@ -152,10 +152,11 @@ npm run build && python3 -m http.server 5599 --bind 127.0.0.1 &
 node tools/pdf-deltas/override-angle-tail.mjs   # DELTAS_URL moves the harness off :5599
 ```
 
-`.github/workflows/angle-tail-tie.yml` runs this probe on every push to `main` and every pull request
+`.github/workflows/browser-probes.yml` runs both probes on every push to `main` and every pull request
 against it, against the freshly built `dist`, with Playwright pinned to 1.65.2 and kept out of
-`package.json`. It is a workflow of its own rather than a job in `ci.yml`, so disabling it in the
-Actions tab is all it takes to opt out; `workflow_dispatch` runs it by hand.
+`package.json`. They share one workflow because they need the same served harness and the same
+Playwright install; it is a workflow of its own rather than a job in `ci.yml`, so disabling it in the
+Actions tab is all it takes to opt out, and `workflow_dispatch` runs it by hand.
 
 `override-angle-tail.mjs` reads the baseline tail from the page rather than assuming the stylesheet's default, so retuning
 `--act-angle-tail` leaves the prediction correct. At a 200 px em (a 136 px script em, a 102 px index
@@ -164,6 +165,25 @@ each, an inline `0.66em` by 54.39, and a `40px` tail by 4.64 — always the new 
 baseline, in px. It also reports the two limits the measurement found: a value on `:root` does not reach the angle, because a
 declaration on the symbol beats an inherited one, and a change applied after the symbol rendered
 moves the stroke at once but the tuck only on the next render, when the element measures again.
+
+## The tuck's override, measured
+
+The element measures the status and writes the tuck inline on the lower number, and an inline custom
+property shadows a rule on `:root` or on the symbol for good. `override-lower-tuck.mjs` proves the
+element takes its own write back out and leaves an authored `--act-lower-tuck` alone: the number's
+box sits one tuck below the wrap's bottom edge, so the probe reads that distance with the default,
+with `0.30em` on the symbol and with `0.30em` on `:root`, and fails if the authored value neither
+reaches the number nor moves it.
+
+```bash
+npm run build && python3 -m http.server 5599 --bind 127.0.0.1 &
+node tools/pdf-deltas/override-lower-tuck.mjs   # DELTAS_URL moves the harness off :5599
+```
+
+At a 200 px em the index's em is 102 px: `y` under a status measures 0.55 em, a gap of 56.09 px, and
+`0.30em` from either the symbol or `:root` leaves the element's write out and puts the number 30.59 px
+below the wrap, against the 30.6 px the property predicts. A rule cannot reach the wrap itself, which
+lives in the shadow tree, so the symbol and `:root` are the two hooks.
 
 ## The bundled script subset, measured
 

@@ -219,32 +219,42 @@ test('precedence: the stacked number is tucked toward the status letter', () => 
     'the lower index hangs at the depth the manual sets it, not at the wrap box edge');
   // \nthbottom* leaves one skip for every number, so the starred form keeps one
   // tuck and its numbers bottom-align however deep the status above is. A plain
-  // run of lower numbers takes the same declaration from the same rule, so one
-  // rule has to serve both; a second rule would split one bottom-align apart.
-  const aligned = css.match(/([^{}]*)\{\s*top:\s*calc\(100% \+ var\(--act-lower-tuck-aligned[^}]*\}/);
-  assert.ok(aligned, 'starred-below precedence rule missing');
-  const selector = aligned[1];
-  assert.match(selector, /\.preced-wrap\.aligned > \.preced-num:last-child/,
+  // run of lower numbers takes the same declaration. They are two rules on
+  // purpose: a selector list is parsed as one unit, so an engine without :has()
+  // drops every selector in the rule it appears in, and the starred form would
+  // lose its tuck along with the run.
+  const code = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  const alignedRules = [
+    ...code.matchAll(/([^{}]*)\{\s*top:\s*calc\(100% \+ var\(--act-lower-tuck-aligned[^}]*\}/g),
+  ];
+  assert.equal(alignedRules.length, 2,
+    'the starred tuck and the run have to be two rules, or one unsupported selector takes both down');
+  const [starred, run] = alignedRules;
+  assert.match(starred[1], /\.preced-wrap\.aligned > \.preced-num:last-child/,
     'the starred wrap keeps the class the parser gives it');
+  assert.equal(/:has\(/.test(starred[1]), false,
+    'a :has() anywhere in the starred rule drops it as a whole in a browser that cannot parse it');
+  assert.match(starred[0], /top:\s*calc\(100% \+ var\(--act-lower-tuck-aligned, 0\.41em\)\)/,
+    'the starred tuck is the measured bottom-align, not a per-status one');
   // The stylesheet finds a plain run by itself, from where the wraps sit: the
   // first member has a lower wrap after it, the rest have one before, since
   // :has() cannot look backwards and cannot nest.
   assert.match(
-    selector,
+    run[1],
     /\.preced-wrap:has\(> \.preced-num:last-child\):has\(~ \.preced-wrap > \.preced-num:last-child\)/,
     'no selector picks the first lower number of a run',
   );
   assert.match(
-    selector,
+    run[1],
     /\.preced-wrap:has\(> \.preced-num:last-child\) ~ \.preced-wrap:has\(> \.preced-num:last-child\)/,
     'no selector picks a lower number that follows another',
   );
-  assert.match(aligned[0], /top:\s*calc\(100% \+ var\(--act-lower-tuck-aligned, 0\.41em\)\)/,
-    'the starred tuck is the measured bottom-align, not a per-status one');
+  assert.match(run[0], /top:\s*calc\(100% \+ var\(--act-lower-tuck-aligned, 0\.41em\)\)/,
+    'the run takes the same one bottom-align the starred form does');
   assert.equal(
-    (css.match(/--act-lower-tuck-aligned/g) || []).length,
-    1,
-    'a second bottom-align rule splits the starred and run tucks apart',
+    (code.match(/--act-lower-tuck-aligned/g) || []).length,
+    2,
+    'exactly two rules carry the bottom-align: the starred form and the run',
   );
 });
 

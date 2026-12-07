@@ -1,4 +1,4 @@
-name: Angle tail tie
+name: Browser probes
 
 # Opt-in: this is its own workflow, not a job in CI, so it can be disabled or
 # deleted from the Actions tab without touching the test job, and it can also
@@ -22,7 +22,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: angle-tail-tie-${{ github.ref }}
+  group: browser-probes-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
