@@ -408,3 +408,21 @@ test('README2: the styling table documents every custom property the stylesheet 
     assert.ok(used.has(name), `${name} is documented but the stylesheet never declares it`);
   }
 });
+
+// The Documentation page's Controls table is generated from that list, so a
+// property added to the stylesheet and forgotten there disappears from the
+// page while README2 keeps documenting it.
+test('docs: the controls table lists every custom property the stylesheet uses', () => {
+  const MODULE = readFileSync(new URL('../demo/lib/macros.js', import.meta.url), 'utf8');
+  const code = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  const used = new Set(
+    [...code.matchAll(/--act-[a-z-]+(?=\s*:|\s*,|\))/g)].map((m) => m[0]),
+  );
+  const listed = new Set([...MODULE.matchAll(/name:\s*'(--act-[a-z-]+)'/g)].map((m) => m[1]));
+  for (const name of used) {
+    assert.ok(listed.has(name), `${name} is used by the stylesheet but missing from demo/lib/macros.js`);
+  }
+  for (const name of listed) {
+    assert.ok(used.has(name), `${name} is listed in demo/lib/macros.js but the stylesheet never uses it`);
+  }
+});

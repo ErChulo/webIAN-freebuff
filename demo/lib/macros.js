@@ -432,6 +432,8 @@ export const shorthandAttrs = [
 
 export const cssVariables = [
   { name: '--act-script-scale', fallback: '0.68', description: 'Font scale of corner scripts relative to the principal symbol. The status is scaled once, as a unit.' },
+  { name: '--act-freq-scale', fallback: '0.85', description: 'Font scale of the payment-frequency mark (m), relative to the upper script that holds it.' },
+  { name: '--act-preced-scale', fallback: '0.75', description: 'Font scale of a precedence number relative to the status it sits on.' },
   { name: '--act-script-gap', fallback: '0.04em', description: 'Horizontal padding between scripts and the principal character.' },
   { name: '--act-script-rise', fallback: '0.36', description: "Baseline of the upper scripts, in em above the principal's baseline." },
   { name: '--act-status-drop', fallback: '0.15', description: "Baseline of the lower scripts, in em below the principal's baseline." },
@@ -439,10 +441,12 @@ export const cssVariables = [
   { name: '--act-lower-tuck-aligned', fallback: '0.41em', description: "The one gap a starred precedence number and a run of two or more lower numbers bottom-align at, in the index's own font size, so a row of indices stays level whatever the status above descends." },
   { name: '--act-row-offset', fallback: '0.36em', description: 'Vertical clearance above and below the symbol for the corner scripts.' },
   { name: '--act-stroke', fallback: 'max(1px, 0.065em)', description: 'Stroke thickness for angles, roofs, overlines and bars.' },
+  { name: '--act-angle-tail', fallback: '0.26em', description: "How far the angle's right stroke hangs below the enclosed baseline, in the angle's own (script) font size. The rules that draw the stroke and the element both read it, so the drawn foot and the tuck of a number under it cannot part." },
   { name: '--act-xh', fallback: '1ex', description: 'x-height of the host face. Measured from the font actually used unless you set it; the angle rule, roofs, tildes, bars and annuity dots hang off it.' },
   { name: '--act-cap', fallback: '0.72em', description: 'Cap height of the host face, measured the same way and overridable the same way: bars and roofs over a capital ride it.' },
   { name: '--act-asc', fallback: '0.73em', description: 'Ascender ink height (k, d, b), measured the same way: a rule over an ascender clears it instead of cutting through it.' },
   { name: '--act-twolet-kern', fallback: '-0.07em', description: 'Kerning between the letters of a two-letter symbol.' },
+  { name: '--act-life-script-font', fallback: '"Act Life Script", "Latin Modern Math", …', description: 'Font stack for the life-table script letters, led by the bundled three-glyph WOFF2 subset so they draw on a machine with no math face; set the whole value on a symbol to choose your own.' },
 ];
 
 export const shadowParts = [
