@@ -1,9 +1,11 @@
 # PDF comparison pipeline
 
 The scripts that produce `test/visual/screenshots/pdf-deltas.png` and every number in
-[`refs/render-deltas.md`](../../refs/render-deltas.md). They are not part of the package and never
-run in CI: they need `mutool`, `pdftoppm`, Pillow, numpy and Playwright, none of which are
-dependencies here.
+[`refs/render-deltas.md`](../../refs/render-deltas.md). They are not part of the package and are not
+part of `npm test`: they need `mutool`, `pdftoppm`, Pillow, numpy and Playwright, none of which are
+dependencies here. The one script that does run in CI is `override-angle-tail.mjs`, in its own
+opt-in workflow (`.github/workflows/angle-tail-tie.yml`), because the page-side check it makes needs
+a browser and nothing else.
 
 ```bash
 export PDF_DELTAS_DIR=/tmp/pdf-deltas        # anywhere writable; holds the caches and outputs
@@ -148,6 +150,11 @@ move by the same number of pixels. Run it after touching the tail, the tuck or t
 npm run build && python3 -m http.server 5599 --bind 127.0.0.1 &
 node tools/pdf-deltas/override-angle-tail.mjs   # DELTAS_URL moves the harness off :5599
 ```
+
+`.github/workflows/angle-tail-tie.yml` runs this probe on every push to `main` and every pull request
+against it, against the freshly built `dist`, with Playwright pinned to 1.65.2 and kept out of
+`package.json`. It is a workflow of its own rather than a job in `ci.yml`, so disabling it in the
+Actions tab is all it takes to opt out; `workflow_dispatch` runs it by hand.
 
 It reads the baseline tail from the page rather than assuming the stylesheet's default, so retuning
 `--act-angle-tail` leaves the prediction correct. At a 200 px em (a 136 px script em, a 102 px index

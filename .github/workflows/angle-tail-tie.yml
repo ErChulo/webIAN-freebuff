@@ -1,0 +1,79 @@
+name: Angle tail tie
+
+# Opt-in: this is its own workflow, not a job in CI, so it can be disabled or
+# deleted from the Actions tab without touching the test job, and it can also
+# be run by hand. It exists because the tie between the angle's drawn stroke
+# and the tuck under a lower index cannot be checked without a browser: the
+# arithmetic is under `npm test` (test/lower-tuck.test.js), this checks the
+# page, against the dist the demo and the package ship.
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: angle-tail-tie-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tie:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build library bundles
+        run: npm run build
+
+      # Playwright stays out of package.json: the probe is the only thing that
+      # needs it, and the version is pinned to the one the probe was written and
+      # measured against.
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.65.2-${{ runner.os }}
+
+      - name: Install Playwright
+        run: |
+          npm install --no-save --no-package-lock playwright@1.65.2
+          npx playwright install --with-deps chromium
+
+      - name: Serve the harness
+        run: |
+          python3 -m http.server 5599 --bind 127.0.0.1 >"$RUNNER_TEMP/harness.log" 2>&1 &
+          echo $! >"$RUNNER_TEMP/harness.pid"
+          for attempt in $(seq 1 30); do
+            if curl -fsS -o /dev/null http://127.0.0.1:5599/test/visual/harness.html; then
+              echo "harness answering on 127.0.0.1:5599"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "::error::the harness never answered on 127.0.0.1:5599"
+          cat "$RUNNER_TEMP/harness.log"
+          exit 1
+
+      - name: Measure the angle-tail tie
+        run: node tools/pdf-deltas/override-angle-tail.mjs
+
+      - name: Stop the harness
+        if: always()
+        run: kill "$(cat "$RUNNER_TEMP/harness.pid")" 2>/dev/null || true
