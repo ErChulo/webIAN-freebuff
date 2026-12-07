@@ -166,10 +166,16 @@ test('precedence: an index over an actuarial angle clears the top rule', () => {
   const over = css.match(/\.preced-wrap:has\(\.angl\) > \.preced-num:first-child\s*\{([^}]*)\}/);
   assert.ok(over, 'index-over-angle rule missing');
   assert.match(over[1], /bottom:\s*calc\(100% \+ 0\.28em\)/);
-  const onIt = css.match(/\.preced-wrap:has\(> \.angl\) > \.preced-num:first-child\s*\{([^}]*)\}/);
-  assert.ok(onIt, 'index sitting on the angle rule missing');
-  assert.match(onIt[1], /bottom:\s*calc\(100% \+ 0\.229em\)/,
-    'over the angle itself the index lifts off the bracket box, not the text ascent');
+  // The nested angle and the angle that is the wrap's own child lay out the
+  // same box (0.68em tall, top 0.45em above the baseline), so one tuck serves
+  // both. A second rule for the direct child carried 0.229em and read 0.02em
+  // low on \pureendowxn, which was a stale derivation, not a second geometry.
+  assert.equal(/bottom:\s*calc\(100% \+ 0\.229em\)/.test(css), false,
+    'the stale direct-child tuck is back');
+  assert.equal(
+    /\.preced-wrap:has\(> \.angl\) > \.preced-num:first-child/.test(css), false,
+    'a rule of its own for the direct angle splits one geometry into two numbers'
+  );
 });
 
 test('precedence: the stacked number is tucked toward the status letter', () => {

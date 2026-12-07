@@ -126,13 +126,15 @@ a second letter and the frequency as part of the status:
 Measured, the index loses about 0.155 em of ink height against the typeset's, so a display whose
 tallest ink is the index drops with it if the old tuck is kept: at 0.75 with the script-size tuck the
 six index rows read −0.10 to −0.15 em and crowded the angle in the pure-endowment rows. The tuck is
-re-derived for the smaller digit — 0.01 em below the wrap top, against 0.19 em at script size, 0.28 em
-of lift when the status itself carries the angle, and 0.229 em when the number sits on the angle
-itself. Each of those is measured: the six original rows, `\actsymb{A}{x:\nthtop{1}{\angln}}` for the
-nested-angle case (the manual's own display, and the only row that reaches that rule), and
-`\pureendowxn` for the one on the angle. With those, the seven rows come back inside 0.03 em of the
-typeset (`\term` −0.02, `\termxn` −0.01, `\nthtop` −0.01, `\nthtopangle` 0.00, `\group` −0.02,
-`\pureendow` −0.02, `\pureendowxn` −0.02 in Δtop; Δbottom −0.01 to −0.04) and leave the over-0.05
+re-derived for the smaller digit — 0.01 em below the wrap top, against 0.19 em at script size, and
+0.28 em of lift when the wrap holds the angle. That lift is one number for both shapes: measured at a
+200 px em, `\actsymb{A}{x:\nthtop{1}{\angln}}` (the angle nested in the status span) and
+`\pureendowxn` (the angle as the wrap's own child) lay out the same box — 0.68 em tall, its top
+0.45 em above the baseline, the angle at 0.34 to −0.15 em — so the second constant the direct child
+used to carry (0.229 em) was not a second geometry, just 0.02 em low on `\pureendowxn`, and it is
+gone. With those, the seven rows come back inside 0.03 em of the typeset (`\term` −0.02,
+`\termxn` −0.01, `\nthtop` −0.01, `\nthtopangle` 0.00, `\group` −0.02,
+`\pureendow` +0.01, `\pureendowxn` 0.00 in Δtop; Δbottom −0.01 to −0.04) and leave the over-0.05
 table, with `\DA` — whose status carries the index — leaving with them: the mark is smaller than the
 PDF's, its place is the PDF's.
 
@@ -168,8 +170,8 @@ the calligraphic letters come from whichever math face the platform ships.
 | `\paidup` | `\paidup[k]{\Ax*{x}}` | +0.80 | +0.83 | +0.04 | −0.10 |
 | `\term` | `\Ax{\term{x}{n}}` | +0.89 | +0.88 | −0.02 | −0.01 |
 | `\termxn` | `\Ax{\termxn}` | +0.89 | +0.88 | −0.01 | −0.02 |
-| `\pureendow` | `\Ax{\pureendow{x}{n}}` | +1.01 | +0.99 | −0.02 | −0.01 |
-| `\pureendowxn` | `\Ax{\pureendowxn}` | +1.02 | +0.99 | −0.02 | −0.02 |
+| `\pureendow` | `\Ax{\pureendow{x}{n}}` | +1.01 | +1.02 | +0.01 | −0.01 |
+| `\pureendowxn` | `\Ax{\pureendowxn}` | +1.02 | +1.02 | 0.00 | −0.02 |
 | `\endow` | `\ax**{\endow{x}{n}}` | +0.65 | +0.71 | +0.06 | −0.01 |
 | `\endowxn` | `\ax**{\endowxn}` | +0.66 | +0.71 | +0.06 | −0.02 |
 | `\joint` | `\Ax*{\joint{xy}z}` | +0.83 | +0.83 | +0.01 | −0.05 |

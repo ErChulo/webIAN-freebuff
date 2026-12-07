@@ -342,15 +342,17 @@ export const css = `
      \\group. */
   .preced-wrap > .preced-num:first-child { bottom: calc(100% - 0.01em); }
   .preced-wrap > .preced-num:last-child { top: 100%; }
-  /* A number over a status that itself carries the angle (\\nthtop{1}{\\angln},
-     the manual's x:\\nthtop{1}{\\angln}): the wrap's top is the status line box,
-     a bracket higher than the text ascent, so the tuck becomes a lift. 0.28em
-     puts the number within 0.001em of the manual's top. */
+  /* A number over a status that carries the angle: the wrap's top is the
+     angle's box, a bracket higher than the text ascent, so the tuck becomes a
+     lift. It does not matter whether the angle is the wrap's own child
+     (\\pureendowxn) or nested in the status span (\\nthtop{1}{\\angln}, the
+     manual's x:\\nthtop{1}{\\angln}): measured at a 200px em the two lay out the
+     same box - 0.68em tall, top 0.45em above the baseline, the angle at 0.34 to
+     -0.15em - so one constant serves both. 0.28em puts the number within
+     0.001em of the manual's top on each; the direct-child case used to carry a
+     constant of its own (0.229em) that read 0.02em low, a stale derivation
+     rather than a different geometry. */
   .preced-wrap:has(.angl) > .preced-num:first-child { bottom: calc(100% + 0.28em); }
-  /* When the number sits on the angle itself the wrap's top is the angle's
-     box, a bracket clearance taller than the text ascent: 0.054em of extra
-     lift at the old size became 0.229em at 0.75 (measured on \\pureendowxn). */
-  .preced-wrap:has(> .angl) > .preced-num:first-child { bottom: calc(100% + 0.229em); }
 
   /* Top accents (continuous bar, paid-up tilde, ring). Each glyph has its own
      ink height, so each one is offset to land just above the cap line. */
