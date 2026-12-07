@@ -13,6 +13,17 @@ python3 -m http.server 5599 --bind 127.0.0.1   # from the repository root
 The dotted rules in the screenshots are zero-height inline blocks, which sit exactly on the
 text baseline: every symbol in a row has to share one.
 
+`no-math-font.html` is the case for systems without a math face: it declares every family the
+script stack names with a `local()` that does not exist, so ℓ, ℒ and 𝒟 can only come from the
+subset bundled with the package. Its button (or an inline `--act-life-script-font` set to a missing
+family) switches the subset off, which is how the two states are compared: a system fallback may
+still supply a glyph for some of them, but it cannot supply the subset's shapes.
+
+```bash
+npm run build && python3 -m http.server 5599 --bind 127.0.0.1 &
+# then open http://127.0.0.1:5599/test/visual/no-math-font.html
+```
+
 `screenshots/` holds the sheets captured in Chromium 159 and WebKit 27.2 next to the same notation
 typeset by the CTAN `actuarialsymbol` and `actuarialangle` packages, so a reader can check a
 rendering against the manual rather than against a description of it.

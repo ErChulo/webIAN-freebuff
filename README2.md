@@ -352,8 +352,8 @@ All standard shortcuts accept `[ll][ul]{lr}[ur]`.
 
 | LaTeX Macro | Star Variants | Description |
 | :--- | :--- | :--- |
-| `\lx`, `\Lx` | — | Life table survivorship functions: ℓ (script ell, U+2113) and the calligraphic L (U+2112). |
-| `\dx`, `\Dx` | — | Life table decrement d and the calligraphic commutation D (U+1D49F). |
+| `\lx`, `\Lx` | — | Life table survivorship functions: ℓ (script ell, U+2113) and the calligraphic L (U+2112). Both come from a WOFF2 subset bundled with the package, so they render where no math face is installed. |
+| `\dx`, `\Dx` | — | Life table decrement d and the calligraphic commutation D (U+1D49F), drawn from the same bundled subset. |
 | `\px`, `\qx` | — | Survival probability `p` and mortality probability `q`. |
 | `\Ax` | `\Ax*` (`Ā`) | Life insurance present value (`*` = continuous). |
 | `\Ex` | `\Ex*` (`Ē`) | Pure endowment factor (`*` = continuous). |
@@ -413,6 +413,7 @@ All components inherit `font-family`, `font-size`, and `color` from their surrou
 | `--act-cap` | `0.72em` | Cap height of the host face, measured the same way and overridable the same way, for bars and roofs over a capital. |
 | `--act-asc` | `0.73em` | Ascender height of the host face (`k`, `d`, `b`), measured the same way: an angle, roof or overline over an ascender clears its ink instead of cutting through it. |
 | `--act-twolet-kern` | `-0.07em` | Horizontal kerning between letters inside `\twoletsymb` (e.g., `(IA)`). |
+| `--act-life-script-font` | `"Act Life Script", "Latin Modern Math", "STIX Two Math", …` | The font stack for the life-table script letters (ℓ, ℒ, 𝒟). Its first entry is the bundled WOFF2 subset, a three-glyph subset of Latin Modern Math (U+2113, U+2112, U+1D49F) that lets them render with no math face installed; the subset is renamed per the GUST Font License and carries the upstream copyright notice in its name table. Set the whole value on a symbol to choose your own face. |
 
 Corner scripts sit inside the symbol's own box, so a symbol is taller than a line of text: with
 the default clearance the box is about `1.85em`, against roughly `1.38em` for a plain text line,

@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
+import { renderTex } from '../src/parser.js';
+
 // src/styles.js constructs a CSSStyleSheet, which node does not provide, so
 // these tests read the stylesheet as text.
 const css = readFileSync(new URL('../src/styles.js', import.meta.url), 'utf8');
@@ -298,6 +300,43 @@ test('ink heights: the measured values stay overridable, so the fallback sits at
   assert.match(css, /var\(--act-xh, 1ex\)/);
   assert.match(css, /var\(--act-cap, 0\.72em\)/);
   assert.match(css, /var\(--act-asc, 0\.73em\)/);
+});
+
+test('life script: the bundled subset leads the stack, behind a range that fits it', () => {
+  const source = readFileSync(new URL('../src/styles.js', import.meta.url), 'utf8');
+  assert.ok(source.includes('font-family: "Act Life Script";'),
+    'the subset face is not declared');
+  assert.ok(source.includes("src: url(${lifeScriptFont}) format(\"woff2\");"),
+    'the subset face must carry the bundled data URI');
+  assert.ok(source.includes('unicode-range: U+2112-2113, U+1D49F;'),
+    'the subset must be ranged, so it can never stand in for another glyph');
+  const life = rule('.life-script');
+  assert.ok(life, '.life-script rule missing');
+  assert.match(life, /font-family:\s*var\(--act-life-script-font,\s*\n?\s*"Act Life Script",/,
+    'the subset has to be the first family, or a missing math face wins');
+  assert.match(life, /"Latin Modern Math"/, 'the faces the manual was measured against must stay behind it');
+});
+
+test('life script: the bundled face is a WOFF2 of a size that fits a bundle', async () => {
+  const { lifeScriptFont } = await import('../src/life-script-font.js');
+  assert.match(lifeScriptFont, /^data:font\/woff2;base64,[A-Za-z0-9+/=]+$/);
+  const bytes = Buffer.from(lifeScriptFont.slice(lifeScriptFont.indexOf(',') + 1), 'base64');
+  assert.equal(bytes.subarray(0, 4).toString('latin1'), 'wOF2', 'the data URI is not a WOFF2 file');
+  assert.ok(bytes.length > 1000 && bytes.length < 8000, `unexpected subset size: ${bytes.length} bytes`);
+});
+
+// The range has to cover what the parser emits, or the face is bundled for
+// glyphs nothing asks for.
+test('life script: the declared range is the one the parser emits', () => {
+  const declared = new Set([0x2112, 0x2113, 0x1d49f]);
+  for (const [tag, expected] of [['\\lx{x}', 0x2113], ['\\Lx{x}', 0x2112], ['\\Dx{x}', 0x1d49f]]) {
+    const html = renderTex(tag);
+    const glyph = html.match(/life-script" part="principal"><span class="accent-wrap">([^<]+)</);
+    assert.ok(glyph, `${tag} did not render a script principal`);
+    const code = glyph[1].codePointAt(0);
+    assert.equal(code, expected, `${tag} renders U+${code.toString(16)}`);
+    assert.ok(declared.has(code), `${tag} renders outside the subset's range`);
+  }
 });
 
 test('README2: the styling table documents every custom property the stylesheet uses', () => {

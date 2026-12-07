@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>actuarial-symbols · no math faces installed</title>
+<style>
+  /* Every family the .life-script stack can reach is declared here with a
+     local() that does not exist, so none of the named faces is available and
+     ℓ, ℒ and 𝒟 can only come from the subset bundled with the package. A
+     system last-resort fallback can still supply a glyph for some of the three,
+     so the case is measured by comparing the same characters with the subset in
+     place and switched off: a fallback can supply something, but it cannot
+     supply the subset's shapes. */
+  @font-face { font-family: "Latin Modern Math"; src: local("__absent__"); }
+  @font-face { font-family: "STIX Two Math"; src: local("__absent__"); }
+  @font-face { font-family: "Cambria Math"; src: local("__absent__"); }
+  @font-face { font-family: "DejaVu Math TeX Gyre"; src: local("__absent__"); }
+  @font-face { font-family: "Noto Sans Symbols 2"; src: local("__absent__"); }
+  @font-face { font-family: "DejaVu Sans"; src: local("__absent__"); }
+
+  body {
+    margin: 0;
+    padding: 24px 28px 64px;
+    background: #fff;
+    color: #111;
+    font: 16px/1.5 system-ui, sans-serif;
+  }
+  h2 {
+    font: 600 13px/1.4 system-ui, sans-serif;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: #555;
+    margin: 24px 0 8px;
+  }
+  .rack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem;
+    align-items: baseline;
+    font-size: 96px;
+  }
+  .case { white-space: nowrap; }
+  .case::after {
+    content: attr(data-tex);
+    display: block;
+    font: 12px/1.4 ui-monospace, monospace;
+    color: #888;
+  }
+  button { font: inherit; padding: .4em .8em; }
+  p { max-width: 62ch; color: #333; }
+</style>
+</head>
+<body>
+<h2>Math faces stripped · script letters from the bundled subset</h2>
+<div class="rack" id="rack">
+  <div class="case" data-tex="\lx{x}"><act-math>\lx{x}</act-math></div>
+  <div class="case" data-tex="\Lx{x}"><act-math>\Lx{x}</act-math></div>
+  <div class="case" data-tex="\Dx{x}"><act-math>\Dx{x}</act-math></div>
+</div>
+
+<p><button id="toggle" aria-pressed="true">Bundled subset on</button></p>
+
+<p>Every family the <code>.life-script</code> stack names is declared above with a missing
+<code>local()</code>, so without the subset these characters can only come from the system's
+last-resort fallback, which is a different shape where it exists at all.</p>
+
+<script type="module" src="../../dist/actuarial-symbols.esm.js"></script>
+<script>
+  const CHARS = ['\u2113', '\u2112', '\u{1D49F}'];
+  const root = document.documentElement;
+  const toggle = document.getElementById('toggle');
+  let subset = true;
+
+  function show() {
+    toggle.setAttribute('aria-pressed', String(subset));
+    toggle.textContent = subset ? 'Bundled subset on' : 'Bundled subset off';
+  }
+  toggle.addEventListener('click', () => {
+    subset = !subset;
+    if (subset) root.style.removeProperty('--act-life-script-font');
+    else root.style.setProperty('--act-life-script-font', '"__absent__"');
+    show();
+  });
+  show();
+
+  /* Scripted hook for a measurement: the characters are measured through the
+     family the rendered symbol actually resolves to, so the reading follows the
+     shadow stylesheet and not a copy of its stack. */
+  window.measureLifeScript = async () => {
+    await document.fonts.ready;
+    const span = document.querySelector('act-math').shadowRoot.querySelector('.life-script');
+    const cs = getComputedStyle(span);
+    const ctx = document.createElement('canvas').getContext('2d');
+    ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    return {
+      subset,
+      family: cs.fontFamily,
+      glyphs: CHARS.map((ch) => {
+        const m = ctx.measureText(ch);
+        return {
+          ch,
+          width: m.width,
+          ascent: m.actualBoundingBoxAscent,
+          descent: m.actualBoundingBoxDescent,
+          left: m.actualBoundingBoxLeft,
+          right: m.actualBoundingBoxRight,
+        };
+      }),
+    };
+  };
+</script>
+</body>
+</html>

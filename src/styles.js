@@ -1,7 +1,19 @@
 /* The shadow stylesheet is only needed once a component runs in a browser: a
    bundle imported in plain Node (SSR, a build step, the dist import test) has
    no CSSStyleSheet and must still hand out renderTex() and the classes. */
+import { lifeScriptFont } from './life-script-font.js';
+
 export const css = `
+  /* The life-table script letters (\ell, \mathcal{L}, \mathcal{D}) come from a
+     bundled subset first, so they render on a machine with no math face at
+     all; the unicode-range keeps the face off every other glyph, so it can
+     never stand in for text. src/life-script-font.js records the source. */
+  @font-face {
+    font-family: "Act Life Script";
+    src: url(${lifeScriptFont}) format("woff2");
+    unicode-range: U+2112-2113, U+1D49F;
+  }
+
   :host {
     display: inline-flex;
     align-items: baseline;
@@ -512,8 +524,13 @@ export const css = `
     font-style: normal;
   }
   .life-script {
-    font-family: "Latin Modern Math", "STIX Two Math", "Cambria Math",
-      "DejaVu Math TeX Gyre", "Noto Sans Symbols 2", "DejaVu Sans", serif;
+    /* The bundled subset leads: it holds exactly U+2113, U+2112 and U+1D49F, so
+       a system without a math face still draws them, and its unicode-range
+       keeps it from standing in for anything else. The named faces behind it
+       are where the LaTeX shapes come from when they are installed. */
+    font-family: var(--act-life-script-font,
+      "Act Life Script", "Latin Modern Math", "STIX Two Math", "Cambria Math",
+      "DejaVu Math TeX Gyre", "Noto Sans Symbols 2", "DejaVu Sans", serif);
     font-style: normal;
   }
 `;
