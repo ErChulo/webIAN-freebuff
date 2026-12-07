@@ -134,3 +134,23 @@ not come back within tolerance, or if the tail is not the same for every case.
 How the two sides are made equal — the baseline rule, the neighbour ink that is painted out and the
 table rules that are dropped — is written up in
 [`refs/render-deltas.md`](../../refs/render-deltas.md).
+
+## The tail's override, measured
+
+The stylesheet states the angle's tail once, as `--act-angle-tail` on the symbol, and the element
+reads the same property to tuck a precedence number under an angle, so the drawn stroke and the tuck
+cannot part. `override-angle-tail.mjs` proves that in the browser instead of in the source: it puts
+the property in place before the symbol is created, then reads the stroke's used height from
+`getComputedStyle(.angl, '::after')` and the number's own box position, and fails when the two do not
+move by the same number of pixels. Run it after touching the tail, the tuck or the angle's box.
+
+```bash
+npm run build && python3 -m http.server 5599 --bind 127.0.0.1 &
+node tools/pdf-deltas/override-angle-tail.mjs   # DELTAS_URL moves the harness off :5599
+```
+
+At a 200 px em (a 136 px script em, a 102 px index em) it expects a page rule of `0.46em` to move the
+stroke and the tuck by 27.19 px each, an inline `0.66em` by 54.39, and a `40px` tail by 4.64. It also
+reports the two limits the measurement found: a value on `:root` does not reach the angle, because a
+declaration on the symbol beats an inherited one, and a change applied after the symbol rendered
+moves the stroke at once but the tuck only on the next render, when the element measures again.
