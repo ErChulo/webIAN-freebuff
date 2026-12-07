@@ -49,8 +49,8 @@ function measureInk(font, glyph, fontSize) {
    would move the layout away from the manual; the face only decides which of
    the two applies. \\nthbottom* is the manual's other half: it leaves one
    \\nthbottomskip so the numbers bottom-align, so a starred wrap keeps the one
-   tuck the stylesheet states and is never measured. The stylesheet keeps
-   0.70em until an element measures. */
+   tuck the stylesheet states and is never measured. Both tucks sit 0.15 em above
+   the manual's on the author's request, so an unmeasured page keeps 0.55em. */
 /* The values and the arithmetic are in lower-tuck.js, so the split, the starred
    skip and the angle's tail are tested without a DOM; this element measures and
    hands them over. */
@@ -129,7 +129,7 @@ function publishLowerTuck(root, fallbackText = '') {
       if (tuck != null) num.style.setProperty('--act-lower-tuck', `${tuck}em`);
     }
   } catch {
-    /* no canvas or no CSSOM: the rule keeps its 0.70em */
+    /* no canvas or no CSSOM: the rule keeps its 0.55em */
   }
 }
 
