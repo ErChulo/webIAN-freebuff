@@ -149,8 +149,10 @@ npm run build && python3 -m http.server 5599 --bind 127.0.0.1 &
 node tools/pdf-deltas/override-angle-tail.mjs   # DELTAS_URL moves the harness off :5599
 ```
 
-At a 200 px em (a 136 px script em, a 102 px index em) it expects a page rule of `0.46em` to move the
-stroke and the tuck by 27.19 px each, an inline `0.66em` by 54.39, and a `40px` tail by 4.64. It also
-reports the two limits the measurement found: a value on `:root` does not reach the angle, because a
+It reads the baseline tail from the page rather than assuming the stylesheet's default, so retuning
+`--act-angle-tail` leaves the prediction correct. At a 200 px em (a 136 px script em, a 102 px index
+em) with the default of 0.26 em, a page rule of `0.46em` moves the stroke and the tuck by 27.19 px
+each, an inline `0.66em` by 54.39, and a `40px` tail by 4.64 — always the new tail minus the page's
+baseline, in px. It also reports the two limits the measurement found: a value on `:root` does not reach the angle, because a
 declaration on the symbol beats an inherited one, and a change applied after the symbol rendered
 moves the stroke at once but the tuck only on the next render, when the element measures again.

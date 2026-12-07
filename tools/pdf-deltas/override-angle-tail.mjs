@@ -153,9 +153,21 @@ function check(name, got, want) {
   );
 }
 
+// The baseline is the tail the page reports for the symbol, not a copy of the
+// stylesheet's default: retuning --act-angle-tail must not leave this probe
+// predicting from a number that no longer applies.
+const inPx = (r) =>
+  r.tail.endsWith('px') ? parseFloat(r.tail) : parseFloat(r.tail) * r.scriptPx;
+const baseTailPx = inPx(base);
+if (!Number.isFinite(baseTailPx) || !Number.isFinite(base.scriptPx)) {
+  console.log(`FAIL  the symbol reports no usable --act-angle-tail (${JSON.stringify(base.tail)})`);
+  await browser.close();
+  process.exit(1);
+}
+console.log(`base  tail ${base.tail} = ${f(baseTailPx)} px at a ${f(base.scriptPx)} px script em`);
+
 for (const r of emRoutes) {
-  const tailPx = r.tail.endsWith('px') ? parseFloat(r.tail) : parseFloat(r.tail) * r.scriptPx;
-  const want = tailPx - 0.26 * base.scriptPx;
+  const want = inPx(r) - baseTailPx;
   const stroke = r.strokeH - base.strokeH;
   const index = moved(base, r);
   check(`${r.key} stroke`, stroke, want);
