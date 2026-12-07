@@ -439,7 +439,10 @@ function styling() {
         status and <code>0.70em</code> below one with a descender; these two properties carry
         <code>0.17em</code> and <code>0.55em</code>, 0.15em higher, because at display sizes the
         number read too far from the letter it marks. The starred and level tuck, <code>0.41em</code>,
-        takes the same step so a row of indices stays level.
+        takes the same step so a row of indices stays level. The starred form keeps that tuck
+        anywhere, because the parser marks it with a class; a plain run is found with
+        <code>:has()</code>, so in a browser without it the run falls back to the per-status tuck
+        and its numbers stagger as the manual's do.
       </p>
 
       ${codeBlock(':root {\n  --act-script-scale: 0.72;\n  --act-row-offset: 0.4em;\n}')}
