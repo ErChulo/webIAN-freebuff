@@ -178,11 +178,17 @@ node tools/pdf-deltas/life-script-subset.mjs    # DELTAS_URL moves the page off 
 ```
 
 In the subset ℓ, ℒ and 𝒟 advance 417, 770 and 871 units at 1000 upem, so at the page's 96 px em they
-measure 40.03, 73.92 and 83.62 px — three distinct shapes. The probe fails if the subset does not
-lead the `.life-script` stack, if the browser does not have a face for one of the three, if two of
-them share a width and bearings, or if any measured advance is more than 0.6 px from the face's.
-The page's button points `--act-life-script-font` at `monospace` for a control reading (45.98, 79.97
-and 77.00 px), which must differ from the subset's.
+measure 40.03, 73.92 and 83.62 px — three distinct shapes, and a Range over the rendered glyphs
+reads 40.05, 73.92 and 83.63. The probe fails if the subset does not lead the `.life-script` stack,
+if the page renders the wrong character, if two of them share a width and height, if any measured
+advance is more than 0.6 px from the face's, or if the control state measures the same. The page's
+button points `--act-life-script-font` at `monospace` for that control (45.98, 79.97 and 77.00 px).
+
+The glyphs have to be read with a Range inside the shadow tree; a canvas cannot see this face at
+all. `@font-face` inside a shadow root is scoped to that tree, so "Act Life Script" never appears in
+`document.fonts` — measured: the document's font set lists only the page's own declarations, and a
+canvas asked for the family at 96 px returns the fallback's 45.98 px while the element renders
+40.05 px. An earlier version measured with a canvas and passed for that reason.
 
 Hiding the math faces was the first design, and it does not work: an `@font-face` with an
 unresolvable `local()` does not shadow an installed family of the same name. With every family on

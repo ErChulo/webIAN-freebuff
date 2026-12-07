@@ -1,9 +1,12 @@
 // Does the bundled subset — not the host's fallback — draw ℓ, ℒ and 𝒟?
 //
-// The check is the subset's own advance widths. In the bundled face ℓ, ℒ and 𝒟
-// advance 417, 770 and 871 units at 1000 upem, so at a 96 px em they measure
-// 40.03, 73.92 and 83.62 px; no fallback is going to match all three. That is
-// what makes the check independent of the fonts the runner happens to have.
+// The check is the subset's own advance widths, read off the glyphs as the page
+// renders them (a Range inside the shadow tree: the @font-face lives in the
+// shadow stylesheet, so document.fonts does not list it and a canvas measures a
+// fallback instead). In the bundled face ℓ, ℒ and 𝒟 advance 417, 770 and 871
+// units at 1000 upem, so at a 96 px em they measure 40.03, 73.92 and 83.62 px;
+// no fallback is going to match all three. That is what makes the check
+// independent of the fonts the runner happens to have.
 //
 // Hiding the named math faces was tried first and does not work: an @font-face
 // with an unresolvable local() does not shadow an installed family of the same
@@ -49,8 +52,7 @@ const TOLERANCE = 0.6;
 const problems = [];
 const fail = (message) => problems.push(message);
 const round = (n) => Number(n.toFixed(2));
-const shape = (g) =>
-  [g.width, g.ascent, g.descent, g.left, g.right].map(round).join('/');
+const shape = (g) => `${round(g.width)}x${round(g.height)}`;
 
 const browser = await chromium.launch();
 const page = await browser.newPage({
@@ -61,11 +63,6 @@ await page.goto(PAGE);
 await page.waitForFunction(() => customElements.get('act-math'));
 await page.evaluate(() => document.fonts.ready);
 
-const loaded = await page.evaluate(
-  ([subset, chars]) =>
-    chars.map(([ch]) => document.fonts.check(`96px "${subset}"`, ch)),
-  [SUBSET, CHARS]
-);
 
 const on = await page.evaluate(() => window.measureLifeScript());
 await page.click('#toggle');
@@ -76,7 +73,7 @@ console.log(`subset on  family: ${on.family.replace(/\s+/g, ' ')}`);
 console.log(`subset off family: ${off.family.replace(/\s+/g, ' ')}`);
 console.log(`font size: ${on.fontSize} / ${off.fontSize}`);
 console.log(
-  'glyph       subset on (w/asc/desc/l/r)     expected w   control (w)    state'
+  'glyph       subset on (w x h)              expected w   control (w x h)  state'
 );
 
 if (!on.family.replace(/"/g, '').trim().startsWith(SUBSET)) {
@@ -92,7 +89,7 @@ CHARS.forEach(([, name, em], index) => {
   const withSubset = shape(a);
   const other = shape(b);
   const expected = (em * parseFloat(on.fontSize)).toFixed(2);
-  if (!loaded[index]) fail(`${name}: the browser does not have the subset face for it`);
+  if (a.ch !== CHARS[index][0]) fail(`${name}: the page rendered ${JSON.stringify(a.ch)} instead`);
   if (Math.abs(a.width - em * parseFloat(on.fontSize)) > TOLERANCE) {
     fail(`${name}: ${round(a.width)} px wide, but the bundled advance is ${expected} px — the subset is not drawing it`);
   }
@@ -102,8 +99,7 @@ CHARS.forEach(([, name, em], index) => {
   if (seen.has(withSubset)) fail(`${name} and ${seen.get(withSubset)} share a shape (${withSubset}) — one .notdef, not two glyphs`);
   seen.set(withSubset, name);
   console.log(
-    `${name.padEnd(10)}  ${withSubset.padEnd(30)}  ${expected.padEnd(11)}  ${other.padEnd(14)}  ${withSubset === other ? 'FAIL' : 'subset'}` +
-      (loaded[index] ? '' : ' (face missing)')
+    `${name.padEnd(10)}  ${withSubset.padEnd(30)}  ${expected.padEnd(11)}  ${other.padEnd(14)}  ${withSubset === other ? 'FAIL' : 'subset'}`
   );
 });
 

@@ -69,13 +69,9 @@ advance cannot pass for the subset's.</p>
 
 <script type="module" src="../../dist/actuarial-symbols.esm.js"></script>
 <script>
-  const CHARS = ['\u2113', '\u2112', '\u{1D49F}'];
   const root = document.documentElement;
   const toggle = document.getElementById('toggle');
   let subset = true;
-
-  const scriptSpan = () =>
-    document.querySelector('act-math').shadowRoot.querySelector('.life-script');
 
   /* The control state is monospace: a generic family every system has, and one
      whose glyphs cannot pass for the subset's (a fixed advance cannot equal
@@ -100,31 +96,35 @@ advance cannot pass for the subset's.</p>
   /* Scripted hook for a measurement: the characters are measured through the
      family the rendered symbol actually resolves to, so the reading follows the
      shadow stylesheet and not a copy of its stack. */
+  /* The glyphs are measured as rendered, inside the shadow tree, with a Range.
+     A canvas cannot do it: @font-face inside a shadow root is scoped to that
+     tree, so "Act Life Script" is not in document.fonts and a document-level
+     canvas silently measures a fallback instead (measured: 45.98 px for ℓ at
+     96 px, against the 40.05 px the element actually renders). */
   window.measureLifeScript = async () => {
-    const span = scriptSpan();
-    const cs = getComputedStyle(span);
-    // Ask for the face explicitly: a canvas measures whatever is ready at that
-    // moment, and a load that has not finished would read the fallback while
-    // the page around it already had the subset.
-    await document.fonts.load(`${cs.fontSize} "Act Life Script"`, CHARS.join(''));
-    await document.fonts.ready;
-    const ctx = document.createElement('canvas').getContext('2d');
-    ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    await new Promise((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const glyphs = [...document.querySelectorAll('#rack .case')].map((cell) => {
+      const principal = cell
+        .querySelector('act-math')
+        .shadowRoot.querySelector('.principal');
+      const range = document.createRange();
+      range.selectNodeContents(principal);
+      const box = range.getBoundingClientRect();
+      const cs = getComputedStyle(principal);
+      return {
+        ch: principal.textContent,
+        width: box.width,
+        height: box.height,
+        fontSize: cs.fontSize,
+        family: cs.fontFamily,
+      };
+    });
     return {
       subset,
-      family: cs.fontFamily,
-      fontSize: cs.fontSize,
-      glyphs: CHARS.map((ch) => {
-        const m = ctx.measureText(ch);
-        return {
-          ch,
-          width: m.width,
-          ascent: m.actualBoundingBoxAscent,
-          descent: m.actualBoundingBoxDescent,
-          left: m.actualBoundingBoxLeft,
-          right: m.actualBoundingBoxRight,
-        };
-      }),
+      family: glyphs[0] ? glyphs[0].family : '',
+      fontSize: glyphs[0] ? glyphs[0].fontSize : '',
+      glyphs,
     };
   };
 </script>
