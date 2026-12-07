@@ -4,10 +4,10 @@ name: Browser probes
 # deleted from the Actions tab without touching the test job, and it can also
 # be run by hand. It exists because the tie between the angle's drawn stroke
 # and the tuck under a lower index cannot be checked without a browser, and
-# neither can the cascade that lets an author's --act-lower-tuck stand: the
-# arithmetic and the source are under `npm test` (test/lower-tuck.test.js),
-# these two probes check the page, against the dist the demo and the package
-# ship.
+# neither can the cascade that lets an author's --act-lower-tuck stand, nor the
+# fallback a browser without :has() gets: the arithmetic and the source are
+# under `npm test` (test/lower-tuck.test.js), these three probes check the page,
+# against the dist the demo and the package ship.
 
 on:
   push:
@@ -80,6 +80,13 @@ jobs:
       # set on the symbol or on :root alone instead of writing over it.
       - name: Measure the lower-tuck override
         run: node tools/pdf-deltas/override-lower-tuck.mjs
+
+      # The docs promise that a plain run falls back to the per-status stagger
+      # where :has() is missing while the starred form stays level. The probe
+      # deletes the run rule from the sheet an engine without :has() would drop
+      # and measures both halves.
+      - name: Measure the no-:has() fallback
+        run: node tools/pdf-deltas/no-has-fallback.mjs
 
       - name: Stop the harness
         if: always()

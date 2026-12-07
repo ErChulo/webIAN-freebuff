@@ -4,9 +4,9 @@ The scripts that produce `test/visual/screenshots/pdf-deltas.png` and every numb
 [`refs/render-deltas.md`](../../refs/render-deltas.md). They are not part of the package and are not
 part of `npm test`: they need `mutool`, `pdftoppm`, Pillow, numpy and Playwright, none of which are
 dependencies here. Two of these scripts do run in CI, each in its own opt-in workflow, because the
-page-side checks they make need a browser and nothing else: `override-angle-tail.mjs` and
-`override-lower-tuck.mjs` in `.github/workflows/browser-probes.yml`, and `life-script-subset.mjs` in
-`.github/workflows/life-script-subset.yml`.
+page-side checks they make need a browser and nothing else: `override-angle-tail.mjs`,
+`override-lower-tuck.mjs` and `no-has-fallback.mjs` in `.github/workflows/browser-probes.yml`, and
+`life-script-subset.mjs` in `.github/workflows/life-script-subset.yml`.
 
 ```bash
 export PDF_DELTAS_DIR=/tmp/pdf-deltas        # anywhere writable; holds the caches and outputs
@@ -152,8 +152,8 @@ npm run build && python3 -m http.server 5599 --bind 127.0.0.1 &
 node tools/pdf-deltas/override-angle-tail.mjs   # DELTAS_URL moves the harness off :5599
 ```
 
-`.github/workflows/browser-probes.yml` runs both probes on every push to `main` and every pull request
-against it, against the freshly built `dist`, with Playwright pinned to 1.65.2 and kept out of
+`.github/workflows/browser-probes.yml` runs the three probes on every push to `main` and every pull
+request against it, against the freshly built `dist`, with Playwright pinned to 1.65.2 and kept out of
 `package.json`. They share one workflow because they need the same served harness and the same
 Playwright install; it is a workflow of its own rather than a job in `ci.yml`, so disabling it in the
 Actions tab is all it takes to opt out, and `workflow_dispatch` runs it by hand.
@@ -184,6 +184,30 @@ At a 200 px em the index's em is 102 px: `y` under a status measures 0.55 em, a 
 `0.30em` from either the symbol or `:root` leaves the element's write out and puts the number 30.59 px
 below the wrap, against the 30.6 px the property predicts. A rule cannot reach the wrap itself, which
 lives in the shadow tree, so the symbol and `:root` are the two hooks.
+
+## The fallback where `:has()` is missing, measured
+
+The starred tuck and the run are two rules on purpose: a selector list parses as one unit, so an
+engine without `:has()` drops every selector in the rule that contains it. The docs and README2 say
+the starred form therefore keeps its tuck there and a plain run falls back to the per-status stagger.
+`no-has-fallback.mjs` measures that instead of arguing it from the source. Chromium has `:has()` and
+cannot be asked to forget it, so the probe finds the run rule in the constructed sheet the element
+adopts, deletes it with `deleteRule` (the cascade an engine without `:has()` produces), and puts the
+same text back with `insertRule` at the same index, showing the run level again afterwards.
+
+```bash
+npm run build && python3 -m http.server 5599 --bind 127.0.0.1 &
+node tools/pdf-deltas/no-has-fallback.mjs   # DELTAS_URL moves the harness off :5599
+```
+
+The fixtures are the manual's p7 pair: `\actsymb{A}{\nthtop{3}{x}\nthbottom{1}{y}\nthbottom{2}{z}}`
+run and `\actsymb{A}{\nthbottom*{1}{y}\nthbottom*{2}{z}}` starred, at a 200 px em (a 102 px index
+em). With the rule in the sheet both numbers sit 41.81 px below their wrap — 0.41 em, level. Deleted,
+the element still measures each status: `y` 56.09 px (0.55 em) and `z` 17.33 px (0.17 em), so the two
+numbers' tops are 38.77 px apart, exactly the 0.38 em the descender adds — the manual's own stagger,
+not a row that reads level. The starred run is 41.81 px square either way, and its wraps carry no
+inline tuck at all, because the element never measures a starred wrap. Deleting the rule takes the
+sheet from 62 rules to 61; the probe restores it and the run is level again.
 
 ## The bundled script subset, measured
 
