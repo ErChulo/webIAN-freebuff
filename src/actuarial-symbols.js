@@ -51,8 +51,31 @@ const DESCENDER_FLOOR = 0.1;
    em lower than one under a bare n (measured on the local typeset, where the
    number reads 1.03 em against the bare letter's 0.84). The canvas probe only
    sees the text, so the tail is added where it reaches past the letters' own
-   depth - an \\angl{y} is as deep as its y and gains nothing. */
-const ANGLE_TAIL = 0.26;
+   depth - an \\angl{y} is as deep as its y and gains nothing.
+
+   The length is stated once, in the stylesheet, as --act-angle-tail on the
+   .angl rule: that is what the stroke is drawn from, and this reads the same
+   property back, so the foot on the page and the tuck computed for the number
+   cannot drift apart. A page that retunes the tail moves both. */
+const ANGLE_TAIL_PROP = '--act-angle-tail';
+
+function angleTail(angle) {
+  try {
+    const cs = getComputedStyle(angle);
+    const raw = (cs.getPropertyValue(ANGLE_TAIL_PROP) || '').trim();
+    const match = /^(-?[\d.]+)(px|em)$/.exec(raw);
+    if (!match) return null;
+    const value = parseFloat(match[1]);
+    if (!Number.isFinite(value) || value <= 0) return null;
+    if (match[2] === 'em') return value;
+    // The tuck is computed in em of the angle's own font, so a px tail is
+    // converted against the box it is drawn in.
+    const size = parseFloat(cs.fontSize);
+    return Number.isFinite(size) && size > 0 ? value / size : null;
+  } catch {
+    return null;
+  }
+}
 
 function measureDescent(font, text, fontSize) {
   try {
@@ -84,9 +107,10 @@ function publishLowerTuck(root, fallbackText = '') {
       if (descent == null) continue;
       let tuck = descent > DESCENDER_FLOOR ? LOWER_TUCK_DESCENDING : LOWER_TUCK;
       const angle = status && status.querySelector('.angl');
-      if (angle) {
+      const tail = angle ? angleTail(angle) : null;
+      if (tail != null) {
         const numSize = parseFloat(getComputedStyle(num).fontSize);
-        const extra = ((ANGLE_TAIL - descent) * size) / numSize;
+        const extra = ((tail - descent) * size) / numSize;
         if (Number.isFinite(extra) && extra > 0) tuck += extra;
       }
       num.style.setProperty('--act-lower-tuck', `${tuck}em`);

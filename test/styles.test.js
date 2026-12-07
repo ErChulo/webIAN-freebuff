@@ -100,14 +100,14 @@ test('angle: the rule rides the x-height and the stroke runs past the baseline',
   const stroke = css.match(/\.angl::after\s*\{([^}]*)\}/);
   assert.ok(stroke, '.angl::after rule missing');
   assert.match(stroke[1], /width:\s*var\(--act-stroke\)/);
-  assert.match(stroke[1], /height:\s*calc\(100% \+ 0\.26em\)/,
-    'the tail is the package mathstrut\'s depth: 0.26em of the angle\'s own style em');
+  assert.match(stroke[1], /height:\s*calc\(100% \+ var\(--act-angle-tail\)\)/,
+    "the tail is the package mathstrut's depth, drawn from the one declaration of it");
   // one tail for every enclosure, because the package takes it from a mathstrut
   // rather than from the letter: no per-letter stroke may come back
   assert.equal(/\.angl\.cap::after/.test(css), false, 'a capital must not lengthen the stroke');
   const cap = css.match(/\.script \.angl\.cap\s*\{([^}]*)\}/);
   assert.ok(cap, 'scripted .angl.cap rule missing');
-  assert.match(cap[1], /top:\s*calc\(0\.33em \/ var\(--act-script-scale\) - 0\.26em\)/,
+  assert.match(cap[1], /top:\s*calc\(0\.33em \/ var\(--act-script-scale\) - var\(--act-angle-tail\)\)/,
     'a capital lowers the enclosed letter by the foot it used to gain, not by more stroke');
   assert.equal(/(?<!\.script )\.angl\.cap\s*\{[^}]*top:/.test(css), false,
     'an inline angle has no enclosed baseline of its own to lower');
@@ -119,8 +119,31 @@ test('angle: the rule rides the x-height and the stroke runs past the baseline',
     'an inline angle has no enclosed baseline of its own to lower');
   const ascStroke = css.match(/\.angl\.asc::after\s*\{([^}]*)\}/);
   assert.ok(ascStroke, 'ascender tail missing');
-  assert.match(ascStroke[1], /height:\s*calc\(100% \+ 0\.26em\)/,
+  assert.match(ascStroke[1], /height:\s*calc\(100% \+ var\(--act-angle-tail\)\)/,
     'the ascender tail must be the measured one, not a guess');
+});
+
+test('angle: the tail is stated once, and the element reads that same declaration', () => {
+  const element = readFileSync(new URL('../src/actuarial-symbols.js', import.meta.url), 'utf8');
+  const code = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.ok(/--act-angle-tail:\s*[\d.]+em/.test(code), 'the tail is not declared as --act-angle-tail');
+  assert.match(rule('.angl'), /--act-angle-tail:\s*0\.26em/,
+    'the declaration belongs on .angl, where the element can read it');
+  // One statement of the length: every rule that draws the tail or drops by it
+  // reads the property, so no second literal can drift from the drawn stroke.
+  assert.equal((code.match(/0\.26em/g) ?? []).length, 1,
+    'the tail is written twice; the copy that is not the declaration can drift');
+  // The element carries no copy of the number either: it reads the declared
+  // property, which is what makes the drawn foot and the tuck one value.
+  const elementCode = element.replace(/\/\*[\s\S]*?\*\//g, '');
+  const named = elementCode.match(/const\s+([A-Z_][A-Z0-9_]*)\s*=\s*'(--act-[a-z-]+)'/);
+  assert.ok(named, 'the element does not name the tail property');
+  assert.equal(named[2], code.match(/(--act-[a-z-]+):\s*0\.26em/)[1],
+    'the element reads a different property than the one the stylesheet declares');
+  assert.ok(elementCode.includes(`getPropertyValue(${named[1]})`),
+    'the element names the tail property but never reads it');
+  assert.equal(/0\.26\b/.test(elementCode), false,
+    'the element states the tail itself, so it can drift from the stylesheet');
 });
 
 test('roof: the legs start under the rule, so no corner pokes above it', () => {
@@ -240,6 +263,7 @@ test('custom properties: every documented variable exists with its documented de
     ['--act-xh', '1ex'],
     ['--act-cap', '0.72em'],
     ['--act-asc', '0.73em'],
+    ['--act-angle-tail', '0.26em'],
     ['--act-twolet-kern', '-0.07em'],
   ];
   for (const [name, value] of documented) {

@@ -93,8 +93,10 @@ equal em; the measured deltas and the defects they exposed are recorded in
   duration and produce `x:n`-style status text with a precedence number. The principal
   symbol belongs outside them (`\Ax{{\term{{x}}{{n}}}}`), exactly as the manual's showcase
   lines 801-806 write it; rendering them alone is correct TeX and shows no `A`.
-- The starred `\nthtop`/`\nthbottom` and the `\itop`-family starred forms differ from the
-  unstarred ones only in TeX's vertical skip (`\nthtopsep` vs `\nthtopskip`); the browser
-  derives the gap from the font, so both render alike.
+- `\nthtop*` differs from `\nthtop` only in TeX's vertical skip (`\nthtopsep` vs `\nthtopskip`):
+  the browser's top number already hangs from the wrap's own top edge, one constant for every
+  status, so the two render alike and the star needs no markup. `\nthbottom*` is the exception —
+  it bottom-aligns its numbers, so it carries the `aligned` class and one tuck of its own. The
+  `\itop`-family starred forms are skip-only too and render alike.
 - `\actsymb`'s third optional argument is the prefix symbol (`P`, `V`, `W`, `h`); the
   prefix is set outside the parenthesis as the manual does.

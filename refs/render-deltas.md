@@ -102,7 +102,9 @@ the 0.68 script scale — and the capital's difference in the drop, where `.angl
 the 0.15 em every status sits at. That puts the enclosed `K` 0.303 em below the principal's baseline
 against the package's 0.307, under the same stroke as every other enclosure, and the two feet the PDF
 shows (0.19 em under `\angl{n}`, 0.33 under `\angl{K}`) still come out: they are the same stroke
-hanging from two different baselines.
+hanging from two different baselines. That one length is stated once, as `--act-angle-tail` on the
+`.angl` rule: the rules that draw the stroke read the property and so does the element, which needs
+it to tuck a precedence number under an angle, so the drawn foot and the tuck cannot part.
 
 Measured, it moves the foot of the fourteen x-height angle rows 0.015 em up and leaves the capital's
 row where it was (top +0.061, bottom −0.004 em), so no top moves, nothing crosses the 0.05 em line,
@@ -325,6 +327,13 @@ this section, are now measured against the PDF and fixed.
   the same page starts with the same code line, so its row keys on the second one
   (`\nthbottom*{1}{y}\nthbottom*{2}{z}}`); the row under `\angl{n}` is a typeset witness, because the
   manual never hangs a lower index under anything but `y` and `z`.
+- **`\nthtop*`.** The star is a skip, not a placement: it leaves `\nthtopskip` (0.64 em, p33) instead
+  of `\nthtopsep`, so numbers stay level over a status that carries a horizontal rule. The browser's
+  top number already hangs from the wrap's own top edge — `bottom: calc(100% - 0.01em)`, one constant
+  for every status — and that edge is the status's real box top, rule and all, so the starred form
+  emits the plain markup and lands in the same place. Nothing is measured for either form, and the
+  0.28 em lift over an angle belongs to the wrap's box, not to the star. It has no row, and needs
+  none.
 
 ## Reproducing
 

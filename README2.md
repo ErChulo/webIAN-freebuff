@@ -325,6 +325,7 @@ All macros below can be used inside `<act-math>...</act-math>` or passed to `ren
 | `\group` | `\group{status}` | Alias for `\overanglebracket{status}`. |
 | `\joint` | `\joint{status}` | Draws a top overline bar over `status`. |
 | `\nthtop` | `\nthtop[len]{num}{status}` | Places `num` directly above `status`. |
+| `\nthtop*` | `\nthtop*[len]{num}{status}` | Places `num` directly above `status`. The starred form reserves a constant skip in TeX so numbers stay level over a status holding a horizontal rule; here the number already hangs from the wrap's own top edge, one constant for every status, so it renders exactly like the plain form. |
 | `\nthbottom` | `\nthbottom[len]{num}{status}` | Places `num` directly below `status`, each number a constant gap below its status's box, so a status with a descender carries its number lower. |
 | `\nthbottom*` | `\nthbottom*[len]{num}{status}` | Places `num` below `status` with one skip for every number, so stacked numbers bottom-align whatever the status above them descends. |
 | `\firsttop` | `\firsttop{status}` | Places `1` above `status`. |
@@ -404,6 +405,7 @@ All components inherit `font-family`, `font-size`, and `color` from their surrou
 | `--act-lower-tuck-aligned` | `0.56em` | How far a number under a status is tucked below the wrap in `\nthbottom*`, in the index's own font size. The starred form bottom-aligns its numbers whatever the status above descends, so this one constant serves every status; the manual's p7 starred display puts their ink at 0.965 em. |
 | `--act-row-offset` | `0.36em` | Vertical clearance kept above and below the symbol so the corner scripts never collide with surrounding lines. |
 | `--act-stroke` | `max(1px, 0.065em)` | Line thickness for actuarial angles, roofs, overlines, and continuous bars. |
+| `--act-angle-tail` | `0.26em` | How far the angle's right stroke hangs below the enclosed baseline, in the angle's own (script) font size. It is stated once, and both the stroke and the element read it: the element adds it to the tuck of a precedence number under an angle, so the drawn foot and the tuck cannot disagree. |
 | `--act-xh` | `1ex` | x-height of the host face. The element measures it from the font actually used unless you set it, so angle rules, roofs, tildes, bars and annuity dots clear the letters in any typeface. |
 | `--act-cap` | `0.72em` | Cap height of the host face, measured the same way and overridable the same way, for bars and roofs over a capital. |
 | `--act-asc` | `0.73em` | Ascender height of the host face (`k`, `d`, `b`), measured the same way: an angle, roof or overline over an ascender clears its ink instead of cutting through it. |

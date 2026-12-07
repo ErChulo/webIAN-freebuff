@@ -77,6 +77,18 @@ for (const { family, label, input, expected } of GOLDEN) {
   });
 }
 
+// The star on \nthtop is TeX's skip (\nthtopskip against \nthtopsep), reserving
+// room for a horizontal rule in the status, not a placement: the browser's
+// number already hangs from the wrap's own top edge, one constant for every
+// status, so the starred form emits the plain markup and needs no rule.
+test('precedence: \\nthtop* needs no markup or constant of its own', () => {
+  for (const body of ['{1}{x}', '[3]{2}{xy}', '{1}{\\angln}']) {
+    assert.equal(renderTex(`\\nthtop*${body}`), renderTex(`\\nthtop${body}`));
+  }
+  assert.equal(renderTex('\\nthtop*{1}{x}').includes('aligned'), false,
+    'the top index has no starred tuck to mark');
+});
+
 // \paidup*[k][h] puts the upper-left script on the prefix letter, above the
 // lower-left one: that corner stacks, so it takes the raised variant. The mark
 // belongs to the corner, so a script that stands alone is never lifted.

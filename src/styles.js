@@ -155,6 +155,11 @@ export const css = `
     position: relative;
     display: inline-block;
     line-height: 0;
+    /* The stroke's tail, stated once: the .angl::after rules draw it and the
+       element reads this same property to tuck a precedence number under an
+       angle, so the drawn foot and the tuck cannot drift apart. A page that
+       retunes it moves both. */
+    --act-angle-tail: 0.26em;
     /* The content's line box is zero-height, so the marker alone sets the box
        top; the height repeats the marker's offset so the box ends exactly on
        the enclosed baseline, which is where the right stroke has to start its
@@ -191,7 +196,7 @@ export const css = `
      \angl{K} or \anglk sits on the line it is set on, and only a scripted one
      has a baseline of its own to lower. */
   .script .angl.cap {
-    top: calc(0.33em / var(--act-script-scale) - 0.26em);
+    top: calc(0.33em / var(--act-script-scale) - var(--act-angle-tail));
   }
   .angl.cap::before {
     vertical-align: calc(var(--act-cap, 0.72em) + 0.12em + var(--act-stroke));
@@ -218,21 +223,22 @@ export const css = `
      measures 0.261em of that style's em each time (0.177em of the text em at
      the 0.68 script scale), checked against the manual's own \angl{n} and
      \angl{K} before use. See tools/pdf-deltas/measure-angle.py. The angle's em
-     is the script em, so the value is stated in it directly. */
+     is the script em, so --act-angle-tail is stated in it directly, on the
+     .angl rule above, and read back by the element for the tuck. */
   .angl::after {
     content: "";
     position: absolute;
     top: 0;
     right: 0;
     width: var(--act-stroke);
-    height: calc(100% + 0.26em);
+    height: calc(100% + var(--act-angle-tail));
     background: currentColor;
     pointer-events: none;
   }
   /* An ascender gets the same foot as an x-height letter, because the tail is
      the mathstrut's depth and not the letter's. Stated rather than inherited. */
   .angl.asc::after {
-    height: calc(100% + 0.26em);
+    height: calc(100% + var(--act-angle-tail));
   }
 
   /* Joint overline (\\joint) and joint-status roof (\\overanglebracket /
