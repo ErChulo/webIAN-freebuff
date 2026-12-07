@@ -13,11 +13,13 @@ python3 -m http.server 5599 --bind 127.0.0.1   # from the repository root
 The dotted rules in the screenshots are zero-height inline blocks, which sit exactly on the
 text baseline: every symbol in a row has to share one.
 
-`no-math-font.html` is the case for systems without a math face: it declares every family the
-script stack names with a `local()` that does not exist, so ℓ, ℒ and 𝒟 can only come from the
-subset bundled with the package. Its button (or an inline `--act-life-script-font` set to a missing
-family) switches the subset off, which is how the two states are compared: a system fallback may
-still supply a glyph for some of them, but it cannot supply the subset's shapes.
+`no-math-font.html` is the case for systems without a math face. It declares every family the script
+stack names with a `local()` that does not exist — measured, that does **not** hide an installed
+family of the same name, so it is a best-effort strip and not what the check rests on. What it rests
+on is the subset's own advance widths (ℓ, ℒ and 𝒟 are 0.417, 0.770 and 0.871 em in the bundled
+face): the probe reads them through the rendered symbol and fails when a measured advance is not the
+subset's. Its button points `--act-life-script-font` at `monospace`, a control whose fixed advance
+cannot pass for the subset's.
 
 ```bash
 npm run build && python3 -m http.server 5599 --bind 127.0.0.1 &

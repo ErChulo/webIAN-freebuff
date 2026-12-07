@@ -4,13 +4,15 @@
 <meta charset="utf-8">
 <title>actuarial-symbols · no math faces installed</title>
 <style>
-  /* Every family the .life-script stack can reach is declared here with a
-     local() that does not exist, so none of the named faces is available and
-     ℓ, ℒ and 𝒟 can only come from the subset bundled with the package. A
-     system last-resort fallback can still supply a glyph for some of the three,
-     so the case is measured by comparing the same characters with the subset in
-     place and switched off: a fallback can supply something, but it cannot
-     supply the subset's shapes. */
+  /* A best-effort attempt to strip the math faces: each family the
+     .life-script stack names is declared with a local() that does not exist.
+     Measured on Chromium, this does NOT hide an installed family of the same
+     name — with every face declared this way the page still fell back to the
+     installed Latin Modern Math, and on a runner with no math face to
+     DejaVu Math TeX Gyre — so the probe does not depend on it. What it depends
+     on is the subset's own advance widths: ℓ, ℒ and 𝒟 are 0.417, 0.770 and
+     0.871 em in the bundled face, which is how the probe tells the subset from
+     any fallback, whatever the machine has installed. */
   @font-face { font-family: "Latin Modern Math"; src: local("__absent__"); }
   @font-face { font-family: "STIX Two Math"; src: local("__absent__"); }
   @font-face { font-family: "Cambria Math"; src: local("__absent__"); }
@@ -61,8 +63,9 @@
 <p><button id="toggle" aria-pressed="true">Bundled subset on</button></p>
 
 <p>Every family the <code>.life-script</code> stack names is declared above with a missing
-<code>local()</code>, so without the subset these characters can only come from the system's
-last-resort fallback, which is a different shape where it exists at all.</p>
+<code>local()</code>, which strips them wherever the browser honours it. The button switches the
+subset itself off, and the glyphs then come from the <code>monospace</code> control, whose fixed
+advance cannot pass for the subset's.</p>
 
 <script type="module" src="../../dist/actuarial-symbols.esm.js"></script>
 <script>
@@ -71,6 +74,17 @@ last-resort fallback, which is a different shape where it exists at all.</p>
   const toggle = document.getElementById('toggle');
   let subset = true;
 
+  const scriptSpan = () =>
+    document.querySelector('act-math').shadowRoot.querySelector('.life-script');
+
+  /* The control state is monospace: a generic family every system has, and one
+     whose glyphs cannot pass for the subset's (a fixed advance cannot equal
+     0.417, 0.770 and 0.871 em at once). It is deliberately not "the same stack
+     without the subset": on a machine with Latin Modern Math installed that
+     fallback is the very face the subset was cut from, so it would measure the
+     same and say nothing. */
+  const CONTROL = 'monospace';
+
   function show() {
     toggle.setAttribute('aria-pressed', String(subset));
     toggle.textContent = subset ? 'Bundled subset on' : 'Bundled subset off';
@@ -78,7 +92,7 @@ last-resort fallback, which is a different shape where it exists at all.</p>
   toggle.addEventListener('click', () => {
     subset = !subset;
     if (subset) root.style.removeProperty('--act-life-script-font');
-    else root.style.setProperty('--act-life-script-font', '"__absent__"');
+    else root.style.setProperty('--act-life-script-font', CONTROL);
     show();
   });
   show();
@@ -87,14 +101,19 @@ last-resort fallback, which is a different shape where it exists at all.</p>
      family the rendered symbol actually resolves to, so the reading follows the
      shadow stylesheet and not a copy of its stack. */
   window.measureLifeScript = async () => {
-    await document.fonts.ready;
-    const span = document.querySelector('act-math').shadowRoot.querySelector('.life-script');
+    const span = scriptSpan();
     const cs = getComputedStyle(span);
+    // Ask for the face explicitly: a canvas measures whatever is ready at that
+    // moment, and a load that has not finished would read the fallback while
+    // the page around it already had the subset.
+    await document.fonts.load(`${cs.fontSize} "Act Life Script"`, CHARS.join(''));
+    await document.fonts.ready;
     const ctx = document.createElement('canvas').getContext('2d');
     ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
     return {
       subset,
       family: cs.fontFamily,
+      fontSize: cs.fontSize,
       glyphs: CHARS.map((ch) => {
         const m = ctx.measureText(ch);
         return {

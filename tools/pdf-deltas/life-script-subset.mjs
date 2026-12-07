@@ -1,13 +1,18 @@
 // Does the bundled subset — not the host's fallback — draw ℓ, ℒ and 𝒟?
 //
-// test/visual/no-math-font.html declares every family the .life-script stack
-// names with a local() that does not exist, so the three characters have no
-// named face to fall back to. With the subset in place they must come from
-// "Act Life Script" and be three distinct shapes; with the subset switched off
-// the page asks for a family that does not exist, so whatever draws them is the
-// system's last-resort font. That comparison is what makes the check
-// independent of the fonts the runner happens to have: a fallback can supply a
-// glyph, but it cannot supply the subset's shapes.
+// The check is the subset's own advance widths. In the bundled face ℓ, ℒ and 𝒟
+// advance 417, 770 and 871 units at 1000 upem, so at a 96 px em they measure
+// 40.03, 73.92 and 83.62 px; no fallback is going to match all three. That is
+// what makes the check independent of the fonts the runner happens to have.
+//
+// Hiding the named math faces was tried first and does not work: an @font-face
+// with an unresolvable local() does not shadow an installed family of the same
+// name. With every family on the stack declared that way, Chromium still fell
+// back to the installed Latin Modern Math here and to DejaVu Math TeX Gyre on a
+// runner without one, and the subset's absence went unnoticed. The page keeps
+// the declarations as a best-effort strip, and this probe compares against the
+// advances instead. test/visual/no-math-font.html's control state is monospace,
+// a face whose fixed advance rules it out as the subset.
 //
 // This fails when the data URI stops loading (a broken base64 blob, a stale
 // dist), when the subset stops leading the stack in src/styles.js, or when it
@@ -29,14 +34,17 @@ const PAGE =
   process.env.DELTAS_URL ||
   'http://127.0.0.1:5599/test/visual/no-math-font.html';
 const SUBSET = 'Act Life Script';
+// The subset's advances in em, read off the font itself: 417, 770 and 871 units
+// at 1000 upem. Changing the bundle changes these numbers, and a probe that kept
+// the old ones fails until they move with it — which is the point.
 const CHARS = [
-  ['\u2113', 'ell'],
-  ['\u2112', 'script L'],
-  ['\u{1D49F}', 'script D'],
+  ['\u2113', 'ell', 0.417],
+  ['\u2112', 'script L', 0.77],
+  ['\u{1D49F}', 'script D', 0.871],
 ];
-// The measurements are float px at a 96 px em; two shapes this close would be
-// the same glyph drawn twice, which is exactly what a shared .notdef looks like.
-const TOLERANCE = 0.05;
+// Sub-pixel: the advance is exact in units, so only rounding and hinting are
+// left between the reading and the face.
+const TOLERANCE = 0.6;
 
 const problems = [];
 const fail = (message) => problems.push(message);
@@ -66,8 +74,9 @@ await browser.close();
 
 console.log(`subset on  family: ${on.family.replace(/\s+/g, ' ')}`);
 console.log(`subset off family: ${off.family.replace(/\s+/g, ' ')}`);
+console.log(`font size: ${on.fontSize} / ${off.fontSize}`);
 console.log(
-  'glyph       subset on (w/asc/desc/l/r)     subset off                    state'
+  'glyph       subset on (w/asc/desc/l/r)     expected w   control (w)    state'
 );
 
 if (!on.family.replace(/"/g, '').trim().startsWith(SUBSET)) {
@@ -77,21 +86,23 @@ if (!on.family.replace(/"/g, '').trim().startsWith(SUBSET)) {
 }
 
 const seen = new Map();
-CHARS.forEach(([, name], index) => {
+CHARS.forEach(([, name, em], index) => {
   const a = on.glyphs[index];
   const b = off.glyphs[index];
   const withSubset = shape(a);
-  const without = shape(b);
-  const same = withSubset === without;
+  const other = shape(b);
+  const expected = (em * parseFloat(on.fontSize)).toFixed(2);
   if (!loaded[index]) fail(`${name}: the browser does not have the subset face for it`);
-  if (same) fail(`${name}: renders the same with the subset off (${withSubset}) — the subset is not drawing it`);
-  if (withSubset !== without && Math.abs(a.width - b.width) < TOLERANCE && a.ascent === b.ascent) {
-    fail(`${name}: the two states differ by less than ${TOLERANCE} px`);
+  if (Math.abs(a.width - em * parseFloat(on.fontSize)) > TOLERANCE) {
+    fail(`${name}: ${round(a.width)} px wide, but the bundled advance is ${expected} px — the subset is not drawing it`);
+  }
+  if (withSubset === other) {
+    fail(`${name}: the control state measures the same (${other}) — nothing changed, so the subset is not what draws it`);
   }
   if (seen.has(withSubset)) fail(`${name} and ${seen.get(withSubset)} share a shape (${withSubset}) — one .notdef, not two glyphs`);
   seen.set(withSubset, name);
   console.log(
-    `${name.padEnd(10)}  ${withSubset.padEnd(30)}  ${without.padEnd(30)}  ${same ? 'FAIL' : 'subset'}` +
+    `${name.padEnd(10)}  ${withSubset.padEnd(30)}  ${expected.padEnd(11)}  ${other.padEnd(14)}  ${withSubset === other ? 'FAIL' : 'subset'}` +
       (loaded[index] ? '' : ' (face missing)')
   );
 });

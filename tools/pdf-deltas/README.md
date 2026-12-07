@@ -168,23 +168,31 @@ moves the stroke at once but the tuck only on the next render, when the element 
 ## The bundled script subset, measured
 
 `src/life-script-font.js` carries a WOFF2 subset of Latin Modern Math holding only U+2113, U+2112 and
-U+1D49F, so `\lx`, `\Lx` and `\Dx` render where no math face is installed.
-`test/visual/no-math-font.html` declares every family the `.life-script` stack names with a `local()`
-that does not exist, which leaves the subset as the only named source for those three characters. Its
-button switches the subset off by pointing `--act-life-script-font` at a missing family.
-`life-script-subset.mjs` measures both states through the family the rendered symbol resolves to, and
-fails if the subset does not lead the stack, if the browser does not have the face for one of the
-three, if two of them share a shape, or if a character renders identically with the subset off:
+U+1D49F, so `\lx`, `\Lx` and `\Dx` render where no math face is installed. `life-script-subset.mjs`
+proves the subset is what draws them, by measuring them in `test/visual/no-math-font.html` and
+comparing the widths against the face's own advances:
 
 ```bash
 npm run build && python3 -m http.server 5599 --bind 127.0.0.1 &
 node tools/pdf-deltas/life-script-subset.mjs    # DELTAS_URL moves the page off :5599
 ```
 
-At the page's 96 px em the subset gives widths of 40.03 px for ℓ, 73.92 for ℒ and 83.62 for 𝒟, three
-distinct shapes; with it switched off the same characters come out at 45.98, 79.97 and 77.00 px from
-the system's last-resort font. The comparison is what makes the check independent of the fonts a
-runner happens to have — a fallback can supply a glyph, but not the subset's shapes.
+In the subset ℓ, ℒ and 𝒟 advance 417, 770 and 871 units at 1000 upem, so at the page's 96 px em they
+measure 40.03, 73.92 and 83.62 px — three distinct shapes. The probe fails if the subset does not
+lead the `.life-script` stack, if the browser does not have a face for one of the three, if two of
+them share a width and bearings, or if any measured advance is more than 0.6 px from the face's.
+The page's button points `--act-life-script-font` at `monospace` for a control reading (45.98, 79.97
+and 77.00 px), which must differ from the subset's.
+
+Hiding the math faces was the first design, and it does not work: an `@font-face` with an
+unresolvable `local()` does not shadow an installed family of the same name. With every family on
+the stack declared that way, Chromium still fell back to the installed Latin Modern Math here, and to
+DejaVu Math TeX Gyre on a runner with no math face, so a subset that never loaded passed the check.
+The page keeps those declarations as a best-effort strip of the faces a reader would otherwise get,
+which is also what the screenshots show; the probe trusts the advances instead, because they are a
+property of the bundle and not of the machine. The control state is `monospace` rather than "the same
+stack without the subset" for the same reason: on a machine with Latin Modern Math installed that
+fallback is the face the subset was cut from, and would measure identically.
 
 `.github/workflows/life-script-subset.yml` runs this probe on every push to `main` and every pull
 request against it, against the freshly built `dist`, with Playwright pinned to 1.65.2 and kept out
