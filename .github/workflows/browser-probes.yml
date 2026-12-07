@@ -58,6 +58,8 @@ jobs:
       - name: Install Playwright
         run: |
           npm install --no-save --no-package-lock playwright@1.65.2
+          # WebKit needs the GTK and GStreamer libraries `--with-deps` installs;
+          # with them the step below is a gate like the other two.
           npx playwright install --with-deps chromium firefox webkit
 
       - name: Serve the harness
@@ -98,14 +100,10 @@ jobs:
         env:
           PLAYWRIGHT_BROWSER: firefox
 
-      # WebKit is measured where the runner can launch it: it needs the GTK and
-      # GStreamer libraries `--with-deps` installs, and a runner that cannot
-      # start it says so here instead of failing the two passes that do run.
       - name: Measure the no-:has() fallback (WebKit)
         run: node tools/pdf-deltas/no-has-fallback.mjs
         env:
           PLAYWRIGHT_BROWSER: webkit
-        continue-on-error: true
 
       - name: Stop the harness
         if: always()

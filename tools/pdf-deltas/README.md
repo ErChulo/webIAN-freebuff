@@ -190,9 +190,9 @@ lives in the shadow tree, so the symbol and `:root` are the two hooks.
 The starred tuck and the run are two rules on purpose: a selector list parses as one unit, so an
 engine without `:has()` drops every selector in the rule that contains it. The docs and README2 say
 the starred form therefore keeps its tuck there and a plain run falls back to the per-status stagger.
-`no-has-fallback.mjs` measures that instead of arguing it from the source. Chromium has `:has()` and
-cannot be asked to forget it, so the probe finds the run rule in the constructed sheet the element
-adopts, deletes it with `deleteRule` (the cascade an engine without `:has()` produces), and puts the
+`no-has-fallback.mjs` measures that instead of arguing it from the source. Every engine it can drive
+has `:has()` and cannot be asked to forget it, so the probe finds the run rule in the constructed
+sheet the element adopts, deletes it with `deleteRule` (the cascade an engine without `:has()` produces), and puts the
 same text back with `insertRule` at the same index, showing the run level again afterwards.
 
 ```bash
@@ -210,9 +210,10 @@ inline tuck at all, because the element never measures a starred wrap. Deleting 
 sheet from 62 rules to 61; the probe restores it and the run is level again.
 
 The probe runs in all three engines, by naming one: `PLAYWRIGHT_BROWSER=firefox` or `webkit`, and
-`.github/workflows/browser-probes.yml` runs it three times — Chromium and Firefox as gates, WebKit
-`continue-on-error` because its launch depends on the runner's GTK and GStreamer libraries. Measured
-here, all three pass, and what differs is half a pixel of box rounding:
+`.github/workflows/browser-probes.yml` runs it three times, each pass a gate. WebKit is in that list
+because `--with-deps` gives it the GTK and GStreamer libraries it needs, and it launched and passed
+both here and on the runner. Measured here, all three pass, and what differs is half a pixel of box
+rounding:
 
 | engine | run level with the rule | run deleted (y / z) | stagger | starred, either way |
 | :-- | :-- | :-- | :-- | :-- |
@@ -224,7 +225,7 @@ Firefox lays the wrap boxes out half a pixel lower (bottom edge 394.5 px against
 0.41 em tuck on 41.82 px rather than 41.81; the stagger, the measured inline tucks, the rule count
 (62 to 61), the selector the probe takes out and the no-inline-tuck rule for a starred wrap are
 identical everywhere. All three engines support `:has()`, so all three are measured by deleting the
-rule rather than by an engine that dropped it.
+rule rather than by an engine that dropped it. A failure in any of the three passes fails the run.
 
 ## The bundled script subset, measured
 
