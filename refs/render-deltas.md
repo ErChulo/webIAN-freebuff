@@ -103,8 +103,17 @@ the 0.15 em every status sits at. That puts the enclosed `K` 0.303 em below the 
 against the package's 0.307, under the same stroke as every other enclosure, and the two feet the PDF
 shows (0.19 em under `\angl{n}`, 0.33 under `\angl{K}`) still come out: they are the same stroke
 hanging from two different baselines. That one length is stated once, as `--act-angle-tail` on the
-`.angl` rule: the rules that draw the stroke read the property and so does the element, which needs
-it to tuck a precedence number under an angle, so the drawn foot and the tuck cannot part.
+symbol, and the rules that draw the stroke and the element both read it — the element needs it to
+tuck a precedence number under an angle — so the drawn foot and the tuck cannot part.
+
+That tie is measured, not read off the source. At a 200 px em (a 136 px script em), a page rule of
+`act-math { --act-angle-tail: 0.46em }` lengthens the `::after` used height from 133.27 to 160.45 px
+and moves the number under `\angl{n}` from 181.91 to 209.09 px below the angle's box top: both
++27.19 px, the 0.20 em the rule adds. An inline `0.66em` moves both by 54.39 px, and a `40px` tail
+moves them by 4.64 and 4.63 px, so the px path reads the same length. Two limits the same run
+showed: a value on `:root` does not reach the angle (a declaration on the symbol beats an inherited
+one) and moves neither, and a change applied after the symbol has rendered moves the stroke at once
+but leaves the tuck at its old 0.6667 em until the next render, when it reads 0.9333 em.
 
 Measured, it moves the foot of the fourteen x-height angle rows 0.015 em up and leaves the capital's
 row where it was (top +0.061, bottom −0.004 em), so no top moves, nothing crosses the 0.05 em line,

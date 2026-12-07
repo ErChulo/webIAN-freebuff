@@ -32,6 +32,15 @@ export const css = `
        whose ex unit is not its x-height would otherwise drop the angle rule
        onto the letter it is supposed to clear. */
     --act-twolet-kern: -0.07em;
+    /* The angle's stroke tail, stated once for the whole stylesheet: the two
+       .angl::after rules draw it, .script .angl.cap drops by it, and the
+       element reads the same property back to tuck a precedence number under
+       an angle, so the drawn foot and the tuck cannot part. It sits on :host
+       rather than on .angl because a declaration on .angl beats a value the
+       page inherits, which would leave the tail beyond the page's reach; an
+       author rule on the symbol wins over a :host declaration, so retuning it
+       there moves the stroke and the tuck together. */
+    --act-angle-tail: 0.26em;
   }
 
   /* 4-corner script layout. The corners and the principal share one line, so
@@ -155,11 +164,6 @@ export const css = `
     position: relative;
     display: inline-block;
     line-height: 0;
-    /* The stroke's tail, stated once: the .angl::after rules draw it and the
-       element reads this same property to tuck a precedence number under an
-       angle, so the drawn foot and the tuck cannot drift apart. A page that
-       retunes it moves both. */
-    --act-angle-tail: 0.26em;
     /* The content's line box is zero-height, so the marker alone sets the box
        top; the height repeats the marker's offset so the box ends exactly on
        the enclosed baseline, which is where the right stroke has to start its

@@ -127,12 +127,18 @@ test('angle: the tail is stated once, and the element reads that same declaratio
   const element = readFileSync(new URL('../src/actuarial-symbols.js', import.meta.url), 'utf8');
   const code = css.replace(/\/\*[\s\S]*?\*\//g, '');
   assert.ok(/--act-angle-tail:\s*[\d.]+em/.test(code), 'the tail is not declared as --act-angle-tail');
-  assert.match(rule('.angl'), /--act-angle-tail:\s*0\.26em/,
-    'the declaration belongs on .angl, where the element can read it');
+  assert.match(rule(':host'), /--act-angle-tail:\s*0\.26em/,
+    'the declaration belongs on :host, where a rule on the symbol still overrides it');
   // One statement of the length: every rule that draws the tail or drops by it
   // reads the property, so no second literal can drift from the drawn stroke.
   assert.equal((code.match(/0\.26em/g) ?? []).length, 1,
     'the tail is written twice; the copy that is not the declaration can drift');
+  // A fallback in the reads would be a second statement too, and would hide a
+  // page override only where it was forgotten.
+  assert.equal(/var\(--act-angle-tail,/.test(code), false,
+    'a fallback copy of the tail is back in a read');
+  assert.equal((code.match(/var\(--act-angle-tail\)/g) ?? []).length, 3,
+    'the two stroke rules and the capital drop are the only reads the stylesheet should need');
   // The element carries no copy of the number either: it reads the declared
   // property, which is what makes the drawn foot and the tuck one value.
   const elementCode = element.replace(/\/\*[\s\S]*?\*\//g, '');

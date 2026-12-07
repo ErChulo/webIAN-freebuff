@@ -54,9 +54,11 @@ const DESCENDER_FLOOR = 0.1;
    depth - an \\angl{y} is as deep as its y and gains nothing.
 
    The length is stated once, in the stylesheet, as --act-angle-tail on the
-   .angl rule: that is what the stroke is drawn from, and this reads the same
+   symbol: that is what the stroke is drawn from, and this reads the same
    property back, so the foot on the page and the tuck computed for the number
-   cannot drift apart. A page that retunes the tail moves both. */
+   cannot drift apart. A page rule on the symbol wins over that declaration and
+   moves both; the tuck is measured here, at render, so a change made after the
+   symbol rendered lands on the next render. */
 const ANGLE_TAIL_PROP = '--act-angle-tail';
 
 function angleTail(angle) {
