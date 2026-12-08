@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>actuarial notation beside KaTeX and MathJax (sample)</title>
+
+    <!-- The library under test: the only script that draws actuarial notation. -->
+    <script type="module" src="../dist/actuarial-symbols.esm.js"></script>
+
+    <!-- KaTeX 0.16.25: pre-renders to HTML and CSS with its own fonts. -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/katex@0.16.25/dist/katex.min.css"
+      crossorigin="anonymous"
+    />
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.25/dist/katex.min.js" crossorigin="anonymous"></script>
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.25/dist/contrib/auto-render.min.js"
+      crossorigin="anonymous"
+    ></script>
+
+    <!-- MathJax 3.2.2: typesets on demand, with its own fonts and containers. -->
+    <script>
+      window.MathJax = {
+        tex: { inlineMath: [['$', '$']], displayMath: [['$$', '$$']] },
+        startup: { typeset: false },
+      };
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js" crossorigin="anonymous"></script>
+
+    <style>
+      :root {
+        color-scheme: light dark;
+        --ink: #1c1c1e;
+        --muted: #5f6368;
+        --rule: #d8d8dc;
+        --paper: #fff;
+        --wash: #f6f6f8;
+        --accent: #7a1f2b;
+        --sans: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+        --serif: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+        --mono: ui-monospace, SFMono-Regular, Menlo, 'DejaVu Sans Mono', monospace;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --ink: #e8e8ea;
+          --muted: #a0a0a8;
+          --rule: #3a3a40;
+          --paper: #17171a;
+          --wash: #1f1f23;
+          --accent: #e39aa4;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font: 1.0625rem/1.65 var(--sans);
+      }
+      main {
+        width: min(100% - 2.5rem, 46rem);
+        margin: 0 auto;
+        padding: 2.5rem 0 4rem;
+      }
+      h1 {
+        margin: 0 0 0.4rem;
+        font: 600 1.9rem/1.15 var(--serif);
+      }
+      h2 {
+        margin: 2.6rem 0 0.6rem;
+        padding-bottom: 0.3rem;
+        border-bottom: 1px solid var(--rule);
+        font: 600 1.15rem/1.3 var(--sans);
+      }
+      h3 {
+        margin: 1.4rem 0 0.3rem;
+        font: 600 0.95rem/1.3 var(--sans);
+      }
+      p {
+        margin: 0 0 1rem;
+      }
+      .lead {
+        margin: 0 0 1.4rem;
+        color: var(--muted);
+        font-size: 1.02rem;
+      }
+      .muted {
+        color: var(--muted);
+        font-size: 0.92rem;
+      }
+      code {
+        font-family: var(--mono);
+        font-size: 0.88em;
+        background: var(--wash);
+        border-radius: 0.25rem;
+        padding: 0.08em 0.32em;
+      }
+      .eq {
+        position: relative;
+        margin: 0.4rem 0 1.2rem;
+        padding: 0 2.6rem;
+      }
+      .eq[data-label]::after {
+        content: attr(data-label);
+        position: absolute;
+        top: 50%;
+        right: 0;
+        transform: translateY(-50%);
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      .symbols {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0.6rem 1.6rem;
+        margin: 1rem 0;
+        padding: 1rem 1.2rem;
+        border: 1px solid var(--rule);
+        border-radius: 0.6rem;
+        background: var(--wash);
+        font-size: 1.5rem;
+      }
+      .check {
+        margin-top: 2.8rem;
+        padding: 1rem 1.2rem;
+        border-left: 3px solid var(--accent);
+        background: var(--wash);
+      }
+      .check h2 {
+        margin-top: 0;
+        border: 0;
+        padding: 0;
+      }
+      .check ul {
+        margin: 0;
+        padding-left: 1.2rem;
+      }
+      .check li {
+        margin-bottom: 0.35rem;
+        font-size: 0.94rem;
+      }
+      @media print {
+        main {
+          padding-top: 0;
+        }
+        .check {
+          break-inside: avoid;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <main>
+      <h1>One document, three renderers</h1>
+      <p class="lead">
+        KaTeX, MathJax and <code>actuarial-symbols</code> on the same page. Each engine draws its own
+        glyphs; the actuarial notation is the page's own text and inherits its font.
+      </p>
+
+      <section id="katex-part">
+        <h2>1 · KaTeX</h2>
+        <p>
+          An algebraic expression, inline: the survival probability at duration <em>t</em> is
+          \({}_t p_x = \ell_{x+t} / \ell_x\), and the force of mortality follows from it,
+          \(\mu_x = -\dfrac{1}{{}_t p_x}\dfrac{d}{dt}{}_t p_x\).
+        </p>
+        <p>Two equations, displayed:</p>
+        <div class="eq" data-label="(1)">
+          \[ \ddot{a}_x \;=\; \sum_{k \ge 0} v^k \, {}_k p_x \]
+        </div>
+        <div class="eq" data-label="(2)">
+          \[ {}_n E_x \;=\; v^n \, {}_n p_x \]
+        </div>
+        <p>An array of equations:</p>
+        <div class="eq" data-label="(3)">
+          \[
+          \begin{aligned}
+          A_{x:\overline{n}|} &= A^{1}_{x:\overline{n}|} + {}_n E_x, \\
+          \ddot{a}_{x:\overline{n}|} &= 1 + v\,p_x\,\ddot{a}_{x+1:\overline{n-1}|}, \\
+          V_x &= A_{x:\overline{n}|} - P\,\ddot{a}_{x:\overline{n}|}.
+          \end{aligned}
+          \]
+        </div>
+      </section>
+
+      <section id="symbols-part">
+        <h2>2 · actuarial-symbols</h2>
+        <p>
+          The same notation, written as the macros of <code>actuarialsymbol.dtx</code> and compiled to
+          spans by the component:
+        </p>
+        <p class="symbols">
+          <act-math>\Ax{\termxn}</act-math>
+          <act-math>\Ax{\endowxn}</act-math>
+          <act-math>\premium[t]{\Ax{\endowxn}}</act-math>
+          <act-math>\ax**{x:\angln}</act-math>
+          <act-math>\lx{x}</act-math>
+        </p>
+        <p class="muted">
+          No math renderer is involved here: each element compiles its text to <code>&lt;span&gt;</code>
+          cells and a stylesheet draws the grid, the angles and the script letters. The script
+          <span class="mono">ℓ</span> comes from the bundled three-glyph face, so it draws with no math
+          face installed.
+        </p>
+      </section>
+
+      <section id="mathjax-part">
+        <h2>3 · MathJax</h2>
+        <p>
+          The same mathematics again, with this section's own delimiters
+          (<code>$…$</code> and <code>$$…$$</code>): the survival probability at duration
+          <em>t</em> is ${}_t p_x = \ell_{x+t} / \ell_x$ and the force of mortality is
+          $\mu_x = -\frac{1}{{}_t p_x}\frac{d}{dt}{}_t p_x$.
+        </p>
+        <p>Two equations and an array of equations:</p>
+        <div class="eq" data-label="(4)">
+          $$\ddot{a}_x = \sum_{k \ge 0} v^k \, {}_k p_x$$
+        </div>
+        <div class="eq" data-label="(5)">
+          $$\begin{aligned}
+          A_{x:\overline{n}|} &= A^{1}_{x:\overline{n}|} + {}_n E_x, \\
+          \ddot{a}_{x:\overline{n}|} &= 1 + v\,p_x\,\ddot{a}_{x+1:\overline{n-1}|}, \\
+          V_x &= A_{x:\overline{n}|} - P\,\ddot{a}_{x:\overline{n}|}.
+          \end{aligned}$$
+        </div>
+      </section>
+
+      <section class="check">
+        <h2>What to look for</h2>
+        <ul>
+          <li>
+            The three sections render at all: KaTeX's output is <code>.katex</code> markup, MathJax's is
+            an <code>&lt;mjx-container&gt;</code>, and the component's is a shadow root of spans.
+          </li>
+          <li>
+            The script letters do not swap: KaTeX's <code>\ell</code> keeps the KaTeX faces, MathJax's
+            keeps its own, and only the component's ℓ uses <code>Act Life Script</code>.
+          </li>
+          <li>
+            Nothing throws: the console stays empty of font, CSP and parse errors.
+          </li>
+          <li>
+            The notation follows its container: change the font size, family or colour of
+            <code>.symbols</code> and the symbols change with it.
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <script type="module">
+      // Each engine renders one section only, with delimiters of its own, so the
+      // two never see each other's markup.
+      const waitFor = async (read, label) => {
+        for (let i = 0; i < 240; i += 1) {
+          const value = read();
+          if (value) return value;
+          await new Promise((resolve) => setTimeout(resolve, 50));
+        }
+        throw new Error(`${label} did not load (offline, or blocked by the browser?)`);
+      };
+
+      addEventListener('load', async () => {
+        try {
+          const renderMath = await waitFor(
+            () => (typeof window.renderMathInElement === 'function' ? window.renderMathInElement : null),
+            'KaTeX auto-render'
+          );
+          renderMath(document.getElementById('katex-part'), {
+            throwOnError: false,
+            delimiters: [
+              { left: '\\(', right: '\\)', display: false },
+              { left: '\\[', right: '\\]', display: true },
+            ],
+          });
+
+          const mathjax = await waitFor(
+            () => (window.MathJax?.startup?.promise ? window.MathJax : null),
+            'MathJax'
+          );
+          await mathjax.startup.promise;
+          await mathjax.typesetPromise([document.getElementById('mathjax-part')]);
+        } catch (error) {
+          console.error(error);
+        }
+      });
+    </script>
+  </body>
+</html>
