@@ -19,6 +19,10 @@ rendering fixes, the entry points, reflected properties and spacing macros of
   corners are the component's own. KaTeX remains only on `examples/katex-mathjax.html`, for general
   mathematics, with the boundary stated; `test/examples-math.test.js` fails if an actuarial token returns
   to a maths delimiter or a component appears inside MathML outside `<mtext>`.
+- **Numbered equations on the coexistence page ran off a phone screen.** At 320-390 px the page was
+  406 px wide, because the display maths in `examples/katex-mathjax.html` was wider than its box and
+  painted under the "(n)" label and past the edge. The number is a grid column and the maths scrolls in
+  its own box now; below 34rem the number drops under the equation, as the paper sets it.
 
 ### Documentation
 

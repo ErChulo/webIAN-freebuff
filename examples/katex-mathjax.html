@@ -111,19 +111,42 @@
         padding: 0;
         font-size: inherit;
       }
+      /* The number is a grid column, not a label pinned to the right edge: at
+         phone widths the display maths is wider than the page, so an absolute
+         label ends up underneath the equation or off the screen. The maths
+         column scrolls inside the page instead, and below 34rem the number
+         drops under the equation, the way the paper sets it. */
       .eq {
-        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 0 0.9rem;
         margin: 0.4rem 0 1.2rem;
-        padding: 0 2.6rem;
       }
       .eq[data-label]::after {
         content: attr(data-label);
-        position: absolute;
-        top: 50%;
-        right: 0;
-        transform: translateY(-50%);
         color: var(--muted);
         font-size: 0.9rem;
+      }
+      /* KaTeX wraps its output in a span of its own and MathJax uses an
+         mjx-container, so the scroll box is every direct child. */
+      .eq > * {
+        min-width: 0;
+        margin: 0.2em 0;
+        overflow-x: auto;
+        overflow-y: hidden;
+      }
+      .eq .katex-display {
+        margin: 0;
+      }
+      @media (max-width: 34rem) {
+        .eq {
+          grid-template-columns: minmax(0, 1fr);
+          row-gap: 0.1rem;
+        }
+        .eq[data-label]::after {
+          justify-self: end;
+        }
       }
       .symbols {
         display: flex;
