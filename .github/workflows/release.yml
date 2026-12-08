@@ -17,6 +17,9 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          # npm test's audit check compares dist/ with the attributed commit.
+          fetch-depth: 0
 
       # Trusted Publishing needs Node >= 22.14 and npm >= 11.5.1. Node 24 ships a
       # new enough npm, and the upgrade below keeps it current whatever the image

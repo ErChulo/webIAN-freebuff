@@ -15,8 +15,12 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      # The audit-numbers test compares dist/ against the commit the sizes are
+      # attributed to, so this job needs the history, not one commit.
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Node.js
         uses: actions/setup-node@v4

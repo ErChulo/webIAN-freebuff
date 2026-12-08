@@ -85,13 +85,27 @@ test('the audit tarball figures are the ones npm packs', () => {
   assert.equal(Number(kb[2]), Number((packed.unpackedSize / 1000).toFixed(1)));
 });
 
-test('the commit the sizes are attributed to still has this `dist/`', () => {
-  if (!existsSync(new URL('.git', root))) return; // a tarball checkout has no history
+test('the commit the sizes are attributed to still has this `dist/`', (t) => {
+  if (!existsSync(new URL('.git', root))) {
+    t.diagnostic('no .git here (a packed checkout), so the attribution guard has nothing to compare');
+    return;
+  }
   const sha = /`dist\/` as of `([0-9a-f]{7,40})`/.exec(audit)?.[1];
   assert.ok(sha, 'the size paragraph no longer names the commit its `dist/` came from');
-  const changed = execFileSync('git', ['diff', '--name-only', sha, 'HEAD', '--', 'dist'], {
-    cwd: rootPath,
-    encoding: 'utf8',
-  }).trim();
+  const git = (args) => execFileSync('git', args, { cwd: rootPath, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+  let known = true;
+  try {
+    git(['cat-file', '-e', `${sha}^{commit}`]);
+  } catch {
+    known = false;
+  }
+  if (!known) {
+    // A shallow clone cannot answer; say so rather than pass or fail on nothing.
+    // CI checks out with fetch-depth 0 so the guard does run there.
+    assert.equal(git(['rev-parse', '--is-shallow-repository']).trim(), 'true', `${sha} is missing and this is not a shallow clone; fetch the history`);
+    t.diagnostic(`shallow clone: ${sha} is not fetched, so the attribution guard did not run`);
+    return;
+  }
+  const changed = git(['diff', '--name-only', sha, 'HEAD', '--', 'dist']).trim();
   assert.equal(changed, '', `dist/ changed after ${sha}; re-measure the audit: ${changed.split('\n').join(', ')}`);
 });

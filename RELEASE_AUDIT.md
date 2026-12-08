@@ -62,7 +62,7 @@ adds it.
 | G16 | `test/version.test.js` | 0 | manifest, lock, `src/version.js`, CHANGELOG agree; the tag check is the release workflow's |
 | G17 | `npm publish --dry-run` | 0 | `actuarial-symbols@1.2.0`, 22 files, 103.2 kB packed / 310.8 kB unpacked |
 | G18 | `/tmp/g11-g18.mjs` + lifecycle probe (not blocking) | 0 | render 100 symbols 1.8 ms, 1000 symbols 26.1 ms; heap 9 766 KiB after 1000 cycles (Chromium only) |
-| G20 | `npm test` → `test/audit-numbers.test.js` | 0 | re-measures the four bundles (raw and gzip -9), `npm pack`'s file count, packed and unpacked bytes, the rounded kB the publish step prints, and fails on any difference; also fails when `git diff <sha> HEAD -- dist` shows the attributed commit's `dist/` has moved |
+| G20 | `npm test` → `test/audit-numbers.test.js` | 0 | re-measures the four bundles (raw and `gzip -9 -c`), `npm pack`'s file count, packed and unpacked bytes and the rounded kB the publish step prints, failing on any difference; also fails when `git diff <sha> HEAD -- dist` shows the attributed commit's `dist/` has moved. CI and the release checkout use `fetch-depth: 0` so that guard has the history; in a depth-1 clone the size checks still run and the attribution guard reports itself skipped |
 | G19 | `node tools/node-lines.mjs` in CI, matrix 18/20/22/24 | 0 ×4 | Node 18.20.8: `import` and the parser subpath work, `require()` and `require()` of the subpath throw `ERR_REQUIRE_ESM`. Node 20.20.2, 22.23.5, 24.22.3: `import`, the subpath and `require()` all return the names, and `require()` never answers `{}` |
 
 Bundle sizes (raw / `gzip -9 -c`, GNU gzip 1.12), `dist/` as of `2a3ef0f`:
