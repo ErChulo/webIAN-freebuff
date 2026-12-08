@@ -26,16 +26,25 @@ push to `main`:
 
 **<https://erchulo.github.io/webIAN-freebuff/>** — playground on `#/playground`, documentation on `#/docs`.
 
-`.github/workflows/pages.yml` runs `npm run build:demo` and uploads `demo/dist`. `vercel.json` is kept as a
-zero-config alternative: importing the repository at <https://vercel.com/new> and pressing **Deploy** works
-the same way.
+Two sample compositions are published beside it, so a reviewer can open them without a build:
+
+- **<https://erchulo.github.io/webIAN-freebuff/examples/actuarial-paper.html>** — a paper layout: a
+  justified measure, five numbered equations, an aligned derivation, and a table that sets the same
+  quantities in KaTeX and in the page's own notation.
+- **<https://erchulo.github.io/webIAN-freebuff/examples/katex-mathjax.html>** — KaTeX, MathJax and the
+  notation on one page, each engine drawing its own glyphs.
+
+`.github/workflows/pages.yml` runs `npm run build:demo`, then publishes the demo with `dist/` and
+`examples/` copied beside it, so the samples import the bundle from the same commit. `vercel.json` is kept
+as a zero-config alternative: importing the repository at <https://vercel.com/new> and pressing **Deploy**
+works the same way (it builds the demo only).
 
 ## Install
 
 ### From jsDelivr (available today)
 
 `dist/` is committed, so the CDN serves the bundles from the repository and needs no registry publish. `@main`
-tracks every merged fix; swap it for a tag such as `@v1.1.1-rc.2` to freeze a release:
+tracks every merged fix; swap it for a tag such as `@v1.1.1` to freeze a release:
 
 ```html
 <script type="module" src="https://cdn.jsdelivr.net/gh/ErChulo/webIAN-freebuff@main/dist/actuarial-symbols.esm.js"></script>

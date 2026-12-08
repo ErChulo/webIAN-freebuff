@@ -2,6 +2,27 @@
 
 All notable changes to `actuarial-symbols`. Versions follow [SemVer](https://semver.org/).
 
+## 1.1.1 — 2026-12-08
+
+Stable release. The published files are identical to `1.1.1-rc.2` apart from the version: `dist/`,
+`src/`, `licenses/` and `index.d.ts` did not change between the two tags, so this release is a
+statement about the candidate rather than a change to the library.
+
+### Documentation
+
+- The two sample compositions are published with the demo, so they open by URL instead of needing a
+  clone: `examples/actuarial-paper.html` (a paper layout with numbered equations, an aligned
+  derivation, and a table of the same quantities in KaTeX and in the page's notation) and
+  `examples/katex-mathjax.html` (the notation beside both renderers). `pages.yml` uploads the demo,
+  `dist/` and `examples/` as one site, so the samples import the bundle from the same commit.
+- `README.md` lists both sample URLs and pins its CDN example at `@v1.1.1`.
+
+### Release
+
+- First stable tag since `1.1.0`: no hyphen, so `release.yml` copies both bundles, `index.d.ts` and
+  the README onto a GitHub release that is not a pre-release, and publishes to npm `latest` when the
+  `NPM_TOKEN` secret is set.
+
 ## 1.1.1-rc.2 — 2026-12-08
 
 Second release candidate: everything cut for `1.1.1-rc.1` plus the browser probe suite, the bundled

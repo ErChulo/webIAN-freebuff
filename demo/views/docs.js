@@ -111,7 +111,7 @@ function install() {
       <p class="ds-muted">
         <code>@main</code> serves the <code>dist/</code> committed to the repository, so the link carries every
         merged fix. Pin a release instead by swapping <code>@main</code> for a tag such as
-        <code>@v1.1.1-rc.2</code>; a tag only carries the fixes cut into that release. The workflow in
+        <code>@v1.1.1</code>; a tag only carries the fixes cut into that release. The workflow in
         <code>.github/workflows/release.yml</code> rebuilds <code>dist/</code> on every <code>v*</code> tag and
         attaches both bundles to the GitHub release.
       </p>
