@@ -29,8 +29,10 @@ push to `main`:
 Two sample compositions are published beside it, so a reviewer can open them without a build:
 
 - **<https://erchulo.github.io/webIAN-freebuff/examples/actuarial-paper.html>** — a paper layout: a
-  justified measure, five numbered equations, an aligned derivation, and a table that sets the same
-  quantities in KaTeX and in the page's own notation.
+  justified measure, five numbered equations, an aligned derivation, a gallery of the harder notation
+  (joint statuses, precedence above and below, two-letter symbols, multiple decrement, m-thly), tables
+  that set the same quantities in KaTeX and in the page's own notation, and a d3 figure whose shaded
+  area is a continuous temporary annuity.
 - **<https://erchulo.github.io/webIAN-freebuff/examples/katex-mathjax.html>** — KaTeX, MathJax and the
   notation on one page, each engine drawing its own glyphs.
 

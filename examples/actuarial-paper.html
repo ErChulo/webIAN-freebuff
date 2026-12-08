@@ -211,6 +211,37 @@
         font: 0.8rem/1.5 var(--sans);
       }
 
+      /* -------------------------------------------------------- figure */
+      figure {
+        margin: 1.4rem 0 1.7rem;
+      }
+      .figure-frame {
+        padding: 0.7rem 0.8rem 0.55rem;
+        border: 1px solid var(--rule);
+        border-radius: 3px;
+        background: #fff;
+      }
+      figure svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      figcaption {
+        margin-top: 0.6rem;
+        color: var(--muted);
+        font: 0.8rem/1.55 var(--sans);
+      }
+      figcaption b {
+        color: #2a2f36;
+      }
+      .figure-error {
+        margin: 0;
+        padding: 2.6rem 0.6rem;
+        color: var(--muted);
+        font: 0.85rem/1.5 var(--sans);
+        text-align: center;
+      }
+
       @media (max-width: 34rem) {
         body {
           padding: 0.75rem 0.5rem 2rem;
@@ -234,6 +265,13 @@
         html {
           background: #fff;
         }
+        /* KaTeX keeps a hidden MathML twin of every expression for screen readers,
+           clipped to a pixel. Firefox does not clip it while paginating, so a
+           wide display expression would push the printed page sideways. The
+           twin is not printed anyway: drop it from the page box. */
+        .katex-mathml {
+          display: none !important;
+        }
         body {
           padding: 0;
         }
@@ -245,6 +283,7 @@
         }
         .eq,
         table,
+        figure,
         .symbol-run {
           break-inside: avoid;
         }
@@ -417,7 +456,135 @@
       </section>
 
       <section>
-        <h2><span class="num">5</span> Discussion</h2>
+        <h2><span class="num">5</span> Composite notation</h2>
+        <p>
+          A paper rarely needs one symbol at a time. Table 2 is the awkward half: a joint status under
+          the roof <act-math>\group{xy}</act-math> and under the bar <act-math>\joint{xy}</act-math>,
+          precedence numbers above and below the same life, the two-letter increasing symbols carrying
+          a bar or an (m) index, the multiple-decrement labels that belong in the two upper corners,
+          m-thly payment in the upper-right, and a premium prefix wrapped round a benefit that is
+          itself a joint status. Two conventions are worth knowing before reading it. The corners are
+          fixed — upper-left and lower-left precede the principal symbol, upper-right and lower-right
+          follow it — and a status is scaled once, as a unit, so a precedence number and the letter it
+          marks never drift apart.
+        </p>
+
+        <table>
+          <caption>Table 2. The awkward cases, each in both renderers.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Case</th>
+              <th scope="col">KaTeX</th>
+              <th scope="col">web IAN</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Joint status, roof</td>
+              <td>\(\ddot{a}_{\overline{xy}:\overline{n}|}\)</td>
+              <td class="cell-symbols"><act-math>\ax**{\group{xy}:\angln}</act-math></td>
+            </tr>
+            <tr>
+              <td>Joint status, bar rule</td>
+              <td>\(\bar{A}_{\overline{xy}z}\)</td>
+              <td class="cell-symbols"><act-math>\Ax*{\joint{xy}z}</act-math></td>
+            </tr>
+            <tr>
+              <td>Precedence above and below</td>
+              <td>\({}^{1}_{t}q_{{x}\atop{2y}}\)</td>
+              <td class="cell-symbols">
+                <act-math>\actsymb[1][t]{q}{\firsttop{x}\secondbottom{y}}</act-math>
+              </td>
+            </tr>
+            <tr>
+              <td>Two-letter, bar on the first</td>
+              <td>\((\bar{I}A)_{x:\overline{n}|}\)</td>
+              <td class="cell-symbols"><act-math>\IbA{x:\angln}</act-math></td>
+            </tr>
+            <tr>
+              <td>Two-letter, (m) on the first</td>
+              <td>\((I^{(m)}A)_{x:\overline{n}|}\)</td>
+              <td class="cell-symbols"><act-math>\ImA{x:\angln}</act-math></td>
+            </tr>
+            <tr>
+              <td>Multiple decrement</td>
+              <td>\({}^{(d)}_{t}q_{x}^{(\tau)}\)</td>
+              <td class="cell-symbols"><act-math>\actsymb[t][(d)]{q}{x}[(τ)]</act-math></td>
+            </tr>
+            <tr>
+              <td>m-thly annuity due</td>
+              <td>\(\ddot{a}^{(12)}_{x:\overline{n}|}\)</td>
+              <td class="cell-symbols"><act-math>\ax**{x:\angln}[(12)]</act-math></td>
+            </tr>
+            <tr>
+              <td>Premium on a joint benefit</td>
+              <td>\(P(\bar{A}_{\overline{xy}})\)</td>
+              <td class="cell-symbols"><act-math>\premium[t]{\Ax*{\group{xy}}}</act-math></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p>
+          The same constructs, set as running text instead of table cells, are what breaks a paragraph
+          if the component's box and the line's leading disagree:
+        </p>
+
+        <div class="symbol-run">
+          <act-math>\actsymb[1][t]{q}{\firsttop{x}\secondbottom{y}}</act-math>
+          <act-math>\actsymb[n][2]{A}{\joint{xy}}[(m)]</act-math>
+          <act-math>\actsymb[t][(d)]{q}{x}[(τ)]</act-math>
+          <act-math>\IbA{x:\angln}</act-math>
+          <act-math>\ImA{x:\angln}</act-math>
+          <act-math>\twoletsymb{I}{a}</act-math>
+          <act-math>\premium[t]{\Ax*{\group{xy}}}</act-math>
+          <act-math>\reserve*[t]{\ax**{\group{xy}:\angln}}</act-math>
+          <act-math>\nthbottom*{2}{y}</act-math>
+          <act-math>\Da**{x:\angln}</act-math>
+        </div>
+
+        <p>
+          Two of those are worth reading closely. The precedence pair
+          <act-math>\actsymb[1][t]{q}{\firsttop{x}\secondbottom{y}}</act-math> stacks one number over
+          <em>x</em> and another under <em>y</em> inside a single status, so the order of the indices is
+          what carries the meaning; and the multiple-decrement
+          <act-math>\actsymb[t][(d)]{q}{x}[(τ)]</act-math> puts the decrement in the upper-left corner
+          and the total in the upper-right, which is where the two marks belong when the letter between
+          them is the one being qualified.
+        </p>
+      </section>
+
+      <section>
+        <h2><span class="num">6</span> A figure</h2>
+        <p>
+          A page of notation is not a page unless something is drawn. Figure 1 is a live chart: d3
+          computes it at load from a Gompertz–Makeham force of mortality (A = 0.0007, B = 0.00005,
+          c = 1.09) and a 3 % discount, so the curve is the discounted survival
+          \(v^t\,{}_t p_{45}\), and the shaded area under it from <em>t</em> = 0 to 30 is the
+          continuous temporary annuity — exactly what <act-math>\ax*{45:\angln}</act-math> means in
+          the notation this page carries. The values are illustrative; the point is that a figure, its
+          axes, its caption and a symbol of the component's share one measure without fighting.
+        </p>
+
+        <figure id="figure-1">
+          <div class="figure-frame">
+            <svg viewBox="0 0 640 300" role="img" aria-labelledby="figure-1-title" id="figure-1-svg">
+              <title id="figure-1-title">
+                Discounted survival from age 45 against duration, with the area under it to age 75
+                shaded.
+              </title>
+            </svg>
+          </div>
+          <figcaption>
+            <b>Figure 1.</b> Discounted survival \(v^t\,{}_t p_{45}\) against duration, and the shaded
+            area that equals the continuous temporary annuity
+            <act-math>\ax*{45:\angln}</act-math>. Drawn with d3 from a Makeham force of mortality;
+            illustrative values only.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section>
+        <h2><span class="num">7</span> Discussion</h2>
         <p>
           Sunt in culpa qui officia deserunt mollit anim id est laborum. A sentence that has to carry
           both renderers at once is the real test of a layout: the reserve
@@ -491,6 +658,144 @@
         } catch (error) {
           console.error(error);
         }
+      });
+    </script>
+
+    <script type="module">
+      // Figure 1, drawn with d3 on its own: if the CDN import fails the caption
+      // and the rest of the page are untouched, and the figure says so.
+      const drawFigure = async () => {
+        const d3 = await import('https://cdn.jsdelivr.net/npm/d3@7.9.0/+esm');
+        const svg = document.getElementById('figure-1-svg');
+        const width = 640;
+        const height = 300;
+        const margin = { top: 16, right: 18, bottom: 38, left: 48 };
+        const innerW = width - margin.left - margin.right;
+        const innerH = height - margin.top - margin.bottom;
+
+        // mu(x) = A + B c^x, integrated over the duration by the midpoint rule.
+        const A = 0.0007;
+        const B = 0.00005;
+        const c = 1.09;
+        const mu = (age) => A + B * Math.pow(c, age);
+        const hazard = (from, to) => {
+          const steps = 2000;
+          const h = (to - from) / steps;
+          let sum = 0;
+          for (let k = 0; k < steps; k += 1) sum += mu(from + (k + 0.5) * h);
+          return sum * h;
+        };
+
+        const v = 1 / 1.03;
+        const curve = (t) => Math.pow(v, t) * Math.exp(-(hazard(45, 45 + t)));
+        const points = d3.range(0, 35.001, 0.25).map((t) => ({ t, y: curve(t) }));
+        const term = 30;
+
+        // ∫ curve dt from 0 to 30 by the trapezoid rule: the shaded quantity.
+        let area = 0;
+        for (let k = 1; k < points.length && points[k].t <= term; k += 1) {
+          area += ((points[k - 1].y + points[k].y) / 2) * (points[k].t - points[k - 1].t);
+        }
+
+        const x = d3.scaleLinear([0, 35], [margin.left, margin.left + innerW]);
+        const y = d3.scaleLinear([0, 1], [margin.top + innerH, margin.top]);
+        const plot = d3.select(svg).append('g').attr('class', 'plot');
+        const ink = '#7a1f2b';
+        const quiet = '#5d6673';
+        const rule = '#b9c0c9';
+
+        plot
+          .append('path')
+          .attr('class', 'area')
+          .attr('fill', ink)
+          .attr('fill-opacity', 0.1)
+          .attr(
+            'd',
+            d3
+              .area()
+              .x((d) => x(d.t))
+              .y0(y(0))
+              .y1((d) => y(d.y))
+              .defined((d) => d.t <= term)(points),
+          );
+
+        plot
+          .append('path')
+          .attr('class', 'line')
+          .attr('fill', 'none')
+          .attr('stroke', ink)
+          .attr('stroke-width', 1.8)
+          .attr('stroke-linejoin', 'round')
+          .attr(
+            'd',
+            d3
+              .line()
+              .x((d) => x(d.t))
+              .y((d) => y(d.y))(points),
+          );
+
+        plot
+          .append('line')
+          .attr('x1', x(term))
+          .attr('x2', x(term))
+          .attr('y1', y(0))
+          .attr('y2', y(curve(term)))
+          .attr('stroke', ink)
+          .attr('stroke-dasharray', '3 3')
+          .attr('stroke-width', 1);
+
+        const serif = 'Charter, Georgia, serif';
+        const dress = (axis) => {
+          axis.selectAll('text').attr('fill', quiet).attr('font-family', serif).attr('font-size', 11.5);
+          axis.selectAll('line').attr('stroke', rule);
+          axis.select('path.domain').attr('stroke', rule).attr('fill', 'none');
+        };
+        plot
+          .append('g')
+          .attr('transform', `translate(0,${y(0)})`)
+          .call(d3.axisBottom(x).ticks(8).tickFormat(d3.format('d')))
+          .call(dress);
+        plot
+          .append('g')
+          .attr('transform', `translate(${margin.left},0)`)
+          .call(d3.axisLeft(y).ticks(5).tickFormat(d3.format('.1f')))
+          .call(dress);
+
+        const label = (text) =>
+          plot
+            .append('text')
+            .attr('fill', quiet)
+            .attr('font-family', serif)
+            .attr('font-size', 11.5)
+            .text(text);
+
+        label('duration t, years')
+          .attr('x', margin.left + innerW)
+          .attr('y', height - 6)
+          .attr('text-anchor', 'end');
+        label('vᵗ·ₜp₄₅')
+          .attr('transform', `translate(14,${margin.top + 4})`);
+        label(`shaded area ≈ ${d3.format('.1f')(area)}`)
+          .attr('x', x(term / 2))
+          .attr('y', y(0.72))
+          .attr('text-anchor', 'middle')
+          .attr('fill', ink);
+        label(`t = ${term}`)
+          .attr('x', x(term) - 4)
+          .attr('y', y(0) - 6)
+          .attr('text-anchor', 'end')
+          .attr('fill', ink);
+      };
+
+      drawFigure().catch((error) => {
+        console.error('Figure 1 did not draw:', error);
+        const svg = document.getElementById('figure-1-svg');
+        if (!svg) return;
+        const note = document.createElement('p');
+        note.className = 'figure-error';
+        note.textContent =
+          'The d3 chart could not load (offline, or the CDN was blocked). The caption and the rest of the page are unaffected.';
+        svg.replaceWith(note);
       });
     </script>
   </body>
