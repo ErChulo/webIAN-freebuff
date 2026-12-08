@@ -40,13 +40,24 @@ jobs:
       - name: Build demo
         run: npm run build:demo
 
+      # The demo is not the whole site: the sample compositions in examples/
+      # are what a reviewer opens without a build, and they import the bundle
+      # from ../dist, so the published tree keeps the same two directories the
+      # repository has. Nothing is rewritten on the way out.
+      - name: Assemble the published site
+        run: |
+          mkdir -p site
+          cp -R demo/dist/. site/
+          cp -R dist site/dist
+          cp -R examples site/examples
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload demo
+      - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: demo/dist
+          path: site
 
   deploy:
     needs: build
