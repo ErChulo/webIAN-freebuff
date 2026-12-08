@@ -26,7 +26,7 @@ push to `main`:
 
 **<https://erchulo.github.io/webIAN-freebuff/>** — playground on `#/playground`, documentation on `#/docs`.
 
-Two sample compositions are published beside it, so a reviewer can open them without a build:
+Three sample compositions are published beside it, so a reviewer can open them without a build:
 
 - **<https://erchulo.github.io/webIAN-freebuff/examples/actuarial-paper.html>** — a paper layout: a
   justified measure, five numbered equations, an aligned derivation, a gallery of the harder notation
@@ -35,6 +35,9 @@ Two sample compositions are published beside it, so a reviewer can open them wit
   area is a continuous temporary annuity.
 - **<https://erchulo.github.io/webIAN-freebuff/examples/katex-mathjax.html>** — KaTeX, MathJax and the
   notation on one page, each engine drawing its own glyphs.
+- **<https://erchulo.github.io/webIAN-freebuff/examples/showcase.html>** — a specimen spread: the
+  harder notation in running prose, KaTeX display arrays beside it, a canvas survivorship plot,
+  generated figures, two Mermaid diagrams and a short clip, to show how the engines sit together.
 
 `.github/workflows/pages.yml` runs `npm run build:demo`, then publishes the demo with `dist/` and
 `examples/` copied beside it, so the samples import the bundle from the same commit. `vercel.json` is kept
