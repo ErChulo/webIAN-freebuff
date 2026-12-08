@@ -163,6 +163,23 @@ test('roof: the legs start under the rule, so no corner pokes above it', () => {
     'the leg must be lengthened by the same amount so its foot stays on the rule end');
 });
 
+test('roof: the splayed legs reserve their overhang inside the box', () => {
+  // A rotated leg's foot lands outside its anchor by h*sin 20.6deg plus half a
+  // stroke. Left in the margin that ink made the page scroll sideways; the box
+  // has to cover it while the rule keeps the width measured on the PDF.
+  assert.match(css, /--act-roof-reserve:\s*calc\(0\.34ex \+ 0\.5 \* var\(--act-stroke\)\)/,
+    'the reserve must be the horizontal reach of a rotated leg');
+  assert.match(css, /padding:\s*0 calc\(0\.1em \+ var\(--act-roof-reserve\)\)/,
+    'the roof box must grow by the reserve on both sides');
+  const bar = css.match(/\.roof::after\s*\{([^}]*)\}/);
+  assert.ok(bar, '.roof::after inset rule missing');
+  assert.match(bar[1], /left:\s*var\(--act-roof-reserve\)/);
+  assert.match(bar[1], /right:\s*var\(--act-roof-reserve\)/);
+  assert.match(rule('.roof-leg-l'), /left:\s*var\(--act-roof-reserve\)/,
+    'the left leg must hang from the inset rule, not from the padding box');
+  assert.match(rule('.roof-leg-r'), /right:\s*var\(--act-roof-reserve\)/);
+});
+
 test('joint rules: a wrapped symbol gets the rule just above the grid', () => {
   const wrapped = css.match(/\.roof:has\(\.grid\)::after,\s*\n\s*\.overline:has\(\.grid\)::after\s*\{([^}]*)\}/);
   assert.ok(wrapped, 'the wrapped-symbol rule is missing');

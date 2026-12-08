@@ -2,6 +2,18 @@
 
 All notable changes to `actuarial-symbols`. Versions follow [SemVer](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+
+- A joint-status roof reserves the reach of its splayed legs inside its own box. The legs rotate
+  about their top centre, so their feet sat outside the element by `h·sin 20.6° + half a stroke`
+  (about 0.16em): at the end of a line that ink belonged to nothing, and a printed page grew a 3px
+  horizontal scroll in Firefox (measured on `examples/actuarial-paper.html` at a 390px page box).
+  `.roof` now carries `--act-roof-reserve` as padding on both sides and insets the rule and the legs
+  by it, so the drawn geometry is unchanged and the feet are inside the box. `\overline` has no
+  legs and is untouched.
+
 ## 1.1.1 — 2026-12-08
 
 Stable release. The published files are identical to `1.1.1-rc.2` apart from the version: `dist/`,

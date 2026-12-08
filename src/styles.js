@@ -270,7 +270,18 @@ export const css = `
      past the right, with the legs hanging from the ends and their feet splayed
      outwards below. 0.10em of padding reproduces that margin in a text face,
      whose letters carry side bearings the math italic x does not. */
-  .roof { padding: 0 0.1em; }
+  /* A leg is a stroke of width \\actstroke rotated about its top centre by
+     20.6deg, so its foot lands outside the element's box: h*sin 20.6deg plus
+     half a stroke, about 0.16em at any size. That ink used to belong to
+     nothing, and a roof at the end of a line pushed the printed page sideways
+     by 3px in Firefox. The rule keeps the margins measured on the PDF, so the
+     overhang is reserved round the box instead: padding on both sides, with
+     the rule and its legs inset by the same amount, which leaves the drawn
+     geometry exactly where it was and puts the feet inside the box. */
+  .roof {
+    --act-roof-reserve: calc(0.34ex + 0.5 * var(--act-stroke));
+    padding: 0 calc(0.1em + var(--act-roof-reserve));
+  }
   .roof::before,
   .overline::before {
     content: "";
@@ -289,6 +300,12 @@ export const css = `
     border-top: var(--act-stroke) solid currentColor;
     pointer-events: none;
   }
+  /* The roof's rule stops where its legs begin, inside the reserved box. The
+     overline has no legs, so it keeps the whole of its padding as rule. */
+  .roof::after {
+    left: var(--act-roof-reserve);
+    right: var(--act-roof-reserve);
+  }
   /* The roof's legs splay outwards under the rule the way \\overanglebracket
      draws them: 0.3ex across for 0.8ex down, the foot level with the rule's
      end and the head clear of the letters. */
@@ -306,11 +323,11 @@ export const css = `
     pointer-events: none;
   }
   .roof-leg-l {
-    left: 0;
+    left: var(--act-roof-reserve);
     transform: rotate(20.6deg);
   }
   .roof-leg-r {
-    right: 0;
+    right: var(--act-roof-reserve);
     transform: rotate(-20.6deg);
   }
   /* A status that holds a capital lifts the rule from the x-height to the cap
