@@ -13,7 +13,7 @@ is not a pass.
 | Version commit (`main` when 1.2.0 was set) | `70d3b5128280fb1a4a8f4c93bfb46ec05f206b69` |
 | Its tree | `1fac525fb68827f1668dcbacd9ea0bb2318ef66c` |
 | Commits after it | `ecac761` (the `node-lines` job; the leftover `barClass` re-export removed), `2a3ef0f` (audit corrections), then the visual-gate correction, the `audit-numbers` test and the candidate notes. Every size below is measured on `2a3ef0f`'s `dist/`, which `test/audit-numbers.test.js` enforces has not moved |
-| Last tag | `v1.2.0-rc.2` (on `d7d3802`), pre-release with 8 assets; `v1.2.0-rc.1` stays on `d0206fe` |
+| Last tag | `v1.2.0-rc.3` (on `6f763b7`), pre-release with 8 assets; `v1.2.0-rc.2` stays on `d7d3802` |
 | npm | `npm view actuarial-symbols version` → `E404`, the name is still free |
 | Node / npm used locally | `v22.23.4` / `9.2.0` (npm 9 only runs build/test; the release job installs its own) |
 
@@ -86,6 +86,17 @@ the suite until the audit is updated.
   `a2b5abe` (<https://github.com/ErChulo/webIAN-freebuff/actions/runs/47998784385>),
   had CI, Browser probes, Life script subset and Pages green. G06's probes and
   the visual captures therefore cover the tree the sizes above describe.
+- `v1.2.0-rc.3` at `6f763b7`: Build & Publish Release
+  <https://github.com/ErChulo/webIAN-freebuff/actions/runs/48005176901> — every job
+  succeeded: `verify` (129 tests, tag named as a candidate, `npm publish
+  --dry-run`), `ci / build`, `ci / Node 18`, `20`, `22` and `24 import and
+  require`, `browsers / tie` and `release`. GitHub pre-release with 8 assets;
+  `candidate tag v1.2.0-rc.3 skipped` again, so npm is untouched. The dry-run
+  also showed setup-node writing an `.npmrc` with `NODE_AUTH_TOKEN` (its own
+  input defaults to the GitHub token) and `always-auth`, so both release
+  checkouts dropped `registry-url`; the publish now relies on the `id-token`
+  permission and the default registry. That change is committed after this tag,
+  so the `v1.2.0` tag will be its first run.
 - `v1.2.0-rc.2` at `d7d3802`: Build & Publish Release
   <https://github.com/ErChulo/webIAN-freebuff/actions/runs/48002969059> — verify
   (127 tests, tag named as a candidate of 1.2.0), browsers (nine probes × three

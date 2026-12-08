@@ -25,11 +25,16 @@ jobs:
       # new enough npm, and the upgrade below keeps it current whatever the image
       # carries. The npm cache is deliberately off: a cached tarball is one more
       # thing between the tag and the published bytes.
+      # No registry-url here: setup-node would write an .npmrc holding
+      # NODE_AUTH_TOKEN (its own input defaults to the GitHub token) and
+      # always-auth, which npm 12 already warns about. A GitHub token is not an
+      # npm credential, and presence of one can keep npm from taking the OIDC
+      # path, so the publish relies on the id-token permission alone and the
+      # default registry.
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '24'
-          registry-url: 'https://registry.npmjs.org'
 
       - name: Install the current npm
         run: npm install -g npm@latest
@@ -101,7 +106,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '24'
-          registry-url: 'https://registry.npmjs.org'
 
       - name: Install the current npm
         run: npm install -g npm@latest
