@@ -1,5 +1,5 @@
 import { sheet } from './styles.js';
-import { barClass, escapeHtml, renderSymbol, renderTex, renderTwoLet } from './parser.js';
+import { escapeHtml, renderSymbol, renderTex, renderTwoLet } from './parser.js';
 import { lowerTuck } from './lower-tuck.js';
 import { createBoundedCache } from './ink-cache.js';
 import { TAGS } from './tags.js';
@@ -529,4 +529,6 @@ for (const prop of ['due', 'continuous', 'paidup', 'ring']) reflectBoolean(ActSh
    diagnostic, not part of the layout contract. */
 export const liveElementCount = () => liveElements.size;
 
-export { barClass, renderTex, VERSION };
+// barClass stays in parser.js, where the renderers call it; the element module
+// had no use for it after the two engines were unified and only re-exported it.
+export { renderTex, VERSION };

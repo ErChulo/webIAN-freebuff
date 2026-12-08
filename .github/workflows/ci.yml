@@ -38,3 +38,32 @@ jobs:
 
       - name: Build demo
         run: npm run build:demo
+
+  node-lines:
+    name: Node ${{ matrix.node }} import and require
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['18', '20', '22', '24']
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build library bundles
+        run: npm run build
+
+      # Executes import, import of the parser subpath, require() and require() of
+      # the subpath on this line. Below 20.19 require() must throw
+      # ERR_REQUIRE_ESM; on 20.19+, 22.12+ and 24 it must return the namespace.
+      - name: Import and require on this Node line
+        run: node tools/node-lines.mjs
