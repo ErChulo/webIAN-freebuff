@@ -26,7 +26,7 @@ adds it.
 
 | Id | Status | Files | Proof |
 | :-- | :-- | :-- | :-- |
-| D1 ESM entry | fixed | `package.json`, `build.mjs`, `src/auto.js`, `src/define.js` (entry), `test/version.test.js` | manifest assertions; outside-repo consumers: `import` (13 exports), `require` → 13 keys on Node 22.23.4, never `{}`; IIFE in a classic `<script>` |
+| D1 ESM entry | fixed | `package.json`, `build.mjs`, `src/auto.js`, `test/version.test.js` | manifest assertions; outside-repo consumers: `import` (13 exports), `require` → 13 keys on Node 22.23.4, never `{}`; IIFE in a classic `<script>` |
 | D2 two engines | fixed | `src/parser.js` (`renderSymbol`, `renderTwoLet`), `src/actuarial-symbols.js`, `test/elements.test.js`, `tools/pdf-deltas/engine-parity.mjs` | 7 macro/element pairs identical to the character in Node, and equal boxes in Chromium 159.0.8154.6, Firefox 159, WebKit 27.2 |
 | D3 typed properties | fixed | `index.d.ts`, `src/actuarial-symbols.js`, `test/elements.test.js`, `/tmp/consumers/consumer.ts` | every declared member reflects; `tsc --noEmit --strict` consumer exit 0 |
 | D4 reconnection | fixed | `src/actuarial-symbols.js`, `test/elements.test.js`, `tools/pdf-deltas/lifecycle-reconnect.mjs` | reattach+edit renders; 1000 cycles add no registration; probe passes in three engines |
@@ -35,7 +35,7 @@ adds it.
 | D7 release workflow | fixed | `.github/workflows/release.yml`, `.github/workflows/browser-probes.yml` | Node 24, npm ≥ 11.5.1 check, no token conditions, `needs: [verify, browsers]`; the `v1.2.0-rc.1` run created the pre-release and skipped npm |
 | H1 escaping | fixed | `src/parser.js`, `test/parser.test.js`, `test/spacing.test.js` | quotes escaped; 6 payloads × 6 positions leave no live markup |
 | H2 ink cache | fixed | `src/ink-cache.js`, `src/actuarial-symbols.js`, `test/ink-cache.test.js` | 64-entry LRU, eviction and recency tested |
-| H3 define entry | added | `src/define.js` → `dist/define.esm.js`, `index.d.ts`, `test/elements.test.js` | prefix define returns 16 tags, default names untouched |
+| H3 define entry | added | `src/actuarial-symbols.js` → `dist/define.esm.js`, `index.d.ts`, `test/elements.test.js` | prefix define returns 16 tags, default names untouched |
 | H4 duplicate tag | added | `src/actuarial-symbols.js`, `test/elements.test.js` | one warning naming both versions; the other copy keeps the tag |
 | H5 pure parser | verified | `dist/parser.esm.js`, `parser.d.ts` | imported in Node with no DOM: `renderTex`, `renderSymbol`, `renderTwoLet`, `escapeHtml` |
 | H6 CSP | verified, limited | `tools/pdf-deltas/csp.mjs`, `README.md`, `README2.md` | strict header, zero violations in three engines; Trusted Types documented as a limit, not claimed |
