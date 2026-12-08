@@ -24,6 +24,12 @@
 // starred run must sit at the one 0.41em both with the rule in the sheet and
 // after it is deleted.
 //
+// The claim is about the row a reader sees, so the same four cases are run at a
+// 200 px em (the size the other probes measure, where each tuck is tens of
+// pixels) and at a 24 px em, where 0.41 em is 5 px and the row's levelness has
+// to survive whole-pixel layout. They are run again at deviceScaleFactor 2,
+// because that is the axis a half-pixel offset moves on.
+//
 // Playwright is not a dependency of the package: point PLAYWRIGHT_MODULE at an
 // installed copy, as capture.mjs does, and serve the repository:
 //
@@ -42,53 +48,32 @@ if (!engine) throw new Error(`unknown PLAYWRIGHT_BROWSER: ${engineName}`);
 
 const HARNESS =
   process.env.DELTAS_URL || 'http://127.0.0.1:5599/test/visual/harness.html';
-const EM = 200;
 // The manual's p7 pair: two lower numbers on one status, one under a descender.
 const PLAIN = '\\actsymb{A}{\\nthtop{3}{x}\\nthbottom{1}{y}\\nthbottom{2}{z}}';
 const STARRED = '\\actsymb{A}{\\nthbottom*{1}{y}\\nthbottom*{2}{z}}';
 const ALIGNED = 0.41;
 const DESCENDING = 0.55;
 const FLAT = 0.17;
+// Whole-pixel layout has to stay inside this, at every size: 0.6 px is the
+// rounding two engines can disagree by, not room for a stagger to hide in.
 const TOLERANCE = 0.6;
 
+const CONFIGS = [
+  { em: 200, dpr: 1 },
+  { em: 24, dpr: 1 },
+  { em: 200, dpr: 2 },
+  { em: 24, dpr: 2 },
+];
+
 const browser = await engine.launch();
-const page = await browser.newPage({
-  viewport: { width: 1200, height: 800 },
-  deviceScaleFactor: 1,
-});
-await page.goto(HARNESS);
-await page.waitForFunction(() => customElements.get('act-math'));
-await page.evaluate(() => document.fonts.ready);
 
-await page.evaluate((em) => {
-  document.documentElement.innerHTML = `
-    <style>
-      body { margin: 0; background: #fff; color: #000; }
-      #rack { display: flex; flex-direction: column; gap: 1em; }
-      .case {
-        display: inline-block;
-        font-family: system-ui, "DejaVu Sans", Arial, sans-serif;
-        font-size: ${em}px;
-        line-height: 1;
-        padding: 0.5em 0.45em;
-        white-space: nowrap;
-      }
-      act-math { display: inline-block; }
-    </style>
-    <div id="rack"></div>`;
-}, EM);
-
-const frames = () =>
+const frames = (page) =>
   page.evaluate(
     () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
   );
 
-const supportsHas = await page.evaluate(() =>
-  CSS.supports('selector(:has(*))')
-);
-
-// One fresh symbol in the rack.
-async function build(tex) {
+// One fresh symbol in the rack, at the page's em.
+async function build(page, tex) {
   await page.evaluate((tex) => {
     const rack = document.getElementById('rack');
     rack.innerHTML = '';
@@ -99,13 +84,13 @@ async function build(tex) {
     box.append(math);
     rack.append(box);
   }, tex);
-  await frames();
+  await frames(page);
 }
 
 // Put the run rule in the adopted sheet or take it out, the way an engine with
 // no :has() would leave it. The element's own measurement is untouched: the
 // rule only positions the number, and the tuck is written inline either way.
-async function setRunRule(present) {
+async function setRunRule(page, present) {
   return page.evaluate((present) => {
     const root = document.querySelector('act-math')?.shadowRoot;
     const sheet = root && root.adoptedStyleSheets && root.adoptedStyleSheets[0];
@@ -150,7 +135,7 @@ async function setRunRule(present) {
 }
 
 // Every wrap that carries a lower number: its number is the wrap's last child.
-async function read() {
+async function read(page) {
   return page.evaluate(() => {
     const root = document.querySelector('act-math').shadowRoot;
     const wraps = [...root.querySelectorAll('.preced-wrap')]
@@ -190,28 +175,50 @@ const CASES = [
   { key: 'starred run, rule deleted', tex: STARRED, rule: false },
 ];
 
-const rows = [];
-for (const { key, tex, rule } of CASES) {
-  await build(tex);
-  const sheet = await setRunRule(rule);
-  await frames();
-  rows.push({ key, rule, sheet, members: await read() });
-}
-
-console.log(
-  'case                         index  aligned  inline    gap px  top spread px'
-);
-for (const row of rows) {
-  row.members.forEach((m, i) => {
-    console.log(
-      (i === 0 ? row.key : '').padEnd(27),
-      m.num.padEnd(6),
-      String(m.aligned).padEnd(8),
-      (m.inline || '(none)').padEnd(9),
-      String(f(m.gap)).padStart(7),
-      String(i === 0 ? f(spread(row.members)) : '').padStart(15)
-    );
+// The four cases on a fresh page at one em and one device pixel ratio, plus the
+// restore that shows the deleted rule can be put back.
+async function measure({ em, dpr }) {
+  const page = await browser.newPage({
+    viewport: { width: 1200, height: 800 },
+    deviceScaleFactor: dpr,
   });
+  await page.goto(HARNESS);
+  await page.waitForFunction(() => customElements.get('act-math'));
+  await page.evaluate(() => document.fonts.ready);
+  const supportsHas = await page.evaluate(() => CSS.supports('selector(:has(*))'));
+  await page.evaluate((em) => {
+    document.documentElement.innerHTML = `
+      <style>
+        body { margin: 0; background: #fff; color: #000; }
+        #rack { display: flex; flex-direction: column; gap: 1em; }
+        .case {
+          display: inline-block;
+          font-family: system-ui, "DejaVu Sans", Arial, sans-serif;
+          font-size: ${em}px;
+          line-height: 1;
+          padding: 0.5em 0.45em;
+          white-space: nowrap;
+        }
+        act-math { display: inline-block; }
+      </style>
+      <div id="rack"></div>`;
+  }, em);
+
+  const rows = [];
+  for (const { key, tex, rule } of CASES) {
+    await build(page, tex);
+    const sheet = await setRunRule(page, rule);
+    await frames(page);
+    rows.push({ key, rule, sheet, members: await read(page) });
+  }
+
+  await build(page, PLAIN);
+  const restoredSheet = await setRunRule(page, true);
+  await frames(page);
+  const restored = { sheet: restoredSheet, members: await read(page) };
+  await page.close();
+
+  return { supportsHas, rows, restored };
 }
 
 let ok = true;
@@ -220,116 +227,138 @@ function check(name, pass, detail) {
   console.log(`${pass ? 'ok  ' : 'FAIL'}  ${name}${detail ? `: ${detail}` : ''}`);
 }
 
-console.log(
-  `engine   ${engineName} ${browser.version()}, :has() ${supportsHas ? 'supported, so the run rule is deleted from the adopted sheet' : 'unsupported, so the engine has dropped the rule itself'}`
-);
+let has = null;
 
-// The rule has to be found and taken out for the measurement to mean anything.
-const [presentPlain, deletedPlain, presentStarred, deletedStarred] = rows;
-check(
-  'the run rule is one rule in the adopted sheet',
-  Boolean(presentPlain.sheet.present && /:has\(/.test(presentPlain.sheet.present)),
-  presentPlain.sheet.present || presentPlain.sheet.error || 'not found'
-);
-check(
-  'deleting it takes exactly one rule out of the sheet',
-  deletedPlain.sheet.count === presentPlain.sheet.count - 1,
-  `${presentPlain.sheet.count} rules with it, ${deletedPlain.sheet.count} without`
-);
-check(
-  'the rule it deleted is the run, not the starred form',
-  /:has\(/.test(deletedPlain.sheet.deleted || '') &&
-    !/\.aligned/.test(deletedPlain.sheet.deleted || ''),
-  deletedPlain.sheet.deleted
-);
-check(
-  'both lower numbers of the run are in the sample',
-  presentPlain.members.length === 2 && presentPlain.members.every((m) => !m.aligned),
-  presentPlain.members.map((m) => `${m.num} under ${m.status}`).join(', ')
-);
+for (const config of CONFIGS) {
+  const { em, dpr } = config;
+  const label = `em ${em} dpr ${dpr}`;
+  const set = await measure(config);
+  if (has === null) has = set.supportsHas;
+  const { rows, restored } = set;
 
-// With the rule: the run is level at the one tuck, which is the behaviour the
-// docs credit to the rule.
-const base = presentPlain.members;
-check(
-  'the rule levels the run',
-  Math.abs(spread(base)) <= TOLERANCE &&
-    base.every((m) => Math.abs(m.gap - inPx(m, `${ALIGNED}em`)) <= TOLERANCE),
-  `spread ${f(spread(base))} px, gaps ${base.map((m) => f(m.gap)).join(' / ')} px for ${f(inPx(base[0], `${ALIGNED}em`))} px`
-);
-check(
-  'the run is level where both wrap boxes end together',
-  Math.abs(base[0].wrapBottom - base[1].wrapBottom) <= TOLERANCE,
-  `wrap bottoms ${f(base[0].wrapBottom)} and ${f(base[1].wrapBottom)}`
-);
+  console.log(`\n[${label}]`);
+  console.log(
+    'case                         index  aligned  inline    gap px  top spread px'
+  );
+  for (const row of rows) {
+    row.members.forEach((m, i) => {
+      console.log(
+        (i === 0 ? row.key : '').padEnd(27),
+        m.num.padEnd(6),
+        String(m.aligned).padEnd(8),
+        (m.inline || '(none)').padEnd(9),
+        String(f(m.gap)).padStart(7),
+        String(i === 0 ? f(spread(row.members)) : '').padStart(15)
+      );
+    });
+  }
 
-// Without the rule: the measured per-status tuck, and the stagger it makes.
-const drop = deletedPlain.members;
-check(
-  'the element still measures each status without the rule',
-  drop[0].inline !== '' &&
-    drop[1].inline !== '' &&
-    drop[0].inline !== drop[1].inline,
-  `inline ${drop.map((m) => m.inline || '(none)').join(' / ')}`
-);
-check(
-  'each number sits at its own measured tuck',
-  drop.every((m) => Math.abs(m.gap - inPx(m, m.inline || '0')) <= TOLERANCE),
-  drop
-    .map((m) => `${m.status}: ${f(m.gap)} px for ${m.inline} = ${f(inPx(m, m.inline || '0'))} px`)
-    .join(', ')
-);
-check(
-  'the descender carries the 0.55em tuck and the flat letter the 0.17em one',
-  Math.abs(inPx(drop[0], `${DESCENDING}em`) - inPx(drop[0], drop[0].inline || '0')) <= TOLERANCE &&
-    Math.abs(inPx(drop[1], `${FLAT}em`) - inPx(drop[1], drop[1].inline || '0')) <= TOLERANCE,
-  `${drop[0].status} ${drop[0].inline || '(none)'}, ${drop[1].status} ${drop[1].inline || '(none)'}`
-);
-check(
-  'the fallback staggers, so the run no longer reads level',
-  Math.abs(spread(drop)) > TOLERANCE &&
-    Math.abs(spread(drop) - (drop[0].gap - drop[1].gap)) <= TOLERANCE,
-  `spread ${f(spread(drop))} px, the two tucks differ by ${f(drop[0].gap - drop[1].gap)} px`
-);
+  const [presentPlain, deletedPlain, presentStarred, deletedStarred] = rows;
 
-// The starred form is the half that has to survive on its own.
-const starredGaps = (members) => members.map((m) => f(m.gap));
-check(
-  'the starred run is level with the rule in place',
-  Math.abs(spread(presentStarred.members)) <= TOLERANCE &&
-    presentStarred.members.every((m) => Math.abs(m.gap - inPx(m, `${ALIGNED}em`)) <= TOLERANCE),
-  `spread ${f(spread(presentStarred.members))} px, gaps ${starredGaps(presentStarred.members).join(' / ')} px`
-);
-check(
-  'the starred wraps ask the element for no measurement',
-  presentStarred.members.every((m) => m.aligned && m.inline === ''),
-  presentStarred.members.map((m) => `aligned ${m.aligned}, inline ${m.inline || '(none)'}`).join('; ')
-);
-check(
-  'with the rule gone the starred form stays level at the same tuck',
-  Math.abs(spread(deletedStarred.members)) <= TOLERANCE &&
-    deletedStarred.members.every(
-      (m, i) => Math.abs(m.gap - presentStarred.members[i].gap) <= TOLERANCE
-    ),
-  `spread ${f(spread(deletedStarred.members))} px, gaps ${starredGaps(deletedStarred.members).join(' / ')} px against ${starredGaps(presentStarred.members).join(' / ')} px`
-);
+  check(
+    `${label}: the run rule is one rule in the adopted sheet`,
+    Boolean(presentPlain.sheet.present && /:has\(/.test(presentPlain.sheet.present)),
+    presentPlain.sheet.present || presentPlain.sheet.error || 'not found'
+  );
+  check(
+    `${label}: deleting it takes exactly one rule out of the sheet`,
+    deletedPlain.sheet.count === presentPlain.sheet.count - 1,
+    `${presentPlain.sheet.count} rules with it, ${deletedPlain.sheet.count} without`
+  );
+  check(
+    `${label}: the rule it deleted is the run, not the starred form`,
+    /:has\(/.test(deletedPlain.sheet.deleted || '') &&
+      !/\.aligned/.test(deletedPlain.sheet.deleted || ''),
+    deletedPlain.sheet.deleted
+  );
+  check(
+    `${label}: both lower numbers of the run are in the sample`,
+    presentPlain.members.length === 2 && presentPlain.members.every((m) => !m.aligned),
+    presentPlain.members.map((m) => `${m.num} under ${m.status}`).join(', ')
+  );
 
-// The probe deletes a rule from a live sheet, so put it back and show the run
-// is level again: without this the measurement could be of a broken page.
-await build(PLAIN);
-const restored = await setRunRule(true);
-await frames();
-const back = await read();
-check(
-  'the run rule goes back in and levels the run again',
-  restored.ok && Math.abs(spread(back)) <= TOLERANCE,
-  restored.ok ? `spread ${f(spread(back))} px after restoring ${restored.restored}` : restored.error
-);
+  // With the rule: the run is level at the one tuck, which is the behaviour the
+  // docs credit to the rule.
+  const base = presentPlain.members;
+  check(
+    `${label}: the rule levels the run`,
+    Math.abs(spread(base)) <= TOLERANCE &&
+      base.every((m) => Math.abs(m.gap - inPx(m, `${ALIGNED}em`)) <= TOLERANCE),
+    `spread ${f(spread(base))} px, gaps ${base.map((m) => f(m.gap)).join(' / ')} px for ${f(inPx(base[0], `${ALIGNED}em`))} px`
+  );
+  check(
+    `${label}: the run is level where both wrap boxes end together`,
+    Math.abs(base[0].wrapBottom - base[1].wrapBottom) <= TOLERANCE,
+    `wrap bottoms ${f(base[0].wrapBottom)} and ${f(base[1].wrapBottom)}`
+  );
+
+  // Without the rule: the measured per-status tuck, and the stagger it makes.
+  const drop = deletedPlain.members;
+  check(
+    `${label}: the element still measures each status without the rule`,
+    drop[0].inline !== '' && drop[1].inline !== '' && drop[0].inline !== drop[1].inline,
+    `inline ${drop.map((m) => m.inline || '(none)').join(' / ')}`
+  );
+  check(
+    `${label}: each number sits at its own measured tuck`,
+    drop.every((m) => Math.abs(m.gap - inPx(m, m.inline || '0')) <= TOLERANCE),
+    drop
+      .map((m) => `${m.status}: ${f(m.gap)} px for ${m.inline} = ${f(inPx(m, m.inline || '0'))} px`)
+      .join(', ')
+  );
+  check(
+    `${label}: the descender carries the 0.55em tuck and the flat letter the 0.17em one`,
+    Math.abs(inPx(drop[0], `${DESCENDING}em`) - inPx(drop[0], drop[0].inline || '0')) <= TOLERANCE &&
+      Math.abs(inPx(drop[1], `${FLAT}em`) - inPx(drop[1], drop[1].inline || '0')) <= TOLERANCE,
+    `${drop[0].status} ${drop[0].inline || '(none)'}, ${drop[1].status} ${drop[1].inline || '(none)'}`
+  );
+  check(
+    `${label}: the fallback staggers, so the run no longer reads level`,
+    Math.abs(spread(drop)) > TOLERANCE &&
+      Math.abs(spread(drop) - (drop[0].gap - drop[1].gap)) <= TOLERANCE,
+    `spread ${f(spread(drop))} px, the two tucks differ by ${f(drop[0].gap - drop[1].gap)} px`
+  );
+
+  // The starred form is the half that has to survive on its own.
+  const starredGaps = (members) => members.map((m) => f(m.gap));
+  check(
+    `${label}: the starred run is level with the rule in place`,
+    Math.abs(spread(presentStarred.members)) <= TOLERANCE &&
+      presentStarred.members.every((m) => Math.abs(m.gap - inPx(m, `${ALIGNED}em`)) <= TOLERANCE),
+    `spread ${f(spread(presentStarred.members))} px, gaps ${starredGaps(presentStarred.members).join(' / ')} px`
+  );
+  check(
+    `${label}: the starred wraps ask the element for no measurement`,
+    presentStarred.members.every((m) => m.aligned && m.inline === ''),
+    presentStarred.members.map((m) => `aligned ${m.aligned}, inline ${m.inline || '(none)'}`).join('; ')
+  );
+  check(
+    `${label}: with the rule gone the starred form stays level at the same tuck`,
+    Math.abs(spread(deletedStarred.members)) <= TOLERANCE &&
+      deletedStarred.members.every(
+        (m, i) => Math.abs(m.gap - presentStarred.members[i].gap) <= TOLERANCE
+      ),
+    `spread ${f(spread(deletedStarred.members))} px, gaps ${starredGaps(deletedStarred.members).join(' / ')} px against ${starredGaps(presentStarred.members).join(' / ')} px`
+  );
+
+  // The probe deletes a rule from a live sheet, so put it back and show the run
+  // is level again: without this the measurement could be of a broken page.
+  check(
+    `${label}: the run rule goes back in and levels the run again`,
+    restored.sheet.ok && Math.abs(spread(restored.members)) <= TOLERANCE,
+    restored.sheet.ok
+      ? `spread ${f(spread(restored.members))} px after restoring ${restored.sheet.restored}`
+      : restored.sheet.error
+  );
+}
 
 await browser.close();
 console.log(
+  `\nengine   ${engineName} ${browser.version()}, :has() ${has ? 'supported, so the run rule is deleted from the adopted sheet' : 'unsupported, so the engine has dropped the rule itself'}`
+);
+console.log(
   ok
-    ? 'fallback measured: without :has() a plain run staggers by the measured tuck and the starred form stays level'
+    ? 'fallback measured: without :has() a plain run staggers by the measured tuck and the starred form stays level, at 200 px and at body text, at DPR 1 and 2'
     : 'the fallback does not match the docs'
 );
 process.exit(ok ? 0 : 1);

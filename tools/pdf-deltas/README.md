@@ -5,8 +5,11 @@ The scripts that produce `test/visual/screenshots/pdf-deltas.png` and every numb
 part of `npm test`: they need `mutool`, `pdftoppm`, Pillow, numpy and Playwright, none of which are
 dependencies here. Two of these scripts do run in CI, each in its own opt-in workflow, because the
 page-side checks they make need a browser and nothing else: `override-angle-tail.mjs`,
-`override-lower-tuck.mjs` and `no-has-fallback.mjs` in `.github/workflows/browser-probes.yml`, and
-`life-script-subset.mjs` in `.github/workflows/life-script-subset.yml`.
+`override-lower-tuck.mjs`, `no-has-fallback.mjs` and `katex-coexistence.mjs` in
+`.github/workflows/browser-probes.yml`, and `life-script-subset.mjs` in
+`.github/workflows/life-script-subset.yml`. Those two workflows run every probe once per engine, and
+`test/probe-coverage.test.js` under `npm test` fails when one of them stops covering a probe, an
+engine or the package a probe loads, so the wiring cannot fall behind silently again.
 
 ```bash
 export PDF_DELTAS_DIR=/tmp/pdf-deltas        # anywhere writable; holds the caches and outputs
@@ -154,8 +157,9 @@ node tools/pdf-deltas/override-angle-tail.mjs   # DELTAS_URL moves the harness o
 
 `.github/workflows/browser-probes.yml` runs the three probes on every push to `main` and every pull
 request against it, against the freshly built `dist`, with Playwright pinned to 1.65.2 and kept out of
-`package.json`. Each of the three page probes runs once per engine there — Chromium, Firefox and
-WebKit — because a movement or a cascade measured in one parser is a claim about one parser. They
+`package.json`. Each of the four page probes that workflow runs does so once per engine — Chromium,
+Firefox and WebKit — because a movement or a cascade measured in one parser is a claim about one
+parser, and the life-script probe runs the same way in its own workflow. They
 share one workflow because they need the same served harness and the same Playwright install; it is a workflow of its own rather than a job in `ci.yml`, so disabling it in the
 Actions tab is all it takes to opt out, and `workflow_dispatch` runs it by hand.
 
@@ -197,7 +201,10 @@ lives in the shadow tree, so the symbol and `:root` are the two hooks.
 The override holds in all three engines: `0.30em` from the symbol and from `:root` reaches the
 number and the element leaves it alone (no inline write) in Chromium, Firefox and WebKit alike. The
 gap reads 30.59 px in Chromium and WebKit and 30.6 in Firefox; the default reads 56.09 against 56.1,
-the same hundredth-of-a-pixel layout rounding the fallback probe sees.
+the same hundredth-of-a-pixel layout rounding the fallback probe sees. The same three cases run at a
+24 px em, where the index's em is 12.24 px: the default tuck is 6.72 px, and the authored `0.30em`
+lands the number 3.67 px below the wrap — still the authored value, still not overwritten, at a size
+where that is under four pixels.
 
 ## The fallback where `:has()` is missing, measured
 
@@ -240,6 +247,40 @@ Firefox lays the wrap boxes out half a pixel lower (bottom edge 394.5 px against
 (62 to 61), the selector the probe takes out and the no-inline-tuck rule for a starred wrap are
 identical everywhere. All three engines support `:has()`, so all three are measured by deleting the
 rule rather than by an engine that dropped it. A failure in any of the three passes fails the run.
+
+The claim is about the row a reader sees, so the probe runs the four cases at two sizes: a 200 px em,
+where the tucks are tens of pixels, and a 24 px em, where 0.41 em is 5.02 px. At 24 px the numbers
+read 5.02 / 5.02 px with the rule, so the run is still level to the pixel, and 6.72 / 2.08 px without
+it — a 4.64 px stagger. Each size is measured at `deviceScaleFactor` 1 and 2, and the readings are
+the same at both: the only thing that moves at 2 is the wrap boxes' absolute bottom edge (47.53 px at
+DPR 1, 46.53 px at DPR 2 in Chromium), not their distance from each other or the gaps.
+
+## KaTeX beside the component, measured
+
+The bundled face is registered with the document (`src/life-script-font.js`), so it is visible to
+every element on the page, not only to the symbol that asked for it; `unicode-range` is what keeps it
+to ℓ, ℒ and 𝒟. The life-script probe shows the face draws those three. `katex-coexistence.mjs`
+shows the other half — that a real math typesetter on the same page keeps its own glyphs — by
+rendering KaTeX, measuring it, then adding the component (and with it the face) and measuring again.
+
+```bash
+npm install --no-save --no-package-lock katex@0.16.25   # loaded from node_modules by the page
+npm run build && python3 -m http.server 5599 --bind 127.0.0.1 &
+node tools/pdf-deltas/katex-coexistence.mjs   # DELTAS_URL / PLAYWRIGHT_BROWSER as the others
+```
+
+At a 24 px line, KaTeX's box and its \ell glyph measure 12 x 34 px in Chromium, 12 x 34 in Firefox
+and 12.02 x 34 in WebKit, with `A_{x}^{(m)}` at 57.44, 56.45 and 56.44 px. Adding the symbol changes
+none of those numbers in any engine, while the symbol's own glyph advances 10 px — the bundle's
+0.417 em at 24 px — in a family that starts with `Act Life Script` and a KaTeX glyph whose family is
+`KaTeX_Main`. Widths alone would not prove the two are different faces: at this size KaTeX's \ell
+and the subset's ℓ land within 0.1 px of each other, so the families are the check.
+
+Two things the probe had to wait for, both of which first showed up as a false difference: KaTeX's
+stylesheet is a `<link>`, and `document.fonts.ready` does not wait for a link to apply (in WebKit the
+first reading was of unstyled markup, 13.79 px wide); and KaTeX loads its faces lazily, so the probe
+now waits until three readings in a row agree. With those waits the invariance is exact in all three
+engines, which is what the claim says.
 
 ## The bundled script subset, measured
 

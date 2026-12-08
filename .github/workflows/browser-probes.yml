@@ -55,9 +55,11 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-1.65.2-${{ runner.os }}
 
-      - name: Install Playwright
+      # KaTeX is installed beside Playwright because the coexistence probe loads
+      # it from the served tree; neither is a dependency of the package.
+      - name: Install Playwright and KaTeX
         run: |
-          npm install --no-save --no-package-lock playwright@1.65.2
+          npm install --no-save --no-package-lock playwright@1.65.2 katex@0.16.25
           # WebKit needs the GTK and GStreamer libraries `--with-deps` installs;
           # with them the step below is a gate like the other two.
           npx playwright install --with-deps chromium firefox webkit
@@ -108,6 +110,23 @@ jobs:
 
       - name: Measure the lower-tuck override (WebKit)
         run: node tools/pdf-deltas/override-lower-tuck.mjs
+        env:
+          PLAYWRIGHT_BROWSER: webkit
+
+      # KaTeX beside the component: the bundle's face is registered with the
+      # document, so a page that also typesets math has to keep its own glyphs.
+      - name: Measure the KaTeX coexistence (Chromium)
+        run: node tools/pdf-deltas/katex-coexistence.mjs
+        env:
+          PLAYWRIGHT_BROWSER: chromium
+
+      - name: Measure the KaTeX coexistence (Firefox)
+        run: node tools/pdf-deltas/katex-coexistence.mjs
+        env:
+          PLAYWRIGHT_BROWSER: firefox
+
+      - name: Measure the KaTeX coexistence (WebKit)
+        run: node tools/pdf-deltas/katex-coexistence.mjs
         env:
           PLAYWRIGHT_BROWSER: webkit
 
