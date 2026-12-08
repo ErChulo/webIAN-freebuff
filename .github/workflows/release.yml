@@ -74,14 +74,24 @@ jobs:
       - name: Fail if the committed dist/ is stale
         run: git diff --exit-code dist
 
+      # The publish path itself is exercised on the tag, not only by hand: this
+      # packs, prints the size npm would publish and stops before the exchange.
+      - name: Dry-run the publish
+        run: npm publish --dry-run
+
   # The publish job needs this one, so a tag whose commit fails the page probes
   # in Chromium, Firefox or WebKit is never published. The probes live in their
   # own workflow, which is also run on every push to main.
   browsers:
     uses: ./.github/workflows/browser-probes.yml
 
+  # The unit tests in `verify` do not execute the import/require behaviour, so
+  # the tag runs CI too: build, the four Node lines and the demo build.
+  ci:
+    uses: ./.github/workflows/ci.yml
+
   release:
-    needs: [verify, browsers]
+    needs: [verify, browsers, ci]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository

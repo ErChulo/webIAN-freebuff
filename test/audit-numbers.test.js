@@ -4,6 +4,8 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
+import { packDryRun } from './pack-figures.js';
+
 /* The audit quotes sizes that the build produces, and those numbers went stale
    twice after later commits: a removed re-export moves every bundle by a few
    bytes and the tarball by a few more. This test re-measures them and fails the
@@ -63,19 +65,7 @@ test('the audit bundle sizes are the bytes `dist/` holds', () => {
 });
 
 test('the audit tarball figures are the ones npm packs', () => {
-  const out = execFileSync('npm', ['pack', '--dry-run', '--json'], {
-    cwd: rootPath,
-    encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'ignore'],
-  });
-  // npm 10 and older print an array; npm 11 and later key the result by package
-  // name. Accept either, and complain if the shape is something else entirely.
-  const parsed = JSON.parse(out);
-  const [packed] = Array.isArray(parsed) ? parsed : Object.values(parsed);
-  assert.ok(
-    packed && typeof packed.size === 'number' && typeof packed.unpackedSize === 'number',
-    `npm pack --json gave an unexpected shape: ${out.slice(0, 200)}`
-  );
+  const packed = packDryRun(rootPath);
   const match = /(\d+) files, ([\d\s]+?) bytes packed, ([\d\s]+?) bytes unpacked/.exec(audit);
   assert.ok(match, 'the audit no longer states the packed and unpacked sizes');
   assert.equal(Number(match[1]), packed.files.length, `file count: the audit says ${match[1]}, npm packs ${packed.files.length}`);

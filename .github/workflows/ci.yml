@@ -7,6 +7,9 @@ on:
   pull_request:
     branches:
       - main
+  # A tag has to execute the same import/require matrix and dist check as main,
+  # so the release workflow calls this one instead of copying its jobs.
+  workflow_call:
 
 permissions:
   contents: read
