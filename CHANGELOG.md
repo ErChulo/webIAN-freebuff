@@ -17,6 +17,9 @@ rendering fixes, the entry points, reflected properties and spacing macros of
   URL answer 404.
 - The repository layout lists all five workflows, and `test/docs.test.js` now
   fails when a workflow file and that list disagree.
+- The playground has a **Gallery** tab: the five sample compositions as cards with a thumbnail
+  each, linking to the published pages. The README lists the same five with thumbnails instead of a
+  bullet per sample, so the repository page shows them too.
 - `examples/showcase.html` is a specimen spread published with the samples: the harder notation
   in running prose, KaTeX display arrays, a canvas survivorship plot, generated figures, two
   Mermaid diagrams and a short H.264 clip, with its media in `examples/media/`.

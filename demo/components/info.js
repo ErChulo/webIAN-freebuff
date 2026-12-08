@@ -80,7 +80,7 @@ function build() {
 
   const version = document.querySelector('.brand-version')?.textContent?.trim();
   for (const node of element.querySelectorAll('[data-version]')) {
-    node.textContent = version || 'v1.1.2';
+    node.textContent = version || 'v1.2.0';
   }
 
   element.querySelector('[data-close]').addEventListener('click', () => element.close());

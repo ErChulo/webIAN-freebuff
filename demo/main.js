@@ -3,10 +3,12 @@ import { initTheme } from './lib/theme.js';
 import { startRouter } from './lib/router.js';
 import { mountPlayground } from './views/playground.js';
 import { mountDocs } from './views/docs.js';
+import { mountGallery } from './views/gallery.js';
 
 const TITLES = {
   playground: 'Playground · web IAN',
   docs: 'Documentation · web IAN',
+  gallery: 'Gallery · web IAN',
 };
 
 initTheme();
@@ -28,16 +30,25 @@ if (header) {
 
 const app = document.getElementById('app');
 
-// Both views stay mounted so switching routes keeps the code pane, the preview
+// Every view stays mounted so switching routes keeps the code pane, the preview
 // font and the splitter position exactly as the author left them.
 const playgroundRoot = document.createElement('div');
 playgroundRoot.className = 'route';
 const docsRoot = document.createElement('div');
 docsRoot.className = 'route';
-app.append(playgroundRoot, docsRoot);
+const galleryRoot = document.createElement('div');
+galleryRoot.className = 'route';
+app.append(playgroundRoot, docsRoot, galleryRoot);
 
 const playground = mountPlayground(playgroundRoot);
 const docs = mountDocs(docsRoot);
+const gallery = mountGallery(galleryRoot);
+
+const VIEWS = {
+  playground: playgroundRoot,
+  docs: docsRoot,
+  gallery: galleryRoot,
+};
 
 function markNav(name) {
   for (const link of document.querySelectorAll('[data-nav]')) {
@@ -47,12 +58,11 @@ function markNav(name) {
 }
 
 startRouter((route) => {
-  const isDocs = route.name === 'docs';
-  playgroundRoot.hidden = isDocs;
-  docsRoot.hidden = !isDocs;
+  for (const [name, element] of Object.entries(VIEWS)) element.hidden = name !== route.name;
   markNav(route.name);
   document.title = TITLES[route.name];
 
-  if (isDocs) docs.show(route.section);
+  if (route.name === 'docs') docs.show(route.section);
+  else if (route.name === 'gallery') gallery.show();
   else playground.show();
 });

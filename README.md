@@ -26,18 +26,16 @@ push to `main`:
 
 **<https://erchulo.github.io/webIAN-freebuff/>** — playground on `#/playground`, documentation on `#/docs`.
 
-Three sample compositions are published beside it, so a reviewer can open them without a build:
+Five sample compositions are published beside it, so a reviewer can open them without a build; the
+playground's **Gallery** tab lists the same set.
 
-- **<https://erchulo.github.io/webIAN-freebuff/examples/actuarial-paper.html>** — a paper layout: a
-  justified measure, five numbered equations, an aligned derivation, a gallery of the harder notation
-  (joint statuses, precedence above and below, two-letter symbols, multiple decrement, m-thly), tables
-  that set the same quantities in KaTeX and in the page's own notation, and a d3 figure whose shaded
-  area is a continuous temporary annuity.
-- **<https://erchulo.github.io/webIAN-freebuff/examples/katex-mathjax.html>** — KaTeX, MathJax and the
-  notation on one page, each engine drawing its own glyphs.
-- **<https://erchulo.github.io/webIAN-freebuff/examples/showcase.html>** — a specimen spread: the
-  harder notation in running prose, KaTeX display arrays beside it, a canvas survivorship plot,
-  generated figures, two Mermaid diagrams and a short clip, to show how the engines sit together.
+| Sample | What it shows |
+| :-- | :-- |
+| [<img src="demo/public/gallery/showcase.jpg" alt="The specimen spread: a title, a lede and a gallery of notation." width="260">](https://erchulo.github.io/webIAN-freebuff/examples/showcase.html) | **A specimen spread** — the harder notation in running prose, KaTeX display arrays beside it, a canvas survivorship plot, generated figures, two Mermaid diagrams and a short clip, to show how the engines sit together. |
+| [<img src="demo/public/gallery/paper.jpg" alt="A justified paper with numbered equations." width="260">](https://erchulo.github.io/webIAN-freebuff/examples/actuarial-paper.html) | **A paper layout** — a justified measure, five numbered equations, an aligned derivation, a gallery of joint statuses, precedence above and below, two-letter symbols, multiple decrement and m-thly, that set the same quantities in KaTeX and in the page's own notation, and a d3 figure whose shaded area is a continuous temporary annuity. |
+| [<img src="demo/public/gallery/katex.jpg" alt="KaTeX, MathJax and the components on one page." width="260">](https://erchulo.github.io/webIAN-freebuff/examples/katex-mathjax.html) | **Three renderers, one page** — KaTeX, MathJax and the notation, each engine drawing its own glyphs. |
+| [<img src="demo/public/gallery/report.jpg" alt="A valuation report masthead with inline symbols in the summary." width="260">](https://erchulo.github.io/webIAN-freebuff/examples/report.html) | **A valuation report** — a fictional insurer's report, every construct set as prose, so each symbol has to survive a real sentence. |
+| [<img src="demo/public/gallery/kitchen.jpg" alt="One page listing a representative of every macro family." width="260">](https://erchulo.github.io/webIAN-freebuff/examples/kitchen-sink.html) | **The kitchen sink** — one short page with a representative of every macro family, including the monospace parity rows. |
 
 `.github/workflows/pages.yml` runs `npm run build:demo`, then publishes the demo with `dist/` and
 `examples/` copied beside it, so the samples import the bundle from the same commit. `vercel.json` is kept

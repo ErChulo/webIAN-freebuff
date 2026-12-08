@@ -6,6 +6,9 @@ export function parseRoute(hash = window.location.hash) {
   if (name === 'docs') {
     return { name: 'docs', section: decodeURIComponent(rest.join('/')) };
   }
+  if (name === 'gallery') {
+    return { name: 'gallery', section: '' };
+  }
   return { name: DEFAULT_ROUTE, section: '' };
 }
 
