@@ -68,7 +68,14 @@ test('the audit tarball figures are the ones npm packs', () => {
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'ignore'],
   });
-  const [packed] = JSON.parse(out);
+  // npm 10 and older print an array; npm 11 and later key the result by package
+  // name. Accept either, and complain if the shape is something else entirely.
+  const parsed = JSON.parse(out);
+  const [packed] = Array.isArray(parsed) ? parsed : Object.values(parsed);
+  assert.ok(
+    packed && typeof packed.size === 'number' && typeof packed.unpackedSize === 'number',
+    `npm pack --json gave an unexpected shape: ${out.slice(0, 200)}`
+  );
   const match = /(\d+) files, ([\d\s]+?) bytes packed, ([\d\s]+?) bytes unpacked/.exec(audit);
   assert.ok(match, 'the audit no longer states the packed and unpacked sizes');
   assert.equal(Number(match[1]), packed.files.length, `file count: the audit says ${match[1]}, npm packs ${packed.files.length}`);
