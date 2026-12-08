@@ -2,6 +2,87 @@
 
 All notable changes to `actuarial-symbols`. Versions follow [SemVer](https://semver.org/).
 
+## 1.2.0 — 2026-12-08
+
+The stable cut of `1.2.0-rc.1`: same tree, version apart. The release candidate
+exposed no further defect, so this entry deliberately repeats the candidate's
+list rather than adding to it.
+
+## 1.2.0-rc.1 — 2026-12-08
+
+A minor release: it adds entry points (`./parser`, `./define`, `./cdn`),
+reflected properties and the spacing macros, and it repairs the module
+contract. There are no runtime dependencies and no rendering change that a
+reference row in `refs/render-deltas.md` contradicts.
+
+### Breaking
+
+- **ESM only.** `main`, `module` and `exports["."].default` are the ESM bundle.
+  `require('actuarial-symbols')` no longer resolves to the IIFE and can no
+  longer return an empty object: on Node 22.12 and later it loads the ESM entry
+  and hands back its namespace, below that it throws `ERR_REQUIRE_ESM`. A
+  classic `<script>` uses `actuarial-symbols/cdn`, and Node code that only needs
+  the renderer uses `actuarial-symbols/parser`.
+
+### Fixed
+
+- **One renderer.** `<act-symb>`, the shorthands and `<act-twolet>` re-implemented
+  the grid, and drifted: the prefix carried no corners, so `\premium[t]{\Ax{x}}`
+  and `<act-symb prefix="P" ll="t" principal="A" lr="x">` disagreed about which
+  symbol the left script belongs to; the element path never added `.freq` or
+  `.stacked`, and its `barClass` tested capitals only, so a bar over `k`, `b`,
+  `d`, `f`, `h`, `l` or `t` sat on the x-height. Both paths now call
+  `renderSymbol()`, `<act-twolet>` calls `renderTwoLet()`, and the element owns
+  no markup. A structural parity test pins seven macro/element pairs to the
+  character, and a page probe compares their boxes in three engines.
+- **Properties exist at runtime.** Every member `index.d.ts` declares is now a
+  reflected accessor: strings read and write their attribute, `null` and `''`
+  remove it, booleans use `hasAttribute`/`toggleAttribute`. A value assigned
+  before the element upgraded is moved onto its attribute. The accent conflict
+  order is documented and tested: `due` < `continuous` < `paidup` < `ring`.
+- **`<act-math>` listens again after a reconnection.** `connectedCallback` only
+  created the `MutationObserver` when none existed, and `disconnectedCallback`
+  kept the object, so a removed and re-inserted element never rendered an edit
+  again. The observer is restarted on every connection, and an attribute change
+  while detached no longer renders into a shadow root nobody sees.
+- **The TeX spacing macros.** `\,` `\:` `\;` `\!` printed as a backslash and a
+  character, with no error mark. They now draw TeX's widths (3/18, 4/18, 5/18
+  and −3/18 em) and `\quad`/`\qquad` draw 1 em and 2 em; `\\` is dropped, because
+  a break inside inline notation splits a grid. Any other backslash plus a
+  non-letter is marked like an unknown macro instead of passing through.
+- **The licence field.** `"license": "MIT"` became `"MIT AND LPPL-1.3c"`: the
+  bundled face is a Latin Modern Math subset, and `licenses/LIFE-SCRIPT-SUBSET.md`
+  records the GUST Font License as an instance of LPPL 1.3c. `README2.md` now
+  ships in the tarball, so the README's link to it resolves on npmjs.com.
+- **A release workflow that can publish without a token.** Node 24, npm ≥ 11.5.1,
+  job-level `contents: write` and `id-token: write`, no `NPM_TOKEN` conditions
+  and no `NODE_AUTH_TOKEN`. A pre-release tag publishes with `--tag next` only
+  when the package already exists, an already-published version skips npm and
+  still creates the GitHub release, and the publish job needs the verify and
+  browser jobs of the same workflow.
+
+### Added
+
+- `actuarial-symbols/parser`: `renderTex`, `renderSymbol`, `renderTwoLet` and
+  `escapeHtml` as a DOM-free module with its own `parser.d.ts`.
+- `actuarial-symbols/define`: the classes and `defineActuarialSymbols({ prefix })`
+  without the automatic registration the package root performs. The function
+  returns the tags it defined.
+- `actuarial-symbols/cdn`: the IIFE bundle, for a classic `<script>`.
+
+### Hardening
+
+- `escapeHtml` escapes `"` and `'` as well as `&`, `<` and `>`.
+- The ink metrics cache is a 64-entry LRU (`src/ink-cache.js`) instead of an
+  unbounded `Map`; a page that sets many sizes on many faces no longer grows it
+  for the life of the document.
+- A tag another copy already defined is left alone with one `console.warn`
+  naming both versions, instead of being skipped silently.
+- No `eval`, no `new Function`, and the spacing macros are stylesheet classes
+  rather than `style` attributes, so a strict CSP needs `font-src data:` for the
+  bundled face and nothing for the renderer. `innerHTML` assignments are not
+  Trusted Types compatible; that limit is documented, not worked around.
+
 ## 1.1.2 — 2026-12-08
 
 ### Fixed

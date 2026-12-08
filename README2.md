@@ -51,7 +51,7 @@ Designed for direct CDN delivery via ESM or `<script>` tags—no server calls, n
 ```
 
 Both URLs serve the `dist/` committed to `main`, so they pick up every merged fix as soon as it lands. To
-freeze a version, swap `@main` for a tag — `@v1.1.2`, for example. A tag only carries the fixes cut into
+freeze a version, swap `@main` for a tag — `@v1.2.0`, for example. A tag only carries the fixes cut into
 that release, so it can lag `main`.
 
 ### npm
@@ -64,12 +64,31 @@ npm install actuarial-symbols
 import 'actuarial-symbols';
 ```
 
-> `actuarial-symbols` has not been published to the npm registry yet: `npm install` works only after the first publish from a release tag. Until then, use one of the jsDelivr bundles above.
+The package is ESM only. The root entry is `dist/actuarial-symbols.esm.js`, so `import 'actuarial-symbols'` loads the
+ESM bundle: `require()` can no longer resolve the IIFE and return an empty object (Node 22.12 and later load
+the ESM entry, older lines throw `ERR_REQUIRE_ESM`). The IIFE is the `actuarial-symbols/cdn` subpath.
+
+| Entry | What it gives you |
+| :-- | :-- |
+| `actuarial-symbols` | the elements, and all 16 `act-` tags defined on import |
+| `actuarial-symbols/define` | the classes plus `defineActuarialSymbols({ prefix })`, no automatic tags |
+| `actuarial-symbols/parser` | `renderTex`, `renderSymbol`, `renderTwoLet`, `escapeHtml` — no DOM, no side effects |
+| `actuarial-symbols/cdn` | the IIFE bundle, for a classic `<script>` |
 
 ### Live demo
 
 The playground and the documentation are published straight from this repository with GitHub Pages:
 <https://erchulo.github.io/webIAN-freebuff/>.
+
+---
+
+## Not a LaTeX engine
+
+`<act-math>` renders the `actuarialsymbol.dtx` and `actuarialangle.sty` macro set, plus `\infty` and the TeX
+spacing commands listed below (and `\\`, which is dropped). It is not a mathematics typesetter: `\sum`,
+`\frac`, `^`, `_`, `\delta` and the rest of general math do not render. For those, load KaTeX or MathJax from
+a CDN beside this library and split the equation at the boundary, as `examples/actuarial-paper.html` does. A
+custom element cannot sit inside a KaTeX fraction, sum or exponent.
 
 ---
 
@@ -317,6 +336,23 @@ All macros below can be used inside `<act-math>...</act-math>` or passed to `ren
 
 ---
 
+### Spacing
+
+TeX's spacing commands, drawn as a margin. Any other backslash plus a non-letter is marked as an unknown
+macro rather than printed.
+
+| LaTeX Macro | Width | Description |
+| :--- | :--- | :--- |
+| `\,` | 3/18 em | Thin space. |
+| `\:` | 4/18 em | Medium space. |
+| `\;` | 5/18 em | Thick space. |
+| `\!` | −3/18 em | Negative thin space. |
+| `\quad` | 1 em | Quad. |
+| `\qquad` | 2 em | Double quad. |
+| `\\` | — | Dropped: a line break inside inline notation would split a grid. |
+
+---
+
 ### Joint-Life Status & Precedence
 
 | LaTeX Macro | Syntax | Description |
@@ -444,8 +480,60 @@ import { renderTex } from 'actuarial-symbols';
 const htmlString = renderTex('\\Ax*{\\endowxn}');
 ```
 
+In Node, or anywhere without a DOM, take the parser subpath — it has no side effects and registers nothing:
+
+```javascript
+import { renderTex } from 'actuarial-symbols/parser';
+```
+
+### Properties
+
+Every member `index.d.ts` declares is a reflected property as well as an observed attribute: a string
+writes its attribute, `null` or `''` removes it, and a boolean uses `hasAttribute`/`toggleAttribute`. A value
+assigned before the element upgraded is moved onto its attribute when it connects.
+
+```javascript
+const symb = document.createElement('act-symb');
+symb.principal = 'A';
+symb.ll = 't';
+symb.lr = 'x:\\angln';
+symb.accent = 'bar';
+symb.prefix = null; // removes the attribute
+```
+
+When more than one accent attribute is present, the last in this order wins:
+`due` < `continuous` < `paidup` < `ring`.
+
+### Defining the tags yourself
+
+`actuarial-symbols/define` exports the classes and `defineActuarialSymbols({ prefix })` without defining the
+16 default tags, so a page can choose its own prefix or its own timing. It returns the tags it defined, and
+a tag another copy already defined is left alone with one `console.warn` naming both versions.
+
+```javascript
+import { defineActuarialSymbols } from 'actuarial-symbols/define';
+
+const defined = defineActuarialSymbols({ prefix: 'ian-' }); // ['ian-angl', …]
+```
+
+### Content Security Policy
+
+No `eval` and no `new Function`; the spacing commands are stylesheet classes rather than `style`
+attributes, so a strict policy needs nothing for them. The bundled script-letter face is a `data:` URI, so
+a strict policy needs `font-src data:`. `innerHTML` assignments are not Trusted Types compatible — that is
+a limit of the current renderer, not something this release works around.
+
+### Browsers
+
+Chromium, Firefox and WebKit are tested by `tools/pdf-deltas/` on every push: the angle tail, the lower
+tuck, the roof's containment, the KaTeX and MathJax coexistence probes and the engine parity and lifecycle
+probes. Edge uses the same engine as Chromium. Safari itself is not available on the machine the probes run
+on; WebKit is the stand-in, and the probes say so rather than claiming Safari was opened.
+
 ---
 
 ## License
 
-MIT
+MIT for the code; the bundled font subset is under LPPL 1.3c, so `package.json` states
+`"license": "MIT AND LPPL-1.3c"`. See `LICENSE`, `licenses/GUST-FONT-LICENSE.txt`,
+`licenses/LPPL-1.3c.txt` and `licenses/LIFE-SCRIPT-SUBSET.md`.

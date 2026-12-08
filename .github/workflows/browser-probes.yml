@@ -3,7 +3,7 @@ name: Browser probes
 # Opt-in: this is its own workflow, not a job in CI, so it can be disabled or
 # deleted from the Actions tab without touching the test job, and it can also
 # be run by hand. It exists because claims about the page cannot be checked
-# without a browser. Six probes run here, each once per engine, eighteen
+# without a browser. Nine probes run here, each once per engine, twenty-seven
 # measurements against the dist the demo and the package ship:
 #
 #   override-angle-tail.mjs   the tail's one declaration moves the stroke and
@@ -17,6 +17,12 @@ name: Browser probes
 #                             starred form stays level where :has() is missing
 #   roof-containment.mjs      a roof's splayed legs stay inside the element's
 #                             box, at body size and inside a status
+#   engine-parity.mjs         a macro and its element spelling render the same
+#                             markup and the same boxes, pair by pair
+#   lifecycle-reconnect.mjs   a reconnected <act-math> renders an edit made while
+#                             it was detached, and observes again
+#   csp.mjs                   the notation draws under a strict CSP header with
+#                             no violation (font-src data:, no style attributes)
 #
 # The arithmetic and the source are under `npm test` (test/lower-tuck.test.js);
 # these probes check what only a page can show. Every one of them runs in
@@ -33,6 +39,9 @@ on:
     branches:
       - main
   workflow_dispatch:
+  # Called by release.yml as the gate the publish job needs, so a tag is only
+  # published when the probes pass in all three engines.
+  workflow_call:
 
 permissions:
   contents: read
@@ -201,6 +210,58 @@ jobs:
 
       - name: Measure the roof containment (WebKit)
         run: node tools/pdf-deltas/roof-containment.mjs
+        env:
+          PLAYWRIGHT_BROWSER: webkit
+
+      # The element and the macro are two spellings of one symbol. The markup has
+      # to match to the character and the boxes have to agree within rounding, or
+      # the two engines have drifted apart again.
+      - name: Measure engine parity (Chromium)
+        run: node tools/pdf-deltas/engine-parity.mjs
+        env:
+          PLAYWRIGHT_BROWSER: chromium
+
+      - name: Measure engine parity (Firefox)
+        run: node tools/pdf-deltas/engine-parity.mjs
+        env:
+          PLAYWRIGHT_BROWSER: firefox
+
+      - name: Measure engine parity (WebKit)
+        run: node tools/pdf-deltas/engine-parity.mjs
+        env:
+          PLAYWRIGHT_BROWSER: webkit
+
+      # A removed and re-inserted <act-math> kept a disconnected observer and
+      # never rendered an edit again; the probe re-attaches it and edits it.
+      - name: Measure the lifecycle (Chromium)
+        run: node tools/pdf-deltas/lifecycle-reconnect.mjs
+        env:
+          PLAYWRIGHT_BROWSER: chromium
+
+      - name: Measure the lifecycle (Firefox)
+        run: node tools/pdf-deltas/lifecycle-reconnect.mjs
+        env:
+          PLAYWRIGHT_BROWSER: firefox
+
+      - name: Measure the lifecycle (WebKit)
+        run: node tools/pdf-deltas/lifecycle-reconnect.mjs
+        env:
+          PLAYWRIGHT_BROWSER: webkit
+
+      # The documented CSP needs nothing but font-src data: for the bundled
+      # face. The probe sends the header and listens for violations.
+      - name: Measure the CSP behaviour (Chromium)
+        run: node tools/pdf-deltas/csp.mjs
+        env:
+          PLAYWRIGHT_BROWSER: chromium
+
+      - name: Measure the CSP behaviour (Firefox)
+        run: node tools/pdf-deltas/csp.mjs
+        env:
+          PLAYWRIGHT_BROWSER: firefox
+
+      - name: Measure the CSP behaviour (WebKit)
+        run: node tools/pdf-deltas/csp.mjs
         env:
           PLAYWRIGHT_BROWSER: webkit
 

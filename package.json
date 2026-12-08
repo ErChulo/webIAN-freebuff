@@ -1,6 +1,6 @@
 {
   "name": "actuarial-symbols",
-  "version": "1.1.2",
+  "version": "1.2.0-rc.1",
   "description": "Complete zero-dependency Web Components implementation of actuarialsymbol.dtx and actuarialangle.sty for sans-serif and monospace web fonts.",
   "repository": {
     "type": "git",
@@ -12,23 +12,41 @@
   },
   "author": "Herick Lopez <herickleninlopezcardona@gmail.com>",
   "type": "module",
-  "main": "./dist/actuarial-symbols.min.js",
+  "main": "./dist/actuarial-symbols.esm.js",
   "module": "./dist/actuarial-symbols.esm.js",
   "types": "./index.d.ts",
-  "jsdelivr": "./dist/actuarial-symbols.min.js",
   "unpkg": "./dist/actuarial-symbols.min.js",
+  "jsdelivr": "./dist/actuarial-symbols.min.js",
   "exports": {
     ".": {
       "types": "./index.d.ts",
-      "import": "./dist/actuarial-symbols.esm.js",
-      "default": "./dist/actuarial-symbols.min.js"
-    }
+      "default": "./dist/actuarial-symbols.esm.js"
+    },
+    "./parser": {
+      "types": "./parser.d.ts",
+      "default": "./dist/parser.esm.js"
+    },
+    "./define": {
+      "types": "./index.d.ts",
+      "default": "./dist/define.esm.js"
+    },
+    "./cdn": "./dist/actuarial-symbols.min.js",
+    "./package.json": "./package.json"
   },
+  "sideEffects": [
+    "./dist/actuarial-symbols.esm.js",
+    "./dist/actuarial-symbols.min.js",
+    "./src/actuarial-symbols.js",
+    "./src/auto.js",
+    "./src/life-script-font.js"
+  ],
   "files": [
     "dist",
     "src",
     "licenses",
-    "index.d.ts"
+    "index.d.ts",
+    "parser.d.ts",
+    "README2.md"
   ],
   "scripts": {
     "dev": "vite",
@@ -46,7 +64,7 @@
     "web-components",
     "latex"
   ],
-  "license": "MIT",
+  "license": "MIT AND LPPL-1.3c",
   "engines": {
     "node": ">=18"
   },

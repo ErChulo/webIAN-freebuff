@@ -1,7 +1,10 @@
 import { sheet } from './styles.js';
-import { escapeHtml, renderTex } from './parser.js';
+import { barClass, escapeHtml, renderSymbol, renderTex, renderTwoLet } from './parser.js';
 import { lowerTuck } from './lower-tuck.js';
+import { createBoundedCache } from './ink-cache.js';
+import { TAGS } from './tags.js';
 import { registerLifeScriptFont } from './life-script-font.js';
+import { VERSION } from './version.js';
 
 // The bundled script face (ℓ, ℒ, 𝒟) has to be registered with the document
 // here rather than declared in the shadow stylesheet: Chromium ignores an
@@ -19,7 +22,7 @@ registerLifeScriptFont();
 // on :host, so a value set further up the tree still wins: the element only
 // writes a property it wrote itself. The ascender height matters because a rule
 // over k, d or b sits above that ink, not above the x-height.
-const inkCache = new Map();
+const inkCache = createBoundedCache();
 const liveElements = new Set();
 const INK_PROPS = [
   ['--act-xh', 'xh'],
@@ -218,6 +221,55 @@ const inkObserver =
    customElements and no document, and renderTex() must still work. */
 const Base = typeof HTMLElement === 'undefined' ? class {} : HTMLElement;
 
+/* Reflected properties: every member index.d.ts declares is an attribute with
+   a getter and a setter. A string setter writes the attribute and a null or
+   empty value removes it, so `el.prefix = ''` clears what it set; a boolean
+   reflects hasAttribute/toggleAttribute. The attribute is the state, so a
+   property written before the element upgraded (or by another script) is the
+   same thing as markup. */
+function reflectString(ctor, name) {
+  Object.defineProperty(ctor.prototype, name, {
+    configurable: true,
+    enumerable: false,
+    get() {
+      return this.getAttribute(name) ?? '';
+    },
+    set(value) {
+      if (value === null || value === undefined || value === '') this.removeAttribute(name);
+      else this.setAttribute(name, String(value));
+    },
+  });
+}
+
+function reflectBoolean(ctor, name) {
+  Object.defineProperty(ctor.prototype, name, {
+    configurable: true,
+    enumerable: false,
+    get() {
+      return this.hasAttribute(name);
+    },
+    set(value) {
+      this.toggleAttribute(name, Boolean(value));
+    },
+  });
+}
+
+/* The standard upgrade case: a property assigned on an element created before
+   its definition sits on the instance and shadows the accessor for good. Take
+   it off the instance and write it through the accessor again. */
+function upgradeProperties(el) {
+  for (let proto = Object.getPrototypeOf(el); proto; proto = Object.getPrototypeOf(proto)) {
+    const names = proto.constructor && proto.constructor.reflected;
+    if (!names) continue;
+    for (const name of names) {
+      if (!Object.hasOwn(el, name)) continue;
+      const value = el[name];
+      delete el[name];
+      el[name] = value;
+    }
+  }
+}
+
 class BaseActuarialElement extends Base {
   constructor() {
     super();
@@ -227,16 +279,23 @@ class BaseActuarialElement extends Base {
     }
   }
   connectedCallback() {
+    this._connected = true;
+    upgradeProperties(this);
     liveElements.add(this);
     publishInkMetrics(this);
     this.render();
     inkObserver?.observe(this);
   }
   disconnectedCallback() {
+    this._connected = false;
     liveElements.delete(this);
     inkObserver?.unobserve(this);
   }
   attributeChangedCallback() {
+    // A parser-driven attribute change lands while the element is detached as
+    // often as not; rendering there paints into a shadow root nobody can see
+    // and connectedCallback renders again anyway.
+    if (!this._connected) return;
     this.render();
     publishInkMetrics(this);
   }
@@ -256,6 +315,7 @@ export class ActRoof extends BaseActuarialElement {
 
 export class ActPreced extends BaseActuarialElement {
   static get observedAttributes() { return ['pos', 'num']; }
+  static reflected = ['pos', 'num'];
   render() {
     const pos = this.getAttribute('pos') || 'top';
     const num = escapeHtml(this.getAttribute('num') || '');
@@ -269,30 +329,27 @@ export class ActPreced extends BaseActuarialElement {
 
 export class ActTwoLet extends BaseActuarialElement {
   static get observedAttributes() { return ['first', 'second', 'accent']; }
+  static reflected = ['first', 'second', 'accent'];
   render() {
-    const first = escapeHtml(this.getAttribute('first') || 'I');
-    const second = escapeHtml(this.getAttribute('second') || 'A');
+    const first = this.getAttribute('first') || 'I';
+    const second = this.getAttribute('second') || 'A';
     const accent = this.getAttribute('accent') || '';
-    let secondHtml = second;
-    if (accent === 'bar') secondHtml = `<span class="accent-wrap"><span class="accent-bar${barClass(second)}"></span>${second}</span>`;
-    if (accent === 'due') secondHtml = `<span class="accent-wrap"><span class="accent-due"></span>${second}</span>`;
-    this.shadowRoot.innerHTML = `<span class="twolet">(${first}<span class="twolet-second">${secondHtml}</span>)</span>`;
+    this.shadowRoot.innerHTML = renderTwoLet({
+      first: renderTex(first),
+      second: renderTex(second),
+      firstGlyph: first,
+      secondGlyph: second,
+      secondAccent: accent,
+    });
+    publishLowerTuck(this.shadowRoot, this.textContent || '');
   }
 }
-
-// U+2113 / U+2112 / U+1D49F (see parser.js): the principal cell takes a math
-// face for the script and calligraphic life-table letters.
-const SCRIPT_LETTERS = ['\u2113', '\u2112', '\u{1D49F}'];
-const scriptClass = (principal) =>
-  (SCRIPT_LETTERS.includes(principal) ? ' life-script' : '');
-
-// A \\bar over a capital clears the cap height, not the x-height.
-const barClass = (glyph) => (/^[A-Z]$/.test(glyph) ? ' cap' : '');
 
 export class ActSymb extends BaseActuarialElement {
   static get observedAttributes() {
     return ['principal', 'ul', 'll', 'ur', 'lr', 'accent', 'prefix'];
   }
+  static reflected = ['principal', 'ul', 'll', 'ur', 'lr', 'accent', 'prefix'];
   getConfig() {
     return {
       principal: this.getAttribute('principal') || '',
@@ -306,25 +363,22 @@ export class ActSymb extends BaseActuarialElement {
   }
   render() {
     const { principal, ul, ll, ur, lr, accent, prefix } = this.getConfig();
-    let accentHtml = '';
-    if (accent === 'due') accentHtml = `<span class="accent-due"></span>`;
-    else if (accent === 'bar') {
-      accentHtml = `<span class="accent-bar${barClass(prefix || principal)}"></span>`;
-    }
-    else if (accent === 'tilde') {
-      accentHtml = `<span class="accent-tilde${barClass(prefix || principal)}"></span>`;
-    }
-    else if (accent === 'ring') accentHtml = `<span class="accent-ring"></span>`;
-
-    const core = `<span class="grid" part="grid"><span class="scripts left"><span class="script ul" part="ul">${renderTex(ul)}</span><span class="script ll" part="ll">${renderTex(ll)}</span></span><span class="principal${scriptClass(principal)}" part="principal"><span class="accent-wrap">${prefix ? '' : accentHtml}${renderTex(principal)}</span></span><span class="scripts right"><span class="script ur" part="ur">${renderTex(ur)}</span><span class="script lr" part="lr">${renderTex(lr)}</span></span></span>`;
-
-    // A star on a prefixed symbol accents the prefix letter, not the benefit.
-    const prefixChar = accent
-      ? `<span class="accent-wrap">${accentHtml}${renderTex(prefix)}</span>`
-      : renderTex(prefix);
-    this.shadowRoot.innerHTML = prefix
-      ? `<span class="prefix-wrap"><span class="prefix-cell">${prefixChar}</span>(${core})</span>`
-      : core;
+    // The element only maps attributes to the model: the grid, the frequency
+    // class, the stacked corners, the mark's height and the prefix's own
+    // corners all come from the one renderer the macros use, so the two engines
+    // cannot drift apart again.
+    this.shadowRoot.innerHTML = renderSymbol({
+      prefix,
+      ul,
+      ll,
+      ur,
+      lr,
+      accent,
+      principal: renderTex(principal),
+      principalGlyph: principal,
+      capGlyph: prefix || principal,
+    });
+    publishLowerTuck(this.shadowRoot, this.textContent || '');
   }
 }
 
@@ -335,6 +389,7 @@ export class ActShorthand extends ActSymb {
   static get observedAttributes() {
     return ['x', 'n', 't', 'm', 'top', 'ur', 'due', 'continuous', 'paidup', 'ring', 'prefix'];
   }
+  static reflected = ['x', 'n', 't', 'm', 'top', 'ur', 'prefix', 'due', 'continuous', 'paidup', 'ring'];
   getConfig() {
     const principalChar = this.constructor.symbol || '';
     const defaultAccent = this.constructor.accent || '';
@@ -375,8 +430,11 @@ function createShorthand(principalChar, defaultAccent = '') {
 export class ActMath extends BaseActuarialElement {
   connectedCallback() {
     super.connectedCallback();
-    if (!this._observer) {
-      this._observer = new MutationObserver(() => this.render());
+    // The observer outlives a disconnection on purpose (it is the same object
+    // every time), so it has to be started again here: `if (!this._observer)`
+    // left a reconnected <act-math> deaf to later edits.
+    if (typeof MutationObserver === 'function') {
+      this._observer ||= new MutationObserver(() => this.render());
       this._observer.observe(this, { childList: true, characterData: true, subtree: true });
     }
   }
@@ -390,31 +448,85 @@ export class ActMath extends BaseActuarialElement {
   }
 }
 
-const registry = {
-  'act-angl': ActAngl,
-  'act-roof': ActRoof,
-  'act-preced': ActPreced,
-  'act-twolet': ActTwoLet,
-  'act-symb': ActSymb,
-  'act-ax': createShorthand('A'),
-  'act-annuity': createShorthand('a'),
-  'act-sx': createShorthand('s'),
-  'act-ex': createShorthand('E'),
-  'act-px': createShorthand('p'),
-  'act-qx': createShorthand('q'),
-  'act-lx': createShorthand('\u2113'),
-  'act-dx': createShorthand('d'),
-  'act-vx': createShorthand('V'),
-  'act-wx': createShorthand('W'),
-  'act-math': ActMath
+/* One class per tag, built once per base name so a second define call with the
+   same prefix compares against the same constructor instead of warning about
+   its own previous call. */
+const shorthandCache = new Map();
+const shorthandFor = (glyph) => {
+  if (!shorthandCache.has(glyph)) shorthandCache.set(glyph, createShorthand(glyph));
+  return shorthandCache.get(glyph);
 };
 
-if (typeof customElements !== 'undefined') {
-  for (const [tag, ctor] of Object.entries(registry)) {
-    if (!customElements.get(tag)) {
-      customElements.define(tag, ctor);
+const FIXED_TAGS = {
+  angl: ActAngl,
+  roof: ActRoof,
+  preced: ActPreced,
+  twolet: ActTwoLet,
+  symb: ActSymb,
+  math: ActMath,
+};
+
+const SHORTHAND_TAGS = {
+  ax: 'A',
+  annuity: 'a',
+  sx: 's',
+  ex: 'E',
+  px: 'p',
+  qx: 'q',
+  lx: '\u2113',
+  dx: 'd',
+  vx: 'V',
+  wx: 'W',
+};
+
+export { TAGS };
+
+/* Define the 16 default tags (or the same names under another prefix). The
+   default import calls this once with `act-`; `actuarial-symbols/define` exports
+   it for a page that wants its own prefix or its own timing. */
+export function defineActuarialSymbols({ prefix = 'act-' } = {}) {
+  if (typeof customElements === 'undefined') return [];
+  const defined = [];
+  for (const base of TAGS) {
+    const ctor = base in FIXED_TAGS ? FIXED_TAGS[base] : shorthandFor(SHORTHAND_TAGS[base]);
+    const tag = `${prefix}${base}`;
+    if (customElements.get(tag)) {
+      const existing = customElements.get(tag);
+      const other = existing.version ? `version ${existing.version}` : 'a build with no version';
+      console.warn(
+        `actuarial-symbols ${VERSION}: <${tag}> is already defined by ${other}; this copy leaves it alone.`
+      );
+      continue;
     }
+    ctor.version = VERSION;
+    customElements.define(tag, ctor);
+    defined.push(tag);
   }
+  return defined;
 }
 
-export { renderTex };
+for (const ctor of [ActAngl, ActPreced, ActTwoLet, ActSymb]) {
+  for (const prop of ctor.reflected ?? []) reflectString(ctor, prop);
+}
+// `pos` is the one property with a documented default: a <act-preced> with no
+// attribute is a top mark, which is what the renderer does anyway.
+Object.defineProperty(ActPreced.prototype, 'pos', {
+  configurable: true,
+  enumerable: false,
+  get() {
+    return this.getAttribute('pos') || 'top';
+  },
+  set(value) {
+    if (value === null || value === undefined || value === '') this.removeAttribute('pos');
+    else this.setAttribute('pos', String(value));
+  },
+});
+for (const prop of ['x', 'n', 't', 'm', 'top', 'ur', 'prefix']) reflectString(ActShorthand, prop);
+for (const prop of ['due', 'continuous', 'paidup', 'ring']) reflectBoolean(ActShorthand, prop);
+
+/* How many elements are currently connected. The reader exists so a test can
+   show that mounting and unmounting does not accumulate registrations; it is
+   diagnostic, not part of the layout contract. */
+export const liveElementCount = () => liveElements.size;
+
+export { barClass, renderTex, VERSION };

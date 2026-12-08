@@ -51,8 +51,11 @@ const runsProbe = (step, probe) =>
 
 test('there is at least one probe and the suite sees all of them', () => {
   assert.deepEqual(probes, [
+    'csp.mjs',
+    'engine-parity.mjs',
     'katex-coexistence.mjs',
     'life-script-subset.mjs',
+    'lifecycle-reconnect.mjs',
     'mathjax-coexistence.mjs',
     'no-has-fallback.mjs',
     'override-angle-tail.mjs',

@@ -117,3 +117,16 @@ test('licences: README provenance points at the texts and the log', () => {
   assert.match(main, /licenses\/LIFE-SCRIPT-SUBSET\.md/);
   assert.match(main, /MIT/);
 });
+
+// D6: the tarball is built from `files`, so the field and the shipped texts are
+// checkable without packing: the two licence texts ship, the demo's own
+// third-party stylesheet does not, and the LICENSE at the root is the MIT one.
+test('licences: the shipped set is the licence texts, not the demo vendor CSS', () => {
+  const pkg = JSON.parse(read('package.json'));
+  assert.equal(pkg.license, 'MIT AND LPPL-1.3c');
+  assert.ok(existsSync(new URL('LICENSE', root)), 'the MIT text is the root LICENSE');
+  assert.match(read('LICENSE'), /MIT License/);
+  assert.ok(pkg.files.includes('licenses'));
+  assert.equal(pkg.files.includes('demo'), false, 'the demo and its vendor CSS stay out of the tarball');
+  assert.equal(existsSync(new URL('demo/vendor/sumi.min.css', root)), true, 'the demo keeps its own stylesheet');
+});

@@ -194,9 +194,10 @@ test('escape: an img with an onerror handler stays text', () => {
   assertOnlySpanTags(html);
 });
 
-test('escape: quotes cannot open a tag', () => {
+test('escape: a quote is escaped, so neither content nor an attribute can be opened', () => {
   const html = renderTex('\\Ax{"onerror="}');
-  assert.ok(html.includes('"onerror="'));
+  assert.ok(html.includes('&quot;onerror=&quot;'), 'the quote itself has to be escaped');
+  assert.equal(html.includes('"onerror="'), false, 'a bare quote would end an attribute value');
   assertOnlySpanTags(html);
 });
 

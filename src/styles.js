@@ -560,6 +560,32 @@ export const css = `
     text-underline-offset: 2px;
   }
   /* \\pkg{hnamei} is \\textsf{hnamei} in the dtx: a package name in a sans face. */
+  /* The TeX spacing macros: a margin on an empty inline, so a strict CSP needs
+     nothing for it and no element has to carry a style attribute. The negative
+     space gets a negative margin. Widths are TeX's: 3/18, 4/18 and 5/18 em for
+     the thin, medium and thick space, -3/18 for the negative one, and a quad
+     and a double quad for \\quad and \\qquad. */
+  .sp-thin {
+    margin-right: 0.1667em;
+  }
+  .sp-med {
+    margin-right: 0.2222em;
+  }
+  .sp-thick {
+    margin-right: 0.2778em;
+  }
+  .sp-neg {
+    margin-right: -0.1667em;
+  }
+  .sp-word {
+    margin-right: 0.25em;
+  }
+  .sp-quad {
+    margin-right: 1em;
+  }
+  .sp-qquad {
+    margin-right: 2em;
+  }
   .pkg {
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
     font-style: normal;

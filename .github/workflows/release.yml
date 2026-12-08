@@ -5,25 +5,41 @@ on:
     tags:
       - 'v*.*.*'
 
+# id-token is what Trusted Publishing exchanges for a short-lived npm credential:
+# no NPM_TOKEN, no NODE_AUTH_TOKEN, no long-lived secret in the repository.
 permissions:
   contents: write
   id-token: write
 
 jobs:
-  release:
+  verify:
     runs-on: ubuntu-latest
-    env:
-      # Mapped at job level: the secrets context is not available in a step `if`.
-      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # Trusted Publishing needs Node >= 22.14 and npm >= 11.5.1. Node 24 ships a
+      # new enough npm, and the upgrade below keeps it current whatever the image
+      # carries. The npm cache is deliberately off: a cached tarball is one more
+      # thing between the tag and the published bytes.
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
           registry-url: 'https://registry.npmjs.org'
+
+      - name: Install the current npm
+        run: npm install -g npm@latest
+
+      - name: Check npm can do Trusted Publishing
+        run: |
+          version="$(npm --version)"
+          echo "npm ${version}"
+          node -e '
+            const [major, minor, patch] = process.argv[1].split(".").map(Number);
+            const ok = major > 11 || (major === 11 && (minor > 5 || (minor === 5 && patch >= 1)));
+            if (!ok) { console.error(`npm ${process.argv[1]} is older than 11.5.1`); process.exit(1); }
+          ' "${version}"
 
       - name: Install dependencies
         run: npm ci
@@ -38,13 +54,44 @@ jobs:
           fi
           echo "tag ${GITHUB_REF_NAME} matches package.json ${version}"
 
-      - name: Run parser tests
+      - name: Run the tests
         run: npm test
 
-      - name: Build CDN and ESM bundles
+      - name: Build the bundles
         run: npm run build
 
-      - name: Create GitHub Release with CDN artifacts
+      - name: Fail if the committed dist/ is stale
+        run: git diff --exit-code dist
+
+  # The publish job needs this one, so a tag whose commit fails the page probes
+  # in Chromium, Firefox or WebKit is never published. The probes live in their
+  # own workflow, which is also run on every push to main.
+  browsers:
+    uses: ./.github/workflows/browser-probes.yml
+
+  release:
+    needs: [verify, browsers]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Install the current npm
+        run: npm install -g npm@latest
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build the bundles
+        run: npm run build
+
+      - name: Create the GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           prerelease: ${{ contains(github.ref_name, '-') }}
@@ -52,17 +99,30 @@ jobs:
           files: |
             dist/actuarial-symbols.esm.js
             dist/actuarial-symbols.min.js
+            dist/parser.esm.js
+            dist/define.esm.js
             index.d.ts
+            parser.d.ts
             README.md
+            README2.md
 
-      - name: Publish pre-release to npm (next tag)
-        if: ${{ contains(github.ref_name, '-') && env.NPM_TOKEN != '' }}
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish --tag next --provenance --access public
-
-      - name: Publish stable release to npm (latest tag)
-        if: ${{ !contains(github.ref_name, '-') && env.NPM_TOKEN != '' }}
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish --provenance --access public
+      # The first publish of the package is done by hand: npm can make a new
+      # package's first version `latest` even when it is published with
+      # --tag next, so a pre-release may only go up once the package exists.
+      # Provenance is automatic under Trusted Publishing.
+      - name: Publish to npm
+        run: |
+          version="$(node -p "JSON.parse(require('node:fs').readFileSync('package.json', 'utf8')).version")"
+          if npm view "actuarial-symbols@${version}" version >/dev/null 2>&1; then
+            echo "::notice::actuarial-symbols@${version} is already on npm; skipping the publish"
+            exit 0
+          fi
+          if [ "${version#*-}" != "${version}" ]; then
+            if ! npm view actuarial-symbols version >/dev/null 2>&1; then
+              echo "::notice::pre-release skipped: actuarial-symbols is not on npm yet, and a first publish has to be the stable version"
+              exit 0
+            fi
+            npm publish --tag next --access public
+            exit 0
+          fi
+          npm publish --access public

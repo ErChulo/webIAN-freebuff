@@ -6,7 +6,7 @@
 [![Life-script subset](https://github.com/ErChulo/webIAN-freebuff/actions/workflows/life-script-subset.yml/badge.svg?branch=main)](https://github.com/ErChulo/webIAN-freebuff/actions/workflows/life-script-subset.yml)
 [![jsDelivr](https://data.jsdelivr.com/v1/package/gh/ErChulo/webIAN-freebuff/badge)](https://www.jsdelivr.com/package/gh/ErChulo/webIAN-freebuff)
 [![runtime dependencies](https://img.shields.io/badge/runtime%20dependencies-0-brightgreen)](package.json)
-[![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![license](https://img.shields.io/badge/license-MIT%20AND%20LPPL--1.3c-blue)](LICENSE)
 
 Zero-dependency Web Components that render actuarial notation with the page's own font.
 
@@ -45,8 +45,8 @@ works the same way (it builds the demo only).
 
 ### From jsDelivr (available today)
 
-`dist/` is committed, so the CDN serves the bundles from the repository and needs no registry publish. `@main`
-tracks every merged fix; swap it for a tag such as `@v1.1.2` to freeze a release:
+`dist/` is committed, so the CDN serves the bundles from the repository as well as from npm. `@main`
+tracks every merged fix; swap it for a tag such as `@v1.2.0` to freeze a release:
 
 ```html
 <script type="module" src="https://cdn.jsdelivr.net/gh/ErChulo/webIAN-freebuff@main/dist/actuarial-symbols.esm.js"></script>
@@ -56,17 +56,37 @@ tracks every merged fix; swap it for a tag such as `@v1.1.2` to freeze a release
 <script src="https://cdn.jsdelivr.net/gh/ErChulo/webIAN-freebuff@main/dist/actuarial-symbols.min.js"></script>
 ```
 
-### From npm (after the first publish)
-
-`actuarial-symbols` is **not on the npm registry yet**: `npm install actuarial-symbols` works only after the first publish from a release tag. Until that happens, use a CDN bundle above, or clone the repository and import `src/actuarial-symbols.js` directly.
+### From npm
 
 ```bash
-npm install actuarial-symbols   # works once the package is published
+npm install actuarial-symbols
 ```
 
 ```javascript
-import 'actuarial-symbols';
+import 'actuarial-symbols';                 // the elements, and the 16 `act-` tags defined
+import { defineActuarialSymbols } from 'actuarial-symbols/define'; // the classes, no automatic tags
+import { renderTex } from 'actuarial-symbols/parser';              // the renderer alone, no DOM
 ```
+
+```html
+<!-- the IIFE, for a classic <script> -->
+<script src="https://cdn.jsdelivr.net/npm/actuarial-symbols@1.2.0/dist/actuarial-symbols.min.js"></script>
+```
+
+The package is **ESM only**: `import` the entry, or a subpath. `require('actuarial-symbols')` does not
+return an empty object any more — on Node 22.12 and later it loads the ESM entry and gives you its
+namespace, below that it throws `ERR_REQUIRE_ESM`. In Node, take the parser subpath:
+
+```javascript
+import { renderTex } from 'actuarial-symbols/parser'; // no document, no custom elements
+```
+
+| Entry | What it gives you |
+| :-- | :-- |
+| `actuarial-symbols` | the elements, and all 16 `act-` tags defined on import |
+| `actuarial-symbols/define` | the same classes plus `defineActuarialSymbols({ prefix })`, with no tag defined for you |
+| `actuarial-symbols/parser` | `renderTex`, `renderSymbol`, `renderTwoLet`, `escapeHtml` — no DOM, no side effects |
+| `actuarial-symbols/cdn` | the IIFE bundle, for a classic `<script>` |
 
 ## Quick start
 
@@ -82,7 +102,31 @@ import 'actuarial-symbols';
 </p>
 ```
 
-Both forms compile to the same four-corner grid. Use the macro form for notation authored by hand, and the element form when the notation is data-driven, because changing an attribute re-renders the symbol.
+Both forms compile to the same four-corner grid — one renderer draws them, and a parity test pins the
+markup of each macro/element pair to the character. Use the macro form for notation authored by hand, and
+the element form when the notation is data-driven, because changing an attribute re-renders the symbol.
+
+Every member the types declare is a reflected property as well as an attribute:
+
+```javascript
+const ax = document.createElement('act-ax');
+ax.x = 'x';            // same as setAttribute('x', 'x')
+ax.n = 'n';
+ax.due = true;         // boolean attributes take booleans
+ax.prefix = null;      // null or '' removes the attribute
+```
+
+When more than one accent attribute is present the last one in this order wins:
+`due` < `continuous` < `paidup` < `ring`.
+
+## Not a LaTeX engine
+
+`<act-math>` renders the `actuarialsymbol.dtx` and `actuarialangle.sty` macro set, plus `\infty` and the
+TeX spacing commands `\,` `\:` `\;` `\!` `\quad` `\qquad` (and `\\`, which is dropped). It is not a
+mathematics typesetter: `\sum`, `\frac`, `^`, `_`, `\delta` and the rest of general math do not render.
+For those, load KaTeX or MathJax from a CDN beside the library and split the equation at the boundary, as
+`examples/actuarial-paper.html` does. A custom element cannot sit inside a KaTeX fraction, sum or
+exponent.
 
 ## Repository layout
 
@@ -133,7 +177,14 @@ The demo imports the library straight from `src/`, so the site always exercises 
 
 Every push and pull request on `main` runs `.github/workflows/ci.yml`: tests, library build, a `dist/` freshness check and the demo build. A push to `main` also deploys the demo through `.github/workflows/pages.yml`.
 
-To release, push a `v*.*.*` tag. `.github/workflows/release.yml` installs with `npm ci`, fails if the tag and `package.json` disagree, runs the tests, builds both bundles and attaches them to a GitHub release. It publishes to npm only when an `NPM_TOKEN` secret is configured; a tag containing a hyphen (`v1.1.1-rc.2`) becomes a GitHub pre-release and goes to the npm `next` tag instead of `latest`.
+To release, push a `v*.*.*` tag. `.github/workflows/release.yml` runs on Node 24 with npm ≥ 11.5.1,
+fails if the tag and `package.json` disagree, runs the tests, builds the bundles, runs the browser probes
+in Chromium, Firefox and WebKit, and only then creates the GitHub release and publishes with
+[Trusted Publishing](https://docs.npmjs.com/trusted-publishers/) — no `NPM_TOKEN`, no `NODE_AUTH_TOKEN`,
+provenance automatic. A tag with a hyphen (`v1.2.0-rc.1`) becomes a pre-release and goes to the npm `next`
+tag, and only when the package already exists; a version that is already on npm skips the publish step and
+still creates the GitHub release. The very first publish is done by hand, because Trusted Publishing needs
+the package to exist.
 
 ## Credits
 
@@ -142,7 +193,8 @@ To release, push a `v*.*.*` tag. `.github/workflows/release.yml` installs with `
 
 ## License
 
-MIT for the code. See [LICENSE](LICENSE).
+MIT for the code, plus LPPL 1.3c for the bundled font subset, so `package.json` states
+`"license": "MIT AND LPPL-1.3c"`. See [LICENSE](LICENSE) and [`licenses/`](licenses).
 
 The bundled script-letter face in `src/life-script-font.js` is a renamed subset of Latin Modern Math,
 distributed under the GUST Font License ([GUST-FONT-LICENSE.txt](licenses/GUST-FONT-LICENSE.txt)),

@@ -1,8 +1,13 @@
 export function escapeHtml(str) {
+  // Both quote styles are escaped, not just the element-content three: the same
+  // function fills attribute values (the error mark's title), and an attribute
+  // is only as safe as the caller's quoting.
   return String(str ?? '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 // Nesting deeper than this is not meaningful actuarial notation, so the
@@ -73,7 +78,7 @@ const scriptClass = (principal) =>
 /** A \\bar over a letter with an ascender clears that ascender, not the
  *  x-height: k, b and d reach as high as a capital, so the mark takes the cap
  *  height too. */
-const barClass = (glyph) => (/^[A-Zbdfhklt]$/.test(glyph) ? ' cap' : '');
+export const barClass = (glyph) => (/^[A-Zbdfhklt]$/.test(glyph) ? ' cap' : '');
 
 /** A rule over a status that holds a capital clears the cap height too.
  *  Only the head of the argument is inspected: a nested \\group{ carries the
@@ -92,12 +97,65 @@ const ruleRiseClass = (tex) => {
   return ASCENDER.test(bare[0] || '') ? ' asc' : '';
 };
 
-function renderSymbolGrid({ prefix = '', ul = '', ll = '', principal = '', ur = '', lr = '', accent = '', accentCap = false }, depth) {
-  let accentHtml = '';
-  if (accent === 'due') accentHtml = `<span class="accent-due"></span>`;
-  else if (accent === 'bar') accentHtml = `<span class="accent-bar${accentCap ? ' cap' : ''}"></span>`;
-  else if (accent === 'tilde') accentHtml = `<span class="accent-tilde${accentCap ? ' cap' : ''}"></span>`;
-  else if (accent === 'ring') accentHtml = `<span class="accent-ring"></span>`;
+/* One mark, one place: the accent markup was written in both renderers before,
+   which is how the element's bar cleared only capitals. */
+const markFor = (accent, cap) => {
+  if (accent === 'due') return `<span class="accent-due"></span>`;
+  if (accent === 'bar') return `<span class="accent-bar${cap ? ' cap' : ''}"></span>`;
+  if (accent === 'tilde') return `<span class="accent-tilde${cap ? ' cap' : ''}"></span>`;
+  if (accent === 'ring') return `<span class="accent-ring"></span>`;
+  return '';
+};
+
+const accentMark = (html, glyph, accent) =>
+  accent
+    ? `<span class="accent-wrap">${markFor(accent, barClass(String(glyph).trim()) !== '')}${html}</span>`
+    : html;
+
+/** The two-letter pair, shared by \\twoletsymb, the increasing/decreasing
+ *  shortcuts and <act-twolet>: `first` and `second` are rendered HTML, the
+ *  glyphs are the plain letters the marks measure, and `tight` is the annuity
+ *  pair's half kern. */
+export function renderTwoLet({
+  first = '',
+  second = '',
+  firstGlyph = '',
+  secondGlyph = '',
+  firstAccent = '',
+  secondAccent = '',
+  firstSup = '',
+  tight = false,
+} = {}) {
+  const firstHtml = firstSup
+    ? `${first}<span class="twolet-sup">${firstSup}</span>`
+    : accentMark(first, firstGlyph, firstAccent);
+  const secondHtml = accentMark(second, secondGlyph, secondAccent);
+  return `<span class="twolet">(${firstHtml}<span class="twolet-second${tight ? ' tight' : ''}">${secondHtml}</span>)</span>`;
+}
+
+/** The four-corner grid: prefix, two left corners, principal, two right
+ *  corners. `principal` is rendered HTML; the corners are macro source and are
+ *  rendered here; `principalGlyph`/`capGlyph` are the plain letters the accent
+ *  mark and the script face are chosen by. Both renderers call this. */
+export function renderSymbol(
+  {
+    prefix = '',
+    ul = '',
+    ll = '',
+    principal = '',
+    principalGlyph = '',
+    ur = '',
+    lr = '',
+    accent = '',
+    accentCap,
+    capGlyph = '',
+  } = {},
+  depth = 0
+) {
+  const cap = accentCap === undefined
+    ? barClass(String(capGlyph || principalGlyph).trim()) !== ''
+    : accentCap;
+  const accentHtml = markFor(accent, cap);
 
   // No whitespace between the inline-level cells: a text node there would be
   // laid out as a space and push the corners off the principal.
@@ -115,7 +173,7 @@ function renderSymbolGrid({ prefix = '', ul = '', ll = '', principal = '', ur = 
     `<span class="scripts ${side}${upper.trim() && lower.trim() ? ' stacked' : ''}">` +
     `<span class="script u${side[0]}" part="u${side[0]}">${upperCell(upper)}</span>` +
     `<span class="script l${side[0]}" part="l${side[0]}">${render(lower, depth + 1)}</span></span>`;
-  const principalCell = `<span class="principal${scriptClass(principal)}" part="principal"><span class="accent-wrap">${prefix ? '' : accentHtml}${principal}</span></span>`;
+  const principalCell = `<span class="principal${scriptClass(String(principalGlyph))}" part="principal"><span class="accent-wrap">${prefix ? '' : accentHtml}${principal}</span></span>`;
 
   if (prefix) {
     // \\@actsymbol puts the left scripts and the upper-right script on the
@@ -151,8 +209,31 @@ function render(input, depth) {
 
     const cmdMatch = input.slice(i + 1).match(/^[a-zA-Z]+/);
     if (!cmdMatch) {
-      out += escapeHtml(input[i]);
-      i++;
+      // A backslash and one non-letter: TeX's spacing commands live here, and
+      // they used to print as raw text (`\,` showed a comma). Widths are TeX's
+      // fractions of an em, carried by the stylesheet's classes so a strict CSP
+      // needs nothing for a style attribute. `\\` is dropped: a line break
+      // inside inline notation would split a grid.
+      const next = input[i + 1];
+      if (next === undefined) {
+        out += errSpan('\\', 'Dangling backslash');
+        i += 1;
+        continue;
+      }
+      const SPACING = {
+        ',': 'sp-thin',
+        ':': 'sp-med',
+        ';': 'sp-thick',
+        '!': 'sp-neg',
+        '\\': '',
+      };
+      if (Object.hasOwn(SPACING, next)) {
+        if (SPACING[next]) out += `<span class="${SPACING[next]}"></span>`;
+        i += 2;
+        continue;
+      }
+      out += errSpan(`\\${next}`, `Unsupported macro \\${next}`);
+      i += 2;
       continue;
     }
 
@@ -179,11 +260,12 @@ function render(input, depth) {
       const ur = urOpt ? urOpt.value : '';
       if (urOpt) i = urOpt.nextPos;
 
-      out += renderSymbolGrid({
+      out += renderSymbol({
         ll: opt1?.value || '',
         ul: opt2?.value || '',
         prefix: opt3?.value || '',
         principal,
+        principalGlyph: symArg?.value || '',
         lr,
         ur
       }, depth);
@@ -197,7 +279,10 @@ function render(input, depth) {
       if (s1) i = s1.nextPos;
       const s2 = readBrace(input, i);
       if (s2) i = s2.nextPos;
-      out += `<span class="twolet">(${render(s1?.value || '', depth + 1)}<span class="twolet-second">${render(s2?.value || '', depth + 1)}</span>)</span>`;
+      out += renderTwoLet({
+        first: render(s1?.value || '', depth + 1),
+        second: render(s2?.value || '', depth + 1),
+      });
       continue;
     }
 
@@ -362,6 +447,11 @@ function render(input, depth) {
       Wx: { sym: 'W', type: 'other' }
     };
 
+    if (cmd === 'quad' || cmd === 'qquad') {
+      out += `<span class="${cmd === 'quad' ? 'sp-quad' : 'sp-qquad'}"></span>`;
+      continue;
+    }
+
     if (standardShortcuts[cmd]) {
       const spec = standardShortcuts[cmd];
       const { stars, nextPos } = readStars(input, i);
@@ -384,10 +474,11 @@ function render(input, depth) {
       const urOpt = readBracket(input, i);
       if (urOpt) i = urOpt.nextPos;
 
-      out += renderSymbolGrid({
+      out += renderSymbol({
         ll: opt1?.value || '',
         ul: opt2?.value || '',
         principal: spec.sym,
+        principalGlyph: spec.sym,
         lr: lrArg?.value || '',
         ur: urOpt?.value || '',
         accent,
@@ -434,19 +525,17 @@ function render(input, depth) {
       const urOpt = readBracket(input, i);
       if (urOpt) i = urOpt.nextPos;
 
-      let secondHtml = spec.second;
-      if (accent === 'bar') secondHtml = `<span class="accent-wrap"><span class="accent-bar${barClass(spec.second)}"></span>${spec.second}</span>`;
-      if (accent === 'due') secondHtml = `<span class="accent-wrap"><span class="accent-due"></span>${spec.second}</span>`;
-
-      let firstHtml = spec.first;
-      if (spec.firstAccent === 'bar') {
-        firstHtml = `<span class="accent-wrap"><span class="accent-bar${barClass(spec.first)}"></span>${spec.first}</span>`;
-      } else if (spec.firstSup) {
-        firstHtml = `${spec.first}<span class="twolet-sup">${spec.firstSup}</span>`;
-      }
-      const kernClass = spec.tight ? ' tight' : '';
-      const twoLetHtml = `<span class="twolet">(${firstHtml}<span class="twolet-second${kernClass}">${secondHtml}</span>)</span>`;
-      out += renderSymbolGrid({
+      const twoLetHtml = renderTwoLet({
+        first: spec.first,
+        second: spec.second,
+        firstGlyph: spec.first,
+        secondGlyph: spec.second,
+        firstAccent: spec.firstAccent || '',
+        firstSup: spec.firstSup || '',
+        secondAccent: accent,
+        tight: Boolean(spec.tight),
+      });
+      out += renderSymbol({
         ll: opt1?.value || '',
         ul: opt2?.value || '',
         principal: twoLetHtml,
@@ -473,7 +562,7 @@ function render(input, depth) {
       const urOpt = readBracket(input, i);
       if (urOpt) i = urOpt.nextPos;
 
-      out += renderSymbolGrid({
+      out += renderSymbol({
         prefix: prefixChar,
         ll: opt1?.value || '',
         ul: opt2?.value || '',

@@ -1,5 +1,18 @@
 export function renderTex(input: string): string;
 
+/** The library version, the same string package.json carries. */
+export const VERSION: string;
+
+/** The 16 default tag names, without the prefix. */
+export const TAGS: readonly string[];
+
+/**
+ * Define the components under another prefix, or at a time of your choosing.
+ * The package root already defines the `act-` tags; this returns the tags it
+ * actually defined, so a page can see which ones other copies owned.
+ */
+export function defineActuarialSymbols(options?: { prefix?: string }): string[];
+
 export class ActAngl extends HTMLElement {}
 export class ActRoof extends HTMLElement {}
 
