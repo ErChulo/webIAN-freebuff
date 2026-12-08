@@ -86,7 +86,7 @@ The playground and the documentation are published straight from this repository
 
 `<act-math>` renders the `actuarialsymbol.dtx` and `actuarialangle.sty` macro set, plus `\infty` and the TeX
 spacing commands listed below (and `\\`, which is dropped). It is not a mathematics typesetter: `\sum`,
-`\frac`, `^`, `_`, `\delta` and the rest of general math do not render. For those, load KaTeX or MathJax from
+`\frac`, `^`, `_`, `\delta`, `\tau` and the rest of general math do not render. For those, load KaTeX or MathJax from
 a CDN beside this library and split the equation at the boundary, as `examples/actuarial-paper.html` does. A
 custom element cannot sit inside a KaTeX fraction, sum or exponent.
 
@@ -498,7 +498,7 @@ symb.principal = 'A';
 symb.ll = 't';
 symb.lr = 'x:\\angln';
 symb.accent = 'bar';
-symb.prefix = null; // removes the attribute
+symb.prefix = ''; // an empty string removes the attribute (null works too)
 ```
 
 When more than one accent attribute is present, the last in this order wins:

@@ -113,7 +113,7 @@ const ax = document.createElement('act-ax');
 ax.x = 'x';            // same as setAttribute('x', 'x')
 ax.n = 'n';
 ax.due = true;         // boolean attributes take booleans
-ax.prefix = null;      // null or '' removes the attribute
+ax.prefix = '';        // null or '' removes the attribute
 ```
 
 When more than one accent attribute is present the last one in this order wins:
@@ -123,7 +123,7 @@ When more than one accent attribute is present the last one in this order wins:
 
 `<act-math>` renders the `actuarialsymbol.dtx` and `actuarialangle.sty` macro set, plus `\infty` and the
 TeX spacing commands `\,` `\:` `\;` `\!` `\quad` `\qquad` (and `\\`, which is dropped). It is not a
-mathematics typesetter: `\sum`, `\frac`, `^`, `_`, `\delta` and the rest of general math do not render.
+mathematics typesetter: `\sum`, `\frac`, `^`, `_`, `\delta`, `\tau` and the rest of general math do not render.
 For those, load KaTeX or MathJax from a CDN beside the library and split the equation at the boundary, as
 `examples/actuarial-paper.html` does. A custom element cannot sit inside a KaTeX fraction, sum or
 exponent.

@@ -51,7 +51,7 @@ const SNIPPETS = [
   { readme: "import { renderTex } from 'actuarial-symbols/parser'", test: 'test/docs.test.js' },
   { readme: 'defineActuarialSymbols({ prefix:', test: 'test/elements.test.js', evidence: "defineActuarialSymbols({ prefix: 'ian-'" },
   { readme: 'ax.due = true', test: 'test/elements.test.js', evidence: "['due', 'continuous', 'paidup', 'ring']" },
-  { readme: 'symb.prefix = null', test: 'test/elements.test.js', evidence: 'symb[name] = null' },
+  { readme: "symb.prefix = ''", test: 'test/elements.test.js', evidence: 'symb[name] = null' },
 ];
 
 test('docs: every JavaScript snippet has an executed test beside it', () => {
