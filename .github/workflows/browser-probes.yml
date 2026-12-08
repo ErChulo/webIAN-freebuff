@@ -3,7 +3,7 @@ name: Browser probes
 # Opt-in: this is its own workflow, not a job in CI, so it can be disabled or
 # deleted from the Actions tab without touching the test job, and it can also
 # be run by hand. It exists because claims about the page cannot be checked
-# without a browser. Five probes run here, each once per engine, fifteen
+# without a browser. Six probes run here, each once per engine, eighteen
 # measurements against the dist the demo and the package ship:
 #
 #   override-angle-tail.mjs   the tail's one declaration moves the stroke and
@@ -15,6 +15,8 @@ name: Browser probes
 #   mathjax-coexistence.mjs   the same for MathJax 3, aligned arrays included
 #   no-has-fallback.mjs       a plain run staggers by the measured tuck and the
 #                             starred form stays level where :has() is missing
+#   roof-containment.mjs      a roof's splayed legs stay inside the element's
+#                             box, at body size and inside a status
 #
 # The arithmetic and the source are under `npm test` (test/lower-tuck.test.js);
 # these probes check what only a page can show. Every one of them runs in
@@ -178,6 +180,27 @@ jobs:
 
       - name: Measure the no-:has() fallback (WebKit)
         run: node tools/pdf-deltas/no-has-fallback.mjs
+        env:
+          PLAYWRIGHT_BROWSER: webkit
+
+      # A roof's legs rotate outwards from the ends of its rule, so their feet
+      # sat outside the raw box: ink that belongs to nothing pushed a printed
+      # page sideways by 3px. The reserve has to keep them inside it, and the
+      # box it is measured against is the one the layout engine built, not the
+      # one drawn on paper. Body size and a status, because the roof's own
+      # arithmetic changes with the scale.
+      - name: Measure the roof containment (Chromium)
+        run: node tools/pdf-deltas/roof-containment.mjs
+        env:
+          PLAYWRIGHT_BROWSER: chromium
+
+      - name: Measure the roof containment (Firefox)
+        run: node tools/pdf-deltas/roof-containment.mjs
+        env:
+          PLAYWRIGHT_BROWSER: firefox
+
+      - name: Measure the roof containment (WebKit)
+        run: node tools/pdf-deltas/roof-containment.mjs
         env:
           PLAYWRIGHT_BROWSER: webkit
 

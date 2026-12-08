@@ -5,8 +5,8 @@ The scripts that produce `test/visual/screenshots/pdf-deltas.png` and every numb
 part of `npm test`: they need `mutool`, `pdftoppm`, Pillow, numpy and Playwright, none of which are
 dependencies here. Two of these scripts do run in CI, each in its own opt-in workflow, because the
 page-side checks they make need a browser and nothing else: `override-angle-tail.mjs`,
-`override-lower-tuck.mjs`, `no-has-fallback.mjs`, `katex-coexistence.mjs` and
-`mathjax-coexistence.mjs` in `.github/workflows/browser-probes.yml`, and
+`override-lower-tuck.mjs`, `no-has-fallback.mjs`, `katex-coexistence.mjs`,
+`mathjax-coexistence.mjs` and `roof-containment.mjs` in `.github/workflows/browser-probes.yml`, and
 `life-script-subset.mjs` in
 `.github/workflows/life-script-subset.yml`. Those two workflows run every probe once per engine, and
 `test/probe-coverage.test.js` under `npm test` fails when one of them stops covering a probe, an
