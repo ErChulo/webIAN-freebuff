@@ -12,6 +12,8 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { galleryCards } from '../tools/gallery-cards.mjs';
+
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CARDS = 'demo/views/gallery.js';
 const SHOTS = 'demo/public/gallery';
@@ -19,9 +21,11 @@ const SIZE = { width: 640, height: 400 };
 const FLOOR = 6000;
 
 const read = (...parts) => readFileSync(join(ROOT, ...parts), 'utf8');
-const cards = read(CARDS);
-const named = [...cards.matchAll(/shot: 'gallery\/([^']+)'/g)].map((match) => match[1]).sort();
-const pages = [...cards.matchAll(/href: 'examples\/([^']+)'/g)].map((match) => match[1]).sort();
+// The same parser the thumbnails script uses: a card the script cannot read
+// fails here too, instead of being checked against a second interpretation.
+const cards = galleryCards(read(CARDS));
+const named = cards.map((card) => card.shot).sort();
+const pages = cards.map((card) => card.page).sort();
 const files = readdirSync(join(ROOT, SHOTS))
   .filter((name) => name.endsWith('.jpg'))
   .sort();
@@ -53,7 +57,7 @@ function jpegSize(buffer) {
 test('gallery: every card has its thumbnail, and no thumbnail is orphaned', () => {
   assert.ok(named.length >= 5, `${CARDS} names ${named.length} thumbnails`);
   assert.deepEqual(files, named, `${SHOTS} does not hold exactly the images ${CARDS} names`);
-  for (const page of pages) assert.ok(existsSync(join(ROOT, 'examples', page)), `examples/${page} is missing`);
+  for (const page of pages) assert.ok(existsSync(join(ROOT, page)), `${page} is missing`);
 });
 
 test('gallery: every thumbnail is a 640×400 JPEG that is not a blank page', () => {

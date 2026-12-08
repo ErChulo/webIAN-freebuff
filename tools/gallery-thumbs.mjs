@@ -9,9 +9,12 @@
    as JPEG at quality 0.82. Every card goes through the same path, so a page
    that moved shows up as a changed file rather than a slightly different crop.
 
-   The sample list is read from demo/views/gallery.js, which is where the cards
-   themselves come from: a card added without a thumbnail fails here, and a shot
-   that no card names is never written.
+   The sample list is read from demo/views/gallery.js through
+   tools/gallery-cards.mjs, the same parser the browser-free test uses: a card
+   added without a thumbnail fails here, and a shot that no card names is never
+   written. A page that does not answer 200, or whose components did not render
+   because dist/ is missing, is never captured — a thumbnail of the prose left
+   behind would be worse than none, because the next check would bless it.
 
      node tools/gallery-thumbs.mjs            # write the thumbnails
      node tools/gallery-thumbs.mjs --check    # compare, write nothing
@@ -31,6 +34,7 @@ import { extname, join, relative } from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
+import { galleryCards } from './gallery-cards.mjs';
 import { loadPlaywright } from './pdf-deltas/load-playwright.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
@@ -46,9 +50,10 @@ const SETTLE = 900;
 /* A fresh render and the stored JPEG of that same render differ by the
    encoder's loss only: measured at 0.50-1.81 mean of 255 across the five pages,
    with at most 0.13% of pixels over 24. A capture shifted by one pixel measures
-   8.03 mean and 12% over 24, so the check compares pixels and not bytes, with
-   room for the encoder but not for a page that moved. */
-const MATCH = { mean: 3, strong: 0.5 };
+   8.28 mean and 7.7% over 24, and a one-glyph edit 0.51% over 24, so 0.3 keeps
+   2.3x headroom over the encoder and still fails those. A change that moves no
+   more pixels than the encoder's loss is below what a whole-page check sees. */
+const MATCH = { mean: 3, strong: 0.3 };
 
 const USAGE = 'usage: node tools/gallery-thumbs.mjs [--check]';
 const TYPES = new Map([
@@ -75,27 +80,18 @@ const unknown = process.argv.slice(2).filter((argument) => argument !== '--check
 if (unknown.length) fail(`unknown argument ${unknown.map((argument) => JSON.stringify(argument)).join(' ')} — ${USAGE}`);
 const check = process.argv.includes('--check');
 
-// The cards are `{ id, title, shot, alt, href, path, tags, blurb }` literals in
-// one array. Each match is anchored on its own `{`, and the number of matches
-// has to equal the number of `id:` fields in that array, so a card that loses a
-// `shot` or an `href` fails here instead of borrowing the next card's.
-function cards() {
-  const source = readFileSync(CARDS, 'utf8');
-  const array = source.match(/const SAMPLES = \[([\s\S]*?)\n\];/);
-  if (!array) fail(`${relative(ROOT, CARDS)}: no SAMPLES array — this script needs the same change`);
-  const found = [
-    ...array[1].matchAll(/\{\s*id: '([^']+)'[\s\S]*?shot: 'gallery\/([^']+)'[\s\S]*?href: 'examples\/([^']+)'/g),
-  ];
-  const declared = (array[1].match(/id: '/g) || []).length;
-  if (declared === 0 || found.length !== declared) {
-    fail(`${relative(ROOT, CARDS)}: ${declared} cards, ${found.length} parsed — every card needs id, shot and href`);
+function samples() {
+  let cards;
+  try {
+    cards = galleryCards(readFileSync(CARDS, 'utf8'));
+  } catch (error) {
+    fail(`${relative(ROOT, CARDS)}: ${error.message}`);
   }
-  return found.map(([, id, shot, page]) => {
-    const sample = `examples/${page}`;
-    if (!existsSync(join(ROOT, sample))) {
-      fail(`${relative(ROOT, CARDS)}: card "${id}" points at ${sample}, which does not exist`);
+  return cards.map(({ id, shot, page }) => {
+    if (!existsSync(join(ROOT, page))) {
+      fail(`${relative(ROOT, CARDS)}: card "${id}" points at ${page}, which does not exist`);
     }
-    return { id, page: sample, file: join(SHOTS, shot) };
+    return { id, page, file: join(SHOTS, shot) };
   });
 }
 
@@ -155,7 +151,7 @@ async function drawAndMeasure({ source, stored, width, height, quality }) {
     context.imageSmoothingEnabled = true;
     context.imageSmoothingQuality = 'high';
     context.drawImage(image, 0, 0, width, height);
-    return { canvas, context };
+    return { canvas, context, image };
   };
 
   const fresh = await draw(source);
@@ -176,10 +172,17 @@ async function drawAndMeasure({ source, stored, width, height, quality }) {
     if (difference > 24) strong += 1;
   }
   const count = width * height;
-  return { mean: total / count, strong: (strong / count) * 100 };
+  return {
+    mean: total / count,
+    strong: (strong / count) * 100,
+    stored: [saved.image.naturalWidth, saved.image.naturalHeight],
+  };
 }
 
-const samples = cards();
+const gallery = samples();
+if (!existsSync(join(ROOT, 'dist/actuarial-symbols.esm.js'))) {
+  fail('dist/actuarial-symbols.esm.js is missing — run npm run build, or every page renders without the notation');
+}
 const playwright = await loadPlaywright({ harness: false, engines: false });
 const { server, origin } = process.env.THUMBS_URL
   ? { server: null, origin: process.env.THUMBS_URL.replace(/\/$/, '') }
@@ -193,7 +196,7 @@ console.log(
 );
 
 try {
-  for (const sample of samples) {
+  for (const sample of gallery) {
     const path = relative(ROOT, sample.file);
     const pagePath = relative(ROOT, join(ROOT, sample.page));
     const response = await page.goto(`${origin}/${sample.page}`, { waitUntil: 'load' });
@@ -206,6 +209,22 @@ try {
     }
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(SETTLE);
+    // Without the bundle the pages still answer 200: they are just prose with
+    // unrendered elements. A thumbnail of that is worse than none, because the
+    // next --check would bless it.
+    const ready = await page.evaluate(() => {
+      const atoms = [...document.querySelectorAll('act-math')];
+      const drawn = atoms.filter((element) => element.shadowRoot && element.shadowRoot.childElementCount > 0).length;
+      return { defined: Boolean(customElements.get('act-math')), atoms: atoms.length, drawn };
+    });
+    if (!ready.defined || ready.atoms === 0 || ready.drawn === 0) {
+      problems.push(path);
+      console.log(
+        `FAIL  ${path}: the notation did not render (${ready.drawn} of ${ready.atoms} components, act-math ${ready.defined ? 'defined' : 'undefined'}) — run npm run build`,
+      );
+      continue;
+    }
+    if (ready.drawn < ready.atoms) console.log(`note  ${path}: ${ready.drawn} of ${ready.atoms} components drew`);
     const capture = await page.screenshot({ type: 'png' });
 
     if (!check) {
@@ -216,8 +235,9 @@ try {
         quality: QUALITY,
       });
       const existed = existsSync(sample.file);
-      writeFileSync(sample.file, Buffer.from(jpeg, 'base64'));
-      console.log(`PASS  ${path}: ${existed ? 'rewritten' : 'written'}, ${readFileSync(sample.file).length} bytes`);
+      const bytes = Buffer.from(jpeg, 'base64');
+      writeFileSync(sample.file, bytes);
+      console.log(`PASS  ${path}: ${existed ? 'rewritten' : 'written'}, ${bytes.length} bytes`);
       continue;
     }
 
@@ -233,6 +253,15 @@ try {
       width: SIZE.width,
       height: SIZE.height,
     });
+    if (difference.stored[0] !== SIZE.width || difference.stored[1] !== SIZE.height) {
+      // The pixel comparison would fail too, but not say why: a 2x capture or a
+      // thumbnail cut to another shape is a wrong file, not a moved page.
+      problems.push(path);
+      console.log(
+        `FAIL  ${path}: the file is ${difference.stored[0]}×${difference.stored[1]}, not ${SIZE.width}×${SIZE.height} — run npm run thumbs`,
+      );
+      continue;
+    }
     const matches = difference.mean <= MATCH.mean && difference.strong <= MATCH.strong;
     if (!matches) problems.push(path);
     console.log(
@@ -249,7 +278,7 @@ try {
 
 if (check) {
   console.log(
-    `\n${problems.length ? 'FAIL' : 'PASS'}  ${samples.length - problems.length} of ${samples.length} thumbnails match the pages`,
+    `\n${problems.length ? 'FAIL' : 'PASS'}  ${gallery.length - problems.length} of ${gallery.length} thumbnails match the pages`,
   );
 }
 process.exitCode = problems.length ? 1 : 0;
