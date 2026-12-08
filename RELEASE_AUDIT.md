@@ -62,12 +62,18 @@ adds it.
 | G16 | `test/version.test.js` | 0 | manifest, lock, `src/version.js`, CHANGELOG agree; the tag check is the release workflow's |
 | G17 | `npm publish --dry-run` | 0 | `actuarial-symbols@1.2.0`, 22 files, 103.2 kB packed / 310.8 kB unpacked |
 | G18 | `/tmp/g11-g18.mjs` + lifecycle probe (not blocking) | 0 | render 100 symbols 1.8 ms, 1000 symbols 26.1 ms; heap 9 766 KiB after 1000 cycles (Chromium only) |
+| G20 | `npm test` → `test/audit-numbers.test.js` | 0 | re-measures the four bundles (raw and gzip -9), `npm pack`'s file count, packed and unpacked bytes, the rounded kB the publish step prints, and fails on any difference; also fails when `git diff <sha> HEAD -- dist` shows the attributed commit's `dist/` has moved |
 | G19 | `node tools/node-lines.mjs` in CI, matrix 18/20/22/24 | 0 ×4 | Node 18.20.8: `import` and the parser subpath work, `require()` and `require()` of the subpath throw `ERR_REQUIRE_ESM`. Node 20.20.2, 22.23.5, 24.22.3: `import`, the subpath and `require()` all return the names, and `require()` never answers `{}` |
 
-Bundle sizes (raw / gzip -9), `dist/` at `2a3ef0f`: ESM 49 240 / 17 965;
-IIFE 49 732 / 18 163; define 49 235 / 17 950; parser 9 707 / 2 816. The four
+Bundle sizes (raw / `gzip -9 -c`, GNU gzip 1.12), `dist/` as of `2a3ef0f`:
+ESM 49 240 / 17 965; IIFE 49 732 / 18 163; define 49 235 / 17 950; parser
+9 707 / 2 816. Node's zlib at level 9 is a different compressor and gives more
+(18 155 for the ESM bundle), so the test runs the gzip command the numbers name. The four
 files lost 41 bytes between them when the `barClass` re-export went, and the
-rebuild is byte-identical on a second run with a clean `git diff dist`.
+rebuild is byte-identical on a second run with a clean `git diff dist`. Every
+number in this paragraph and in G12/G17 is re-measured by
+`test/audit-numbers.test.js` (G20), so a later commit that moves `dist/` fails
+the suite until the audit is updated.
 
 ## Runs
 
