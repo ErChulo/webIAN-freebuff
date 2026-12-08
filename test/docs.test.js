@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 
 import { renderTex } from '../src/parser.js';
 import { TAGS } from '../src/tags.js';
@@ -80,4 +80,21 @@ test('docs: both READMEs state what the engine is not', () => {
     assert.match(text, /KaTeX or MathJax/, `${name} does not say where general math goes`);
     assert.match(text, /\\sum/, `${name} does not name the macros that do not render`);
   }
+});
+
+/* The layout tree is how a reader finds the workflow that does a thing. A
+   workflow no line names is a file the README does not describe, and a name no
+   file backs sends the reader to nothing. */
+test('docs: the repository layout lists every workflow', () => {
+  const layout = README.match(/## Repository layout\n([\s\S]*?)\n## /);
+  assert.ok(layout, 'README.md has no repository layout block');
+  const files = readdirSync(new URL('.github/workflows/', root))
+    .filter((name) => name.endsWith('.yml'))
+    .sort();
+  const named = [...layout[1].matchAll(/([a-z-]+\.yml)/g)].map((match) => match[1]).sort();
+  assert.deepEqual(
+    named,
+    files,
+    `the layout lists ${named.join(', ')} but the repository has ${files.join(', ')}`,
+  );
 });

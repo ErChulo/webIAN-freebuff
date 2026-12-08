@@ -43,10 +43,11 @@ works the same way (it builds the demo only).
 
 ## Install
 
-### From jsDelivr (available today)
+### From jsDelivr, repository route (works today)
 
-`dist/` is committed, so the CDN serves the bundles from the repository as well as from npm. `@main`
-tracks every merged fix; swap it for a tag such as `@v1.2.0` to freeze a release:
+`dist/` is committed, so the CDN serves the bundles straight from the repository and no npm publish
+is involved. `@main` tracks every merged fix and works now; swap it for a tag such as `@v1.2.0` to
+freeze a release once that tag has been pushed.
 
 ```html
 <script type="module" src="https://cdn.jsdelivr.net/gh/ErChulo/webIAN-freebuff@main/dist/actuarial-symbols.esm.js"></script>
@@ -56,7 +57,11 @@ tracks every merged fix; swap it for a tag such as `@v1.2.0` to freeze a release
 <script src="https://cdn.jsdelivr.net/gh/ErChulo/webIAN-freebuff@main/dist/actuarial-symbols.min.js"></script>
 ```
 
-### From npm
+### From npm (needs the first publish)
+
+`npm install actuarial-symbols` and the jsDelivr npm URL shown below work once `1.2.0` is on the
+registry. Until that hand publish happens they answer 404, and the repository URLs above are the
+ones to use.
 
 ```bash
 npm install actuarial-symbols
@@ -154,7 +159,9 @@ exponent.
 ├─ vite.config.js              demo dev server and static build
 ├─ vercel.json                 zero-config Vercel project (alternative host)
 └─ .github/workflows/
-   ├─ ci.yml                   tests, library build, dist/ freshness, demo build
+   ├─ browser-probes.yml       page probes, once per engine (Chromium, Firefox, WebKit)
+   ├─ ci.yml                   tests, the four Node lines, dist/ freshness, demo build
+   ├─ life-script-subset.yml   ℓ, ℒ and 𝒟 advance from the bundled face
    ├─ pages.yml                demo → GitHub Pages
    └─ release.yml              tag → build → GitHub release → npm
 ```

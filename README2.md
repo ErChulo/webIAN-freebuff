@@ -54,7 +54,11 @@ Both URLs serve the `dist/` committed to `main`, so they pick up every merged fi
 freeze a version, swap `@main` for a tag — `@v1.2.0`, for example. A tag only carries the fixes cut into
 that release, so it can lag `main`.
 
-### npm
+This `gh/` route needs no publish: it reads the git tree. The npm route below needs `1.2.0` on the
+registry first, and until that hand publish both `npm install` and the `cdn.jsdelivr.net/npm/…` URL
+answer 404.
+
+### npm (after the first publish)
 
 ```bash
 npm install actuarial-symbols

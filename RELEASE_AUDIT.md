@@ -13,7 +13,7 @@ is not a pass.
 | Version commit (`main` when 1.2.0 was set) | `70d3b5128280fb1a4a8f4c93bfb46ec05f206b69` |
 | Its tree | `1fac525fb68827f1668dcbacd9ea0bb2318ef66c` |
 | Commits after it | `ecac761` (the `node-lines` job; the leftover `barClass` re-export removed), `2a3ef0f` (audit corrections), then the visual-gate correction, the `audit-numbers` test, the candidate notes, the `v1.2.0-rc.3` tag, and this round (C1, C2, N1–N4) at `4f8704f`, with `aed10c3` fixing the Node-lines check that still expected five parser exports. Every size below is measured on that `dist/`, whose digest `test/audit-numbers.test.js` pins |
-| Last tag | `v1.2.0-rc.4` (on `aed10c3`), pre-release with 8 assets; `v1.2.0-rc.3` stays on `6f763b7` and `v1.2.0-rc.2` on `d7d3802`, neither moved |
+| Last tag | `v1.2.0-rc.4`, annotated (`git cat-file -t` → `tag`): the tag object is `15d334df96e6ced730a7fd086654da1c9484fee7` (`git rev-parse v1.2.0-rc.4`) and the commit it points at is `aed10c3f65c252ffe22b7b809067c623860d8816` (`git rev-parse 'v1.2.0-rc.4^{commit}'`), not the same SHA. Pre-release with 8 assets; `v1.2.0-rc.3` stays on `6f763b7` and `v1.2.0-rc.2` on `d7d3802`, neither moved |
 | npm | `npm view actuarial-symbols version` → `E404`, the name is still free |
 | Node / npm used locally | `v22.23.4` / `9.2.0` (npm 9 only runs build/test; the release job installs its own) |
 
@@ -70,7 +70,7 @@ the 0.36 em script shift rather than hiding it.
 | Gate | Command | Exit | Result |
 | :-- | :-- | :-- | :-- |
 | G01 | `npm ci` | 0 | clean install, 0 vulnerabilities |
-| G02 | `npm test` | 0 | 138 pass, 0 fail, 0 skipped |
+| G02 | `npm test` | 0 | 139 pass, 0 fail, 0 skipped |
 | G03 | new tests run against the pre-fix tree (`git worktree add /tmp/oldtree 73f9ef3^`) | 1 | 0 pass / 7 fail on `b941355`: the new files cannot import modules that did not exist, and the manifest tests fail. Caveat: the tests were authored alongside each fix, not captured red before it; the pre-fix run is the reconstruc­tion |
 | G04 | `node /tmp/g04-inventory.mjs` on `dist/parser.esm.js` | 0 | 39 of 39 implemented macros, no error mark |
 | G05 | `test/elements.test.js` (structure) + `tools/pdf-deltas/engine-parity.mjs` (boxes) | 0 | 8 pairs, 0 failures in Chromium 159.0.8154.6, Firefox 159 and WebKit 27.2. The eighth is the `premium` pair: markup equal, boxes equal in height (44.16 / 43.52 / 44.50) and the width difference of 1.91 px reported rather than asserted |
@@ -80,18 +80,19 @@ the 0.36 em script shift rather than hiding it.
 | G09 | outside-repo consumers in `/tmp/consumers/app`, re-run against the 1.2.0 tarball | 0 | (a) ESM import; (b) IIFE in a page, `window.ActuarialSymbols`, 0 page errors; (c) `vite build` 50.59 kB / 18.70 kB gzip; (d) `actuarial-symbols/parser` in Node; (e) `require` → 12 names, no empty object; `tsc --noEmit --strict` exit 0 |
 | G10 | lifecycle probe + `test/elements.test.js` | 0 | 1000 mount/unmount cycles: 127.4 ms Chromium / 318.0 ms Firefox / 386.0 ms WebKit; no registration growth |
 | G11 | `node /tmp/g11-g18.mjs` | 0 | injection 36 cases, 10 malformed, 5000-level nesting (101 grids, guard), 500 KB (662 ms), 8 Unicode cases |
-| G12 | `npm pack --dry-run --json` | 0 | 13 files, 81 354 bytes packed, 233 390 bytes unpacked; `dist/*`, both `.d.ts`, `licenses/*`, `LICENSE`, both READMEs; no `src/`, `refs/`, `tools/`, `test/`, `demo/` or screenshots; 0 runtime dependencies. The exact 13-path list is pinned by `test/package-contents.test.js`, which fails on any addition or removal — a `.map`, a screenshot or a `.env` would be an addition |
+| G12 | `npm pack --dry-run --json` | 0 | 13 files, 81 657 bytes packed, 234 123 bytes unpacked; `dist/*`, both `.d.ts`, `licenses/*`, `LICENSE`, both READMEs; no `src/`, `refs/`, `tools/`, `test/`, `demo/` or screenshots; 0 runtime dependencies. The exact 13-path list is pinned by `test/package-contents.test.js`, which fails on any addition or removal — a `.map`, a screenshot or a `.env` would be an addition |
 | G13 | `npm run build` twice + `diff -r` + `git diff --exit-code dist` | 0 / 0 | byte-identical |
 | G14 | `npm run build:demo` | 0 | 105.71 kB JS / 42.54 kB CSS |
 | G15 | coexistence probes (KaTeX, MathJax) in the probes workflow | 0 | three engines, GitHub runners |
 | G16 | `test/version.test.js` | 0 | manifest, lock, `src/version.js`, CHANGELOG agree; the tag check is the release workflow's |
-| G17 | `npm publish --dry-run` | 0 | `actuarial-symbols@1.2.0`, 13 files, 81.4 kB packed / 233.4 kB unpacked (`total files: 13`, `+ actuarial-symbols@1.2.0`, and only the login warning that a dry run always gives). The release `verify` job runs this on every tag |
+| G17 | `npm publish --dry-run` | 0 | `actuarial-symbols@1.2.0`, 13 files, 81.7 kB packed / 234.1 kB unpacked (`total files: 13`, `+ actuarial-symbols@1.2.0`, and only the login warning that a dry run always gives). The release `verify` job runs this on every tag |
 | G18 | `/tmp/g11-g18.mjs` + lifecycle probe (not blocking) | 0 | render 100 symbols 1.8 ms, 1000 symbols 26.1 ms; heap 9 766 KiB after 1000 cycles (Chromium only) |
 | G20 | `npm test` → `test/audit-numbers.test.js` | 0 | re-measures the four bundles (raw and `gzip -9 -c`), `npm pack`'s file count, packed and unpacked bytes and the rounded kB the publish step prints, failing on any difference; it also recomputes the digest of the four bundles and compares it with the one the size paragraph quotes. The digest replaced the commit SHA the paragraph used to name, because a file cannot contain the hash of the commit that adds it; the digest pins the exact bytes and survives a rebase |
 | G19 | `node tools/node-lines.mjs` in CI, matrix 18/20/22/24 | 0 ×4 | Node 18.20.8: `import` and the parser subpath work, `require()` and `require()` of the subpath throw `ERR_REQUIRE_ESM`. Node 20.20.2, 22.23.5, 24.22.3: `import`, the subpath and `require()` all return the names, and `require()` never answers `{}` |
 | G21 | `tools/pdf-deltas/prefix-height.mjs`, before and after the C1 rule, three engines | 0 | acceptance 1–3, numbers in the C1 row above: heights equal at 16 and 40 px, paragraph Δ equal, cells equal to the flat form in the text frame. The probe reports the box, the paragraph and every cell, so a future regression in any of the three fails the workflow |
 | G22 | `test/properties.test.js` (G22a) and `npm run test:types` (G22b) | 0 | every typed member of all 16 tags changes the rendering; a member without a probe value fails; the strict consumer compiles with its three `@ts-expect-error` lines |
 | G23 | `v1.2.0-rc.3` release run | 0 | every job green (run 48005176901): `verify`, `ci / build`, `ci / Node 18`, `20`, `22`, `24`, `browsers / tie`, `release`. `v1.2.0-rc.4` repeats it on the current workflow; its URL is under Runs |
+| G24 | `test/docs.test.js` (repository-layout gate) | 0 | every `.github/workflows/*.yml` is named in the README layout tree and no name there lacks a file: 5 listed, 5 present. Red-checked by copying `ci.yml` to `zz-temp.yml` and running `node --test test/docs.test.js`, which failed with `the repository has …, zz-temp.yml` (5 pass / 1 fail); the copy was removed and the suite is back to 139 pass |
 
 Bundle sizes (raw / `gzip -9 -c`, GNU gzip 1.12), `dist/` digest `e02779196d7d`:
 ESM 50 408 / 18 447; IIFE 50 901 / 18 646; define 50 403 / 18 434; parser

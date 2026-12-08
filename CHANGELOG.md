@@ -9,6 +9,17 @@ rendering fixes, the entry points, reflected properties and spacing macros of
 `1.2.0-rc.1`, the release pipeline of `1.2.0-rc.3`, and the corrections in
 `1.2.0-rc.4`. No candidate exposed a defect after those fixes.
 
+### Documentation
+
+- The install section says which jsDelivr route works today (the repository
+  `gh/` route, which needs no publish) and which one waits for the first
+  `npm publish`; before that, both `npm install` and the `cdn.jsdelivr.net/npm/`
+  URL answer 404.
+- The repository layout lists all five workflows, and `test/docs.test.js` now
+  fails when a workflow file and that list disagree.
+- `RELEASE_AUDIT.md` records `v1.2.0-rc.4`'s annotated tag object
+  (`15d334d`) separately from the commit it points at (`aed10c3`).
+
 ## 1.2.0-rc.4 — 2026-12-08
 
 A candidate cut from the audited `main`; `v1.2.0-rc.3` stays where it is. Its
