@@ -37,6 +37,14 @@ playground's **Gallery** tab lists the same set.
 | [<img src="demo/public/gallery/report.jpg" alt="A valuation report masthead with inline symbols in the summary." width="260">](https://erchulo.github.io/webIAN-freebuff/examples/report.html) | **A valuation report** — a fictional insurer's report, every construct set as prose, so each symbol has to survive a real sentence. |
 | [<img src="demo/public/gallery/kitchen.jpg" alt="One page listing a representative of every macro family." width="260">](https://erchulo.github.io/webIAN-freebuff/examples/kitchen-sink.html) | **The kitchen sink** — one short page with a representative of every macro family, including the monospace parity rows. |
 
+The thumbnails above are rebuilt by `npm run thumbs` and compared with a fresh render by
+`npm run thumbs:check`. Both use one fixed pipeline — Chromium at a 1000×625 viewport, two device
+pixels per CSS pixel, downscaled to 640×400 and encoded at JPEG quality 0.82 — so the images are
+reproducible instead of guesses at how the last ones were captured. The script reads its five cards
+from `demo/views/gallery.js` and serves the repository itself. Neither command runs in `npm test` or
+in CI: the pixels depend on the fonts installed, so a check on another machine would compare font
+stacks, not pages.
+
 `.github/workflows/pages.yml` runs `npm run build:demo`, then publishes the demo with `dist/` and
 `examples/` copied beside it, so the samples import the bundle from the same commit. `vercel.json` is kept
 as a zero-config alternative: importing the repository at <https://vercel.com/new> and pressing **Deploy**

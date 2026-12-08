@@ -50,6 +50,8 @@
     "test:types": "tsc -p types/tsconfig.json",
     "build": "node build.mjs",
     "build:demo": "vite build",
+    "thumbs": "node tools/gallery-thumbs.mjs",
+    "thumbs:check": "node tools/gallery-thumbs.mjs --check",
     "preview": "vite preview"
   },
   "keywords": [
