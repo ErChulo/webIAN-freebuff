@@ -27,19 +27,17 @@ test('D1: the root entry is the ESM bundle, and the IIFE is a documented subpath
   assert.equal(pkg.jsdelivr, './dist/actuarial-symbols.min.js');
   // The side-effectful entries have to be listed, or a bundler may drop the
   // registration that makes the tags exist.
-  for (const path of [
+  // N4: src/ is no longer shipped (no exports entry reaches it), so the only
+  // side-effectful entries are the two bundles that register the tags.
+  assert.deepEqual(pkg.sideEffects, [
     './dist/actuarial-symbols.esm.js',
     './dist/actuarial-symbols.min.js',
-    './src/actuarial-symbols.js',
-    './src/life-script-font.js',
-  ]) {
-    assert.ok(pkg.sideEffects.includes(path), `${path} is not listed as a side effect`);
-  }
+  ]);
 });
 
 test('D1: the package has no runtime dependencies', () => {
   assert.equal(pkg.dependencies, undefined);
-  assert.deepEqual(Object.keys(pkg.devDependencies).sort(), ['esbuild', 'vite']);
+  assert.deepEqual(Object.keys(pkg.devDependencies).sort(), ['esbuild', 'typescript', 'vite']);
 });
 
 /* D6: the font is a Latin Modern Math subset under the GUST Font License, which

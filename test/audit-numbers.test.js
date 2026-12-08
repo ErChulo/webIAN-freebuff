@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 import { packDryRun } from './pack-figures.js';
@@ -82,27 +83,15 @@ test('the audit tarball figures are the ones npm packs', () => {
   assert.equal(Number(kb[2]), Number((packed.unpackedSize / 1000).toFixed(1)));
 });
 
-test('the commit the sizes are attributed to still has this `dist/`', (t) => {
-  if (!existsSync(new URL('.git', root))) {
-    t.diagnostic('no .git here (a packed checkout), so the attribution guard has nothing to compare');
-    return;
-  }
-  const sha = /`dist\/` as of `([0-9a-f]{7,40})`/.exec(audit)?.[1];
-  assert.ok(sha, 'the size paragraph no longer names the commit its `dist/` came from');
-  const git = (args) => execFileSync('git', args, { cwd: rootPath, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
-  let known = true;
-  try {
-    git(['cat-file', '-e', `${sha}^{commit}`]);
-  } catch {
-    known = false;
-  }
-  if (!known) {
-    // A shallow clone cannot answer; say so rather than pass or fail on nothing.
-    // CI checks out with fetch-depth 0 so the guard does run there.
-    assert.equal(git(['rev-parse', '--is-shallow-repository']).trim(), 'true', `${sha} is missing and this is not a shallow clone; fetch the history`);
-    t.diagnostic(`shallow clone: ${sha} is not fetched, so the attribution guard did not run`);
-    return;
-  }
-  const changed = git(['diff', '--name-only', sha, 'HEAD', '--', 'dist']).trim();
-  assert.equal(changed, '', `dist/ changed after ${sha}; re-measure the audit: ${changed.split('\n').join(', ')}`);
+/* A commit SHA cannot be written into the commit that adds it, so the paragraph
+   names the digest of the four bundles instead. It pins the exact bytes the
+   sizes describe without needing the commit's own hash, and it is stable across
+   rebases and clones. */
+test('the audit `dist/` digest is the one on disk', () => {
+  const quoted = /`dist\/` digest `([0-9a-f]{12})`/.exec(audit)?.[1];
+  assert.ok(quoted, 'the size paragraph no longer quotes a `dist/` digest');
+  const hash = createHash('sha256');
+  for (const [, path] of BUNDLES) hash.update(readFileSync(new URL(path, root)));
+  const actual = hash.digest('hex').slice(0, 12);
+  assert.equal(quoted, actual, `the audit quotes digest ${quoted}, the bundles hash to ${actual}; re-measure the sizes`);
 });

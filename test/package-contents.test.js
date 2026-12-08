@@ -6,8 +6,9 @@ import { packDryRun } from './pack-figures.js';
 
 /* The audit pins how big the tarball is; this pins what is in it. A byte count
    stays the same if a screenshot leaves and a source map arrives, and npm's
-   `files` field is a directory list, so `src` or `licenses` could start
-   shipping something that was never meant to leave this repository. */
+   `files` field is a directory list, so `licenses` could start shipping
+   something that was never meant to leave this repository. `src/` was dropped:
+   no exports entry reaches it, and the bundles carry the same code. */
 const root = fileURLToPath(new URL('../', import.meta.url));
 
 const EXPECTED = [
@@ -24,15 +25,6 @@ const EXPECTED = [
   'licenses/LPPL-1.3c.txt',
   'package.json',
   'parser.d.ts',
-  'src/actuarial-symbols.js',
-  'src/auto.js',
-  'src/ink-cache.js',
-  'src/life-script-font.js',
-  'src/lower-tuck.js',
-  'src/parser.js',
-  'src/styles.js',
-  'src/tags.js',
-  'src/version.js',
 ].sort();
 
 test('the tarball ships exactly the expected files', () => {

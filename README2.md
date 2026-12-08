@@ -228,7 +228,7 @@ The core 4-corner script grid component mirroring `\actsymb`.
 
 ### Shorthand Elements
 
-All shorthand components inherit from `<act-symb>` and pre-populate the `principal` character while mapping semantic attributes (`x`, `n`, `t`, etc.) into the 4-corner layout.
+All shorthand components render the same 4-corner grid as `<act-symb>` and pre-populate the `principal` character while mapping semantic attributes (`x`, `n`, `t`, etc.) into it. They are not `<act-symb>` and do not carry its `principal`, `ul`, `ll`, `lr` or `accent` members: a shorthand's letter comes from the tag, and those five are only on `<act-symb>`, where they are read.
 
 | Tag Name | Principal | Default Meaning |
 | :--- | :---: | :--- |
@@ -350,6 +350,7 @@ macro rather than printed.
 | `\!` | −3/18 em | Negative thin space. |
 | `\quad` | 1 em | Quad. |
 | `\qquad` | 2 em | Double quad. |
+| `\ ` | the font's space | TeX's control space: an interword space. It stays a literal space, so a line may break there and the face's own width applies; HTML collapses it at the very edge of a symbol, as it does any space. |
 | `\\` | — | Dropped: a line break inside inline notation would split a grid. |
 
 ---
@@ -451,7 +452,7 @@ All components inherit `font-family`, `font-size`, and `color` from their surrou
 | `--act-cap` | `0.72em` | Cap height of the host face, measured the same way and overridable the same way, for bars and roofs over a capital. |
 | `--act-asc` | `0.73em` | Ascender height of the host face (`k`, `d`, `b`), measured the same way: an angle, roof or overline over an ascender clears its ink instead of cutting through it. |
 | `--act-twolet-kern` | `-0.07em` | Horizontal kerning between letters inside `\twoletsymb` (e.g., `(IA)`). |
-| `--act-life-script-font` | `"Act Life Script", "Latin Modern Math", "STIX Two Math", …` | The font stack for the life-table script letters (ℓ, ℒ, 𝒟). Its first entry is the bundled WOFF2 subset, a three-glyph subset of Latin Modern Math (U+2113, U+2112, U+1D49F) registered with the document from `src/life-script-font.js` under a unicode-range for those three, so they render with no math face installed; it is renamed as GUST Font License clause 1 and the font's manifest ask, and carries the upstream copyright plus a notice of its changes, which is what LPPL 1.3c expects; [`licenses/GUST-FONT-LICENSE.txt`](licenses/GUST-FONT-LICENSE.txt), [`licenses/LPPL-1.3c.txt`](licenses/LPPL-1.3c.txt) and [the log of the changes](licenses/LIFE-SCRIPT-SUBSET.md) ship with it. Set the whole value on a symbol to choose your own face. |
+| `--act-life-script-font` | `"Act Life Script", "Latin Modern Math", "STIX Two Math", …` | The font stack for the life-table script letters (ℓ, ℒ, 𝒟). Its first entry is the bundled WOFF2 subset, a three-glyph subset of Latin Modern Math (U+2113, U+2112, U+1D49F) registered with the document from [`src/life-script-font.js`](https://github.com/ErChulo/webIAN-freebuff/blob/main/src/life-script-font.js) under a unicode-range for those three, so they render with no math face installed; it is renamed as GUST Font License clause 1 and the font's manifest ask, and carries the upstream copyright plus a notice of its changes, which is what LPPL 1.3c expects; [`licenses/GUST-FONT-LICENSE.txt`](licenses/GUST-FONT-LICENSE.txt), [`licenses/LPPL-1.3c.txt`](licenses/LPPL-1.3c.txt) and [the log of the changes](licenses/LIFE-SCRIPT-SUBSET.md) ship with it. Set the whole value on a symbol to choose your own face. |
 
 Corner scripts sit inside the symbol's own box, so a symbol is taller than a line of text: with
 the default clearance the box is about `1.85em`, against roughly `1.38em` for a plain text line,

@@ -2,6 +2,61 @@
 
 All notable changes to `actuarial-symbols`. Versions follow [SemVer](https://semver.org/).
 
+## 1.2.0 — 2026-12-08
+
+The stable cut of `1.2.0-rc.4`, the audited tree. It carries the `1.1.2`
+rendering fixes, the entry points, reflected properties and spacing macros of
+`1.2.0-rc.1`, the release pipeline of `1.2.0-rc.3`, and the corrections in
+`1.2.0-rc.4`. No candidate exposed a defect after those fixes.
+
+## 1.2.0-rc.4 — 2026-12-08
+
+A candidate cut from the audited `main`; `v1.2.0-rc.3` stays where it is. Its
+value is a rendering correction for the three prefix macros and a type/runtime
+agreement for the shorthands.
+
+### Fixed
+
+- **`\premium`, `\reserve` and `\paidup` no longer open the line spacing.** The
+  benefit was nested as its own grid inside the parentheses, and that grid
+  carried `padding: var(--act-row-offset) 0` a second time: at 40 px the box
+  measured 101.77 px against the flat form's 72.98, and a paragraph line grew by
+  14.4 px more than the line with `\actsymb[t][][P]{A}{x}`. The nested block
+  padding is now zero (`.prefix-wrap .principal .grid`); the box, the paragraph
+  delta and every cell match the flat form at 0.000 px in Chromium, Firefox and
+  WebKit at 16 and 40 px, and the script cells — which had sat 0.36 em low —
+  now sit where the flat form draws them.
+- **The shorthands no longer accept typed properties that do nothing.**
+  `ActShorthand` inherited `principal`, `ul`, `ll`, `lr` and `accent` from
+  `ActSymb`, and the accessors wrote attributes the shorthand never read. Both
+  classes now share a `SymbolBase` that owns the rendering, and the shorthand
+  type declares only its own members — breaking for TypeScript, where
+  `ActShorthand` no longer extends `ActSymb`. A test reads `index.d.ts`, sets a
+  probe value for every declared member of all 16 tags and requires the shadow
+  root to change, so a typed member with no effect fails the suite;
+  `npm run test:types` compiles a strict consumer whose `@ts-expect-error`
+  lines fail if any of the five members comes back.
+- **`\ ` is an interword space.** The control space reached the error branch and
+  printed `.err`; it now emits a plain space. The width macros are unchanged.
+- **The parser bundle stops exporting `barClass`**, which `parser.d.ts` never
+  declared; the renderers still call it internally.
+
+### Packaging
+
+- `src/` no longer ships: no `exports` entry reached it, and the bundles carry
+  the same code. The tarball is 13 paths and 81.4 kB packed.
+- Every bundle opens with a notice naming the embedded Latin Modern Math subset,
+  its copyright, the GUST Font License and the licence files that ship with it,
+  so a CDN user has the notice inside the one file they load.
+
+## 1.2.0-rc.3 — 2026-12-08
+
+A candidate whose value is in the pipeline rather than the page. A tag now runs
+the Node 18/20/22/24 import and require checks through the reusable CI workflow
+and dry-runs `npm publish`, and a test pins the tarball's exact 22 paths, so a
+stray screenshot, source map or `.env` fails the suite instead of riding along.
+`dist/` is byte-identical to `1.2.0-rc.2`: no rendering, API or packaging change.
+
 ## 1.2.0-rc.2 — 2026-12-08
 
 A candidate cut from the audited `main`, with no rendering or packaging change
@@ -12,20 +67,6 @@ only to re-export, 41 bytes across three bundles — and it adds the CI
 24, plus the audit check that fails the suite when `dist/` or the tarball no
 longer matches the sizes in `RELEASE_AUDIT.md`. Nothing was published: this tag
 exercises the release workflow, and the npm step leaves npm alone.
-
-## 1.2.0-rc.3 — 2026-12-08
-
-A candidate whose value is in the pipeline rather than the page. A tag now runs
-the Node 18/20/22/24 import and require checks through the reusable CI workflow
-and dry-runs `npm publish`, and a test pins the tarball's exact 22 paths, so a
-stray screenshot, source map or `.env` fails the suite instead of riding along.
-`dist/` is byte-identical to `1.2.0-rc.2`: no rendering, API or packaging change.
-
-## 1.2.0 — 2026-12-08
-
-The stable cut of `1.2.0-rc.3`, the audited tree. No candidate exposed a
-rendering defect after the `1.1.2` fixes, so this entry repeats the candidate's
-list rather than adding to it.
 
 ## 1.2.0-rc.1 — 2026-12-08
 
@@ -101,7 +142,6 @@ reference row in `refs/render-deltas.md` contradicts.
   rather than `style` attributes, so a strict CSP needs `font-src data:` for the
   bundled face and nothing for the renderer. `innerHTML` assignments are not
   Trusted Types compatible; that limit is documented, not worked around.
-
 ## 1.1.2 — 2026-12-08
 
 ### Fixed

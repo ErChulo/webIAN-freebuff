@@ -35,14 +35,10 @@
   },
   "sideEffects": [
     "./dist/actuarial-symbols.esm.js",
-    "./dist/actuarial-symbols.min.js",
-    "./src/actuarial-symbols.js",
-    "./src/auto.js",
-    "./src/life-script-font.js"
+    "./dist/actuarial-symbols.min.js"
   ],
   "files": [
     "dist",
-    "src",
     "licenses",
     "index.d.ts",
     "parser.d.ts",
@@ -51,6 +47,7 @@
   "scripts": {
     "dev": "vite",
     "test": "node --test",
+    "test:types": "tsc -p types/tsconfig.json",
     "build": "node build.mjs",
     "build:demo": "vite build",
     "preview": "vite preview"
@@ -70,6 +67,7 @@
   },
   "devDependencies": {
     "esbuild": "^0.25.12",
+    "typescript": "^5.9.3",
     "vite": "^6.4.6"
   }
 }

@@ -1,7 +1,7 @@
 # Act Life Script — the bundled subset of Latin Modern Math
 
-`src/life-script-font.js` carries a WOFF2 face named **Act Life Script** and
-registers it with the document (`document.fonts`) under a `unicode-range` of
+The repository's `src/life-script-font.js` carries a WOFF2 face named **Act Life
+Script**, embedded in every `dist/` bundle, and registers it with the document (`document.fonts`) under a `unicode-range` of
 `U+2112-2113, U+1D49F`, so that `\lx`, `\Lx` and `\Dx` render on a system with no
 math face installed. It is registered from script rather than declared in the
 stylesheet because Chromium does not apply an `@font-face` that lives in a
@@ -61,6 +61,7 @@ records 5 and 10 added, and the file saved as WOFF2 again.
 | LPPL 1.3c 6d: distribute the unmodified Work, or information sufficient to obtain it | The Work is named, versioned, and linked to its CTAN package above |
 | The licence texts travel with the work | This directory ships both; `package.json`'s `files` includes `licenses` |
 
-The library's own code is MIT ([`LICENSE`](../LICENSE)). The font bytes bundled
-in `src/life-script-font.js` and in `dist/` are the derived font above, under the
-GUST Font License / LPPL 1.3c.
+The library's own code is MIT ([`LICENSE`](../LICENSE)). The font bytes in the repository's
+`src/life-script-font.js` and in the shipped `dist/` bundles are the derived font
+above, under the GUST Font License / LPPL 1.3c. Each bundle opens with a short
+notice naming the font, its copyright and these licence files.

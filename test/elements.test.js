@@ -235,6 +235,19 @@ test('H3: a prefix moves every tag and leaves the default names alone', () => {
   for (const tag of defined) assert.ok(tag.startsWith('ian-'));
 });
 
+test('C1: the nested benefit grid contributes no row clearance of its own', () => {
+  // \premium, \reserve and \paidup put the benefit's whole grid inside the
+  // parentheses, so that grid's padding would add 0.72em of empty height and
+  // open the line spacing in running text. The stylesheet zeroes the nested
+  // block padding; the markup itself stays nested, which is why this pins both.
+  const styles = readFileSync(new URL('../src/styles.js', import.meta.url), 'utf8');
+  assert.match(styles, /\.prefix-wrap \.principal \.grid \{\s*padding-block: 0;/);
+  const nested = renderTex('\\premium[t]{\\Ax{x}}');
+  assert.equal((nested.match(/class="grid"/g) || []).length, 2, 'the benefit is still its own grid');
+  assert.match(nested, /class="prefix-wrap"/);
+  assert.equal(renderTex('\\actsymb[t][][P]{A}{x}').includes('class="prefix-wrap"'), true);
+});
+
 test('D2: the element owns no markup of its own', () => {
   // The grid string may exist once, in the parser; a second copy in the element
   // is how the two engines drifted.

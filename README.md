@@ -197,7 +197,7 @@ the package to exist.
 MIT for the code, plus LPPL 1.3c for the bundled font subset, so `package.json` states
 `"license": "MIT AND LPPL-1.3c"`. See [LICENSE](LICENSE) and [`licenses/`](licenses).
 
-The bundled script-letter face in `src/life-script-font.js` is a renamed subset of Latin Modern Math,
+The bundled script-letter face ([`src/life-script-font.js`](https://github.com/ErChulo/webIAN-freebuff/blob/main/src/life-script-font.js), in this repository; the built bundles embed it) is a renamed subset of Latin Modern Math,
 distributed under the GUST Font License ([GUST-FONT-LICENSE.txt](licenses/GUST-FONT-LICENSE.txt)),
 an instance of the LaTeX Project Public License 1.3c ([LPPL-1.3c.txt](licenses/LPPL-1.3c.txt)).
 [`licenses/LIFE-SCRIPT-SUBSET.md`](licenses/LIFE-SCRIPT-SUBSET.md) logs the changes and says where to

@@ -29,6 +29,15 @@ test('D5: the TeX spacing macros draw a margin instead of printing themselves', 
   }
 });
 
+/* N1: \\ is TeX's control space — an interword space, not an unknown macro. It
+   used to reach the error branch and print `.err` with "Unsupported macro". */
+test('N1: a backslash and a space is an interword space', () => {
+  const html = renderTex('a\\ b');
+  assert.equal(html, 'a b', 'the control space has to stay a plain space');
+  assert.equal(html.includes('err'), false);
+  assert.equal(renderTex('a\\,b').includes('sp-thin'), true, 'the width macros still draw classes');
+});
+
 test('D5: the widths are TeX\'s, stated once in the stylesheet', () => {
   const widths = {
     '.sp-thin': '0.1667em',

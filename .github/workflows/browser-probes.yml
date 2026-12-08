@@ -3,7 +3,7 @@ name: Browser probes
 # Opt-in: this is its own workflow, not a job in CI, so it can be disabled or
 # deleted from the Actions tab without touching the test job, and it can also
 # be run by hand. It exists because claims about the page cannot be checked
-# without a browser. Nine probes run here, each once per engine, twenty-seven
+# without a browser. Ten probes run here, each once per engine, thirty
 # measurements against the dist the demo and the package ship:
 #
 #   override-angle-tail.mjs   the tail's one declaration moves the stroke and
@@ -23,6 +23,8 @@ name: Browser probes
 #                             it was detached, and observes again
 #   csp.mjs                   the notation draws under a strict CSP header with
 #                             no violation (font-src data:, no style attributes)
+#   prefix-height.mjs         \premium, \reserve and \paidup keep the flat
+#                             form's box height and leave every glyph in place
 #
 # The arithmetic and the source are under `npm test` (test/lower-tuck.test.js);
 # these probes check what only a page can show. Every one of them runs in
@@ -55,10 +57,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '20'
           cache: npm
@@ -262,6 +264,24 @@ jobs:
 
       - name: Measure the CSP behaviour (WebKit)
         run: node tools/pdf-deltas/csp.mjs
+        env:
+          PLAYWRIGHT_BROWSER: webkit
+
+      # C1: the benefit's nested grid carried the row clearance twice, so a
+      # \premium in running text opened the line spacing by 0.72em while its
+      # glyphs sat where the flat form puts them.
+      - name: Measure the prefix height (Chromium)
+        run: node tools/pdf-deltas/prefix-height.mjs
+        env:
+          PLAYWRIGHT_BROWSER: chromium
+
+      - name: Measure the prefix height (Firefox)
+        run: node tools/pdf-deltas/prefix-height.mjs
+        env:
+          PLAYWRIGHT_BROWSER: firefox
+
+      - name: Measure the prefix height (WebKit)
+        run: node tools/pdf-deltas/prefix-height.mjs
         env:
           PLAYWRIGHT_BROWSER: webkit
 

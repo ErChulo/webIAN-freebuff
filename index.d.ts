@@ -37,7 +37,13 @@ export class ActSymb extends HTMLElement {
   prefix: string;
 }
 
-export class ActShorthand extends ActSymb {
+/**
+ * The shorthand elements. They render the same grid as `ActSymb`, but their
+ * principal letter comes from the tag and they read only the semantic members
+ * below; `principal`, `ul`, `ll`, `lr` and `accent` are deliberately absent,
+ * because a shorthand has no way to honour them. Use `<act-symb>` for those.
+ */
+export class ActShorthand extends HTMLElement {
   x: string;
   n: string;
   t: string;

@@ -123,6 +123,18 @@ export const css = `
     margin-right: 0.02em;
   }
 
+  /* \premium, \reserve and \paidup put the benefit's whole grid inside the
+     parentheses, so that nested .grid brings its row clearance a second time:
+     0.72em of empty height, which opened the line spacing in running text
+     (measured 101.77px against the flat form's 72.98px at 40px). The outer
+     grid already reserves that room, so the nested one contributes none. Block
+     padding only: an inline-block's glyphs sit on its baseline either way, so
+     they do not move, and the 0.08em of duplicated inline gap stays because
+     removing it would shift the benefit by 0.04em (measured 3.19px at 40px). */
+  .prefix-wrap .principal .grid {
+    padding-block: 0;
+  }
+
   /* Two-letter symbols \\twoletsymb e.g. (IA), (DA) */
   .twolet {
     display: inline-flex;

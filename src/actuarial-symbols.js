@@ -345,22 +345,11 @@ export class ActTwoLet extends BaseActuarialElement {
   }
 }
 
-export class ActSymb extends BaseActuarialElement {
-  static get observedAttributes() {
-    return ['principal', 'ul', 'll', 'ur', 'lr', 'accent', 'prefix'];
-  }
-  static reflected = ['principal', 'ul', 'll', 'ur', 'lr', 'accent', 'prefix'];
-  getConfig() {
-    return {
-      principal: this.getAttribute('principal') || '',
-      ul: this.getAttribute('ul') || '',
-      ll: this.getAttribute('ll') || '',
-      ur: this.getAttribute('ur') || '',
-      lr: this.getAttribute('lr') || '',
-      accent: this.getAttribute('accent') || '',
-      prefix: this.getAttribute('prefix') || ''
-    };
-  }
+/* The render both symbol classes share. It lives above them because a shorthand
+   is not a <act-symb>: it maps its own attributes onto the same grid and does
+   not carry the principal-cell members, which it would otherwise inherit and
+   silently ignore (C2). */
+class SymbolBase extends BaseActuarialElement {
   render() {
     const { principal, ul, ll, ur, lr, accent, prefix } = this.getConfig();
     // The element only maps attributes to the model: the grid, the frequency
@@ -382,10 +371,29 @@ export class ActSymb extends BaseActuarialElement {
   }
 }
 
+export class ActSymb extends SymbolBase {
+  static get observedAttributes() {
+    return ['principal', 'ul', 'll', 'ur', 'lr', 'accent', 'prefix'];
+  }
+  static reflected = ['principal', 'ul', 'll', 'ur', 'lr', 'accent', 'prefix'];
+  getConfig() {
+    return {
+      principal: this.getAttribute('principal') || '',
+      ul: this.getAttribute('ul') || '',
+      ll: this.getAttribute('ll') || '',
+      ur: this.getAttribute('ur') || '',
+      lr: this.getAttribute('lr') || '',
+      accent: this.getAttribute('accent') || '',
+      prefix: this.getAttribute('prefix') || ''
+    };
+  }
+}
+
 /* The documented export (README2, index.d.ts): one class for the <act-ax>,
    <act-annuity>, <act-sx>… shorthands, each tag subclassing it with its own
-   principal letter. */
-export class ActShorthand extends ActSymb {
+   principal letter. It shares SymbolBase rather than ActSymb, so the five
+   principal-cell members it never reads are not on it at all. */
+export class ActShorthand extends SymbolBase {
   static get observedAttributes() {
     return ['x', 'n', 't', 'm', 'top', 'ur', 'due', 'continuous', 'paidup', 'ring', 'prefix'];
   }

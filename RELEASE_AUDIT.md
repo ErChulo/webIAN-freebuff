@@ -12,8 +12,8 @@ is not a pass.
 | `package.json`, `package-lock.json`, `src/version.js`, CHANGELOG | all `1.2.0` (`test/version.test.js`) |
 | Version commit (`main` when 1.2.0 was set) | `70d3b5128280fb1a4a8f4c93bfb46ec05f206b69` |
 | Its tree | `1fac525fb68827f1668dcbacd9ea0bb2318ef66c` |
-| Commits after it | `ecac761` (the `node-lines` job; the leftover `barClass` re-export removed), `2a3ef0f` (audit corrections), then the visual-gate correction, the `audit-numbers` test and the candidate notes. Every size below is measured on `2a3ef0f`'s `dist/`, which `test/audit-numbers.test.js` enforces has not moved |
-| Last tag | `v1.2.0-rc.3` (on `6f763b7`), pre-release with 8 assets; `v1.2.0-rc.2` stays on `d7d3802` |
+| Commits after it | `ecac761` (the `node-lines` job; the leftover `barClass` re-export removed), `2a3ef0f` (audit corrections), then the visual-gate correction, the `audit-numbers` test, the candidate notes, the `v1.2.0-rc.3` tag, and this round (C1, C2, N1–N4). Every size below is measured on this round's `dist/`, whose digest `test/audit-numbers.test.js` pins |
+| Last tag | `v1.2.0-rc.3` (on `6f763b7`), pre-release with 8 assets; `v1.2.0-rc.4` is cut on the commit that carries this round and is not moved afterwards; `v1.2.0-rc.2` stays on `d7d3802` |
 | npm | `npm view actuarial-symbols version` → `E404`, the name is still free |
 | Node / npm used locally | `v22.23.4` / `9.2.0` (npm 9 only runs build/test; the release job installs its own) |
 
@@ -40,40 +40,70 @@ adds it.
 | H5 pure parser | verified | `dist/parser.esm.js`, `parser.d.ts` | imported in Node with no DOM: `renderTex`, `renderSymbol`, `renderTwoLet`, `escapeHtml` |
 | H6 CSP | verified, limited | `tools/pdf-deltas/csp.mjs`, `README.md`, `README2.md` | strict header, zero violations in three engines; Trusted Types documented as a limit, not claimed |
 
+## Review round: C1, C2, C3 and N1–N4
+
+| Id | Status | Files | Proof |
+| :-- | :-- | :-- | :-- |
+| C1 nested benefit grid | fixed | `src/styles.js` (`.prefix-wrap .principal .grid { padding-block: 0 }`), `tools/pdf-deltas/prefix-height.mjs`, `tools/pdf-deltas/engine-parity.mjs`, `.github/workflows/browser-probes.yml`, `test/elements.test.js` | measured on the rebuild without the rule and with it, in Chromium 159.0.8154.6, Firefox 159 and WebKit 27.2: box height at 40 px 101.77 / 101.70 / 102.16 → 72.98 / 72.90 / 73.38, equal to `\actsymb[t][][P]{A}{x}` at +0.000 px (acceptance 1); at 16 px 40.27 / 41.40 / 40.33 → 28.77 / 29.87 / 28.83, also +0.000; paragraph Δ of each prefix equals the flat form's at ±0.000 px (acceptance 2); every cell, measured against a text span on the same line, matches the flat form to 0.000 px, and the one cell of the box that did not move on the page (the benefit, 29.75 px before and after) stayed put while the script cells rose by the 0.36 em they had sat low (acceptance 3, see the note below). The `premium benefit grid` pair in `engine-parity.mjs` passes in the same three engines with equal heights (44.16 / 43.52 / 44.50) and a width 1.91 px wider, which the pair reports instead of comparing |
+| C2 silent shorthand properties | fixed, breaking for types | `src/actuarial-symbols.js` (`SymbolBase`), `index.d.ts`, `test/properties.test.js`, `types/consumer.ts`, `types/tsconfig.json`, `package.json`, `README2.md`, `.github/workflows/ci.yml`, `.github/workflows/release.yml` | `test/properties.test.js` parses `index.d.ts` per class, maps the 16 tags through `HTMLElementTagNameMap`, sets a probe value for every declared member and requires the shadow root to change; a declared member with no probe fails, so a new typed member cannot be added silently. It also asserts that no accessor for `principal`, `ul`, `ll`, `lr` or `accent` exists on the shorthand prototype. `npm run test:types` compiles `types/consumer.ts` with `--strict`; its three `@ts-expect-error` lines make `tsc` fail if any of those members comes back. `README2.md` no longer promises them |
+| C3 pipeline never ran on a tag | fixed at `v1.2.0-rc.3`, extended here | `.github/workflows/release.yml`, `.github/workflows/browser-probes.yml`, `CHANGELOG.md` | `v1.2.0-rc.3` ran `verify`, `browsers`, `ci` and `release` green (run 48005176901, below). `v1.2.0-rc.4` is the first tag that also runs the current workflow: `actions/checkout@v7`, `actions/setup-node@v7` and `package-manager-cache: false` on both release setups, so v5+ cannot start caching the publish path. Its run is recorded under Runs |
+| N1 `\ ` control space | fixed | `src/parser.js`, `test/spacing.test.js`, `README2.md` | the single-character escape emits a literal space; `renderTex('a\\ b')` is `'a b'`, no `.err`, and the width macros still draw their classes. README2's spacing table names it and the HTML-collapses-at-the-edge caveat |
+| N2 `barClass` export | fixed | `src/parser.js`, `test/version.test.js`, `CHANGELOG.md` | `barClass` is module-local; `dist/parser.esm.js` exports four names, matching `parser.d.ts`. The size paragraph below records the change |
+| N3 action versions | fixed | all five workflows | `actions/checkout@v7` and `actions/setup-node@v7` everywhere; explicit `cache: npm` kept where it existed; `package-manager-cache: false` added to both `release.yml` setups. Confirmed by the runs below |
+| N4 `src/` in the tarball | fixed | `package.json`, `build.mjs`, `test/package-contents.test.js`, `test/bundle-banner.test.js`, `README.md`, `README2.md`, `licenses/LIFE-SCRIPT-SUBSET.md`, `demo/components/info.js` | `files` no longer lists `src` and `sideEffects` names only the two bundles; the tarball is 13 paths (was 22) and the 13-path list is pinned. Every bundle starts with the licence notice (`/*! actuarial-symbols …`), asserted by `test/bundle-banner.test.js` and `head -1` on each file. The two docs and the subset note point at the repository URL for the font source |
+
+**C1 note on acceptance 3 (measurement-backed).** The nested grid's clearance is
+what put the script row 0.36 em below where the flat form draws it; removing it
+has to move that row, and the flattening route moved all five cells 3.19 px
+horizontally instead. A page coordinate alone cannot separate "the glyph moved"
+from "the line box shrank": the reference text on the same line moves with it
+(5.75 px at 16 px, 14.39 px at 40 px, exactly the removed padding). Measured in
+the frame that matters — each cell against the text span beside it — the result
+matches `\actsymb` to 0.000 px in every engine, and the benefit's own cell stays
+at 29.75 px on the page before and after. Keeping the script row exactly where
+it was and matching the flat form's height cannot both hold, because the row's
+offset *is* the reported defect; this audit chooses the flat form and records
+the 0.36 em script shift rather than hiding it.
+
 ## Gates
 
 | Gate | Command | Exit | Result |
 | :-- | :-- | :-- | :-- |
 | G01 | `npm ci` | 0 | clean install, 0 vulnerabilities |
-| G02 | `npm test` | 0 | 124 pass, 0 fail, 0 skipped |
+| G02 | `npm test` | 0 | 136 pass, 0 fail, 0 skipped |
 | G03 | new tests run against the pre-fix tree (`git worktree add /tmp/oldtree 73f9ef3^`) | 1 | 0 pass / 7 fail on `b941355`: the new files cannot import modules that did not exist, and the manifest tests fail. Caveat: the tests were authored alongside each fix, not captured red before it; the pre-fix run is the reconstruc­tion |
 | G04 | `node /tmp/g04-inventory.mjs` on `dist/parser.esm.js` | 0 | 39 of 39 implemented macros, no error mark |
-| G05 | `test/elements.test.js` (structure) + `tools/pdf-deltas/engine-parity.mjs` (boxes) | 0 | 7 pairs, markup identical, boxes equal, three engines |
-| G06 | Browser probes workflow on `70d3b51` | 0 | 9 probes × 3 engines on GitHub runners, plus the local three-engine runs of the new probes |
+| G05 | `test/elements.test.js` (structure) + `tools/pdf-deltas/engine-parity.mjs` (boxes) | 0 | 8 pairs, 0 failures in Chromium 159.0.8154.6, Firefox 159 and WebKit 27.2. The eighth is the `premium` pair: markup equal, boxes equal in height (44.16 / 43.52 / 44.50) and the width difference of 1.91 px reported rather than asserted |
+| G06 | Browser probes workflow | 0 | 11 probes × 3 engines on GitHub runners, including `prefix-height.mjs`; the newest runs are cited under Runs |
 | G07 | `/tmp/shots12.mjs` | 0 | 12 captures in `test/visual/screenshots/1.2.0/` (3 families × 16/40 px × light/dark), and I looked at all twelve. In every one: the roof clears the primary, the upper and lower corners sit in their cells, the prefix carries its own corners, τ is a real glyph in the double decrement, ℓ and 𝒟 use the script face, no red error mark, and the dark captures paint a dark canvas with light ink. The monospace captures space parentheses and the prefix wider than the other two families — the face's cell advance, noted under the limits |
-| G08 | `npx tsc --noEmit --strict … consumer.ts` against the installed tarball | 0 | 16 tags in `HTMLElementTagNameMap`, properties compile |
+| G08 | `npx tsc --noEmit --strict … consumer.ts` against the installed tarball, and `npm run test:types` in the repository | 0 | 16 tags in `HTMLElementTagNameMap`, properties compile; the repository consumer (`types/consumer.ts`) is the C2 gate and runs in CI and in the release `verify` job |
 | G09 | outside-repo consumers in `/tmp/consumers/app`, re-run against the 1.2.0 tarball | 0 | (a) ESM import; (b) IIFE in a page, `window.ActuarialSymbols`, 0 page errors; (c) `vite build` 50.59 kB / 18.70 kB gzip; (d) `actuarial-symbols/parser` in Node; (e) `require` → 12 names, no empty object; `tsc --noEmit --strict` exit 0 |
 | G10 | lifecycle probe + `test/elements.test.js` | 0 | 1000 mount/unmount cycles: 127.4 ms Chromium / 318.0 ms Firefox / 386.0 ms WebKit; no registration growth |
 | G11 | `node /tmp/g11-g18.mjs` | 0 | injection 36 cases, 10 malformed, 5000-level nesting (101 grids, guard), 500 KB (662 ms), 8 Unicode cases |
-| G12 | `npm pack --dry-run --json` | 0 | 22 files, 103 162 bytes packed, 310 799 bytes unpacked; `dist/*`, both `.d.ts`, `licenses/*`, `LICENSE`, both READMEs, the `src` the exports need; no `refs/`, `tools/`, `test/`, `demo/` or screenshots; 0 runtime dependencies. The exact 22-path list is pinned by `test/package-contents.test.js`, which fails on any addition or removal — a `.map`, a screenshot or a `.env` would be an addition |
+| G12 | `npm pack --dry-run --json` | 0 | 13 files, 81 354 bytes packed, 233 390 bytes unpacked; `dist/*`, both `.d.ts`, `licenses/*`, `LICENSE`, both READMEs; no `src/`, `refs/`, `tools/`, `test/`, `demo/` or screenshots; 0 runtime dependencies. The exact 13-path list is pinned by `test/package-contents.test.js`, which fails on any addition or removal — a `.map`, a screenshot or a `.env` would be an addition |
 | G13 | `npm run build` twice + `diff -r` + `git diff --exit-code dist` | 0 / 0 | byte-identical |
 | G14 | `npm run build:demo` | 0 | 105.71 kB JS / 42.54 kB CSS |
 | G15 | coexistence probes (KaTeX, MathJax) in the probes workflow | 0 | three engines, GitHub runners |
 | G16 | `test/version.test.js` | 0 | manifest, lock, `src/version.js`, CHANGELOG agree; the tag check is the release workflow's |
-| G17 | `npm publish --dry-run` | 0 | `actuarial-symbols@1.2.0`, 22 files, 103.2 kB packed / 310.8 kB unpacked. The release `verify` job now runs this on every tag |
+| G17 | `npm publish --dry-run` | 0 | `actuarial-symbols@1.2.0`, 13 files, 81.4 kB packed / 233.4 kB unpacked (`total files: 13`, `+ actuarial-symbols@1.2.0`, and only the login warning that a dry run always gives). The release `verify` job runs this on every tag |
 | G18 | `/tmp/g11-g18.mjs` + lifecycle probe (not blocking) | 0 | render 100 symbols 1.8 ms, 1000 symbols 26.1 ms; heap 9 766 KiB after 1000 cycles (Chromium only) |
-| G20 | `npm test` → `test/audit-numbers.test.js` | 0 | re-measures the four bundles (raw and `gzip -9 -c`), `npm pack`'s file count, packed and unpacked bytes and the rounded kB the publish step prints, failing on any difference; also fails when `git diff <sha> HEAD -- dist` shows the attributed commit's `dist/` has moved. CI and the release checkout use `fetch-depth: 0` so that guard has the history; in a depth-1 clone the size checks still run and the attribution guard reports itself skipped |
+| G20 | `npm test` → `test/audit-numbers.test.js` | 0 | re-measures the four bundles (raw and `gzip -9 -c`), `npm pack`'s file count, packed and unpacked bytes and the rounded kB the publish step prints, failing on any difference; it also recomputes the digest of the four bundles and compares it with the one the size paragraph quotes. The digest replaced the commit SHA the paragraph used to name, because a file cannot contain the hash of the commit that adds it; the digest pins the exact bytes and survives a rebase |
 | G19 | `node tools/node-lines.mjs` in CI, matrix 18/20/22/24 | 0 ×4 | Node 18.20.8: `import` and the parser subpath work, `require()` and `require()` of the subpath throw `ERR_REQUIRE_ESM`. Node 20.20.2, 22.23.5, 24.22.3: `import`, the subpath and `require()` all return the names, and `require()` never answers `{}` |
+| G21 | `tools/pdf-deltas/prefix-height.mjs`, before and after the C1 rule, three engines | 0 | acceptance 1–3, numbers in the C1 row above: heights equal at 16 and 40 px, paragraph Δ equal, cells equal to the flat form in the text frame. The probe reports the box, the paragraph and every cell, so a future regression in any of the three fails the workflow |
+| G22 | `test/properties.test.js` (G22a) and `npm run test:types` (G22b) | 0 | every typed member of all 16 tags changes the rendering; a member without a probe value fails; the strict consumer compiles with its three `@ts-expect-error` lines |
+| G23 | `v1.2.0-rc.3` release run | 0 | every job green (run 48005176901): `verify`, `ci / build`, `ci / Node 18`, `20`, `22`, `24`, `browsers / tie`, `release`. `v1.2.0-rc.4` repeats it on the current workflow; its URL is under Runs |
 
-Bundle sizes (raw / `gzip -9 -c`, GNU gzip 1.12), `dist/` as of `2a3ef0f`:
-ESM 49 240 / 17 965; IIFE 49 732 / 18 163; define 49 235 / 17 950; parser
-9 707 / 2 816. Node's zlib at level 9 is a different compressor and gives more
-(18 155 for the ESM bundle), so the test runs the gzip command the numbers name. The four
-files lost 41 bytes between them when the `barClass` re-export went, and the
+Bundle sizes (raw / `gzip -9 -c`, GNU gzip 1.12), `dist/` digest `e02779196d7d`:
+ESM 50 408 / 18 447; IIFE 50 901 / 18 646; define 50 403 / 18 434; parser
+10 157 / 3 110. Node's zlib at level 9 is a different compressor and gives more
+(18 155 for the ESM bundle before the banner), so the test runs the gzip command
+the numbers name. The four files grew by 1 168, 1 169, 1 168 and 450 bytes: the
+358-byte licence banner in each, the `\ ` control-space branch and the C1 rule
+in the three bundles that carry the renderer, and the `SymbolBase` split. The
 rebuild is byte-identical on a second run with a clean `git diff dist`. Every
 number in this paragraph and in G12/G17 is re-measured by
-`test/audit-numbers.test.js` (G20), so a later commit that moves `dist/` fails
-the suite until the audit is updated.
+`test/audit-numbers.test.js` (G20), together with the digest, so a later commit
+that moves `dist/` fails the suite until the audit is updated.
 
 ## Runs
 
@@ -96,7 +126,9 @@ the suite until the audit is updated.
   input defaults to the GitHub token) and `always-auth`, so both release
   checkouts dropped `registry-url`; the publish now relies on the `id-token`
   permission and the default registry. That change is committed after this tag,
-  so the `v1.2.0` tag will be its first run.
+  so the `v1.2.0-rc.4` tag is its first run: it also carries
+  `actions/checkout@v7`, `actions/setup-node@v7` and `package-manager-cache:
+  false` on both setups, which no earlier tag exercised.
 - `v1.2.0-rc.2` at `d7d3802`: Build & Publish Release
   <https://github.com/ErChulo/webIAN-freebuff/actions/runs/48002969059> — verify
   (127 tests, tag named as a candidate of 1.2.0), browsers (nine probes × three
@@ -130,9 +162,12 @@ the suite until the audit is updated.
 
 ## Decision
 
-All blocking gates pass: G01, G02, G04–G17, with G03 passing on the pre-fix tree
-and carrying the authorship-order caveat above. Source, `dist/` and the tarball
-agree (G13, G12), and no blocker remains.
+All blocking gates pass: G01, G02, G04–G18, G20–G23, with G03 passing on the
+pre-fix tree and carrying the authorship-order caveat above. Source, `dist/` and
+the tarball agree (G13, G12), the review round's C1, C2 and C3 are fixed with
+measurements recorded, and no blocker remains. The one place this round
+disagrees with the review's wording — "do not change the position of any glyph"
+— is measured and argued in the C1 note above.
 
 **HABEMUS CANDIDATUM — READY FOR NPM PUBLICATION (author steps pending).**
 

@@ -78,7 +78,10 @@ const scriptClass = (principal) =>
 /** A \\bar over a letter with an ascender clears that ascender, not the
  *  x-height: k, b and d reach as high as a capital, so the mark takes the cap
  *  height too. */
-export const barClass = (glyph) => (/^[A-Zbdfhklt]$/.test(glyph) ? ' cap' : '');
+// Not exported: the renderers below call it, and nothing outside this module
+// has a use for it. `parser.d.ts` never declared it, so exporting it only made
+// the bundle and the types disagree.
+const barClass = (glyph) => (/^[A-Zbdfhklt]$/.test(glyph) ? ' cap' : '');
 
 /** A rule over a status that holds a capital clears the cap height too.
  *  Only the head of the argument is inspected: a nested \\group{ carries the
@@ -218,6 +221,15 @@ function render(input, depth) {
       if (next === undefined) {
         out += errSpan('\\', 'Dangling backslash');
         i += 1;
+        continue;
+      }
+      // TeX's control space: a backslash and a space is an interword space, not
+      // an unknown macro. It stays a literal space, so a line can break there
+      // and the font's own space width applies; HTML collapses it at the very
+      // edge of a symbol, as it does any space.
+      if (next === ' ') {
+        out += ' ';
+        i += 2;
         continue;
       }
       const SPACING = {

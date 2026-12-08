@@ -60,6 +60,7 @@ test('there is at least one probe and the suite sees all of them', () => {
     'no-has-fallback.mjs',
     'override-angle-tail.mjs',
     'override-lower-tuck.mjs',
+    'prefix-height.mjs',
     'roof-containment.mjs',
   ]);
 });
