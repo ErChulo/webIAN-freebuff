@@ -12,8 +12,8 @@ is not a pass.
 | `package.json`, `package-lock.json`, `src/version.js`, CHANGELOG | all `1.2.0` (`test/version.test.js`) |
 | Version commit (`main` when 1.2.0 was set) | `70d3b5128280fb1a4a8f4c93bfb46ec05f206b69` |
 | Its tree | `1fac525fb68827f1668dcbacd9ea0bb2318ef66c` |
-| Commits after it | `ecac761` (the `node-lines` job; the leftover `barClass` re-export removed), `2a3ef0f` (audit corrections), then the visual-gate correction, the `audit-numbers` test, the candidate notes, the `v1.2.0-rc.3` tag, and this round (C1, C2, N1–N4). Every size below is measured on this round's `dist/`, whose digest `test/audit-numbers.test.js` pins |
-| Last tag | `v1.2.0-rc.3` (on `6f763b7`), pre-release with 8 assets; `v1.2.0-rc.4` is cut on the commit that carries this round and is not moved afterwards; `v1.2.0-rc.2` stays on `d7d3802` |
+| Commits after it | `ecac761` (the `node-lines` job; the leftover `barClass` re-export removed), `2a3ef0f` (audit corrections), then the visual-gate correction, the `audit-numbers` test, the candidate notes, the `v1.2.0-rc.3` tag, and this round (C1, C2, N1–N4) at `4f8704f`, with `aed10c3` fixing the Node-lines check that still expected five parser exports. Every size below is measured on that `dist/`, whose digest `test/audit-numbers.test.js` pins |
+| Last tag | `v1.2.0-rc.4` (on `aed10c3`), pre-release with 8 assets; `v1.2.0-rc.3` stays on `6f763b7` and `v1.2.0-rc.2` on `d7d3802`, neither moved |
 | npm | `npm view actuarial-symbols version` → `E404`, the name is still free |
 | Node / npm used locally | `v22.23.4` / `9.2.0` (npm 9 only runs build/test; the release job installs its own) |
 
@@ -107,6 +107,25 @@ that moves `dist/` fails the suite until the audit is updated.
 
 ## Runs
 
+- `v1.2.0-rc.4` at `aed10c3`: Build & Publish Release
+  <https://github.com/ErChulo/webIAN-freebuff/actions/runs/48013411295> — every job
+  succeeded: `verify` (tag named as a candidate of 1.2.0, `npm publish --dry-run`
+  at 13 files), `ci / build`, `ci / Node 18`, `20`, `22` and `24 import and
+  require`, `browsers / tie` and `release`. GitHub pre-release with 8 assets; the
+  log shows `tag v1.2.0-rc.4 is a candidate of package.json 1.2.0` and
+  `candidate tag v1.2.0-rc.4 skipped`, and `npm view actuarial-symbols` is still
+  `E404`. This is the first tag to run `actions/checkout@v7`,
+  `actions/setup-node@v7` and `package-manager-cache: false` on the publish path.
+- `main` at `aed10c3`, before the tag: CI
+  <https://github.com/ErChulo/webIAN-freebuff/actions/runs/48013029511>,
+  Browser probes <https://github.com/ErChulo/webIAN-freebuff/actions/runs/48013029453>
+  (11 probes × 3 engines, including `prefix-height.mjs`), Life script subset
+  <https://github.com/ErChulo/webIAN-freebuff/actions/runs/48013029538> and Pages
+  <https://github.com/ErChulo/webIAN-freebuff/actions/runs/48013029413>, all green.
+  The first push of the round (`4f8704f`) had CI red on all four Node lines: the
+  `node-lines` probe still demanded five parser exports after N2 made
+  `barClass` module-local; `aed10c3` fixed the probe, not the test that pinned
+  four.
 - `main` at `70d3b51`: CI <https://github.com/ErChulo/webIAN-freebuff/actions/runs/47993709300>,
   Browser probes <https://github.com/ErChulo/webIAN-freebuff/actions/runs/47993709311>,
   Life script subset <https://github.com/ErChulo/webIAN-freebuff/actions/runs/47993709219>,
