@@ -775,8 +775,12 @@
           .attr('x', margin.left + innerW)
           .attr('y', height - 6)
           .attr('text-anchor', 'end');
+        // Above the plot, at its free end: the top-left corner belongs to the y
+        // axis's own 1.0 tick, and the curve leaves from that corner.
         label('vᵗ·ₜp₄₅')
-          .attr('transform', `translate(14,${margin.top + 4})`);
+          .attr('x', margin.left + innerW)
+          .attr('y', margin.top - 10)
+          .attr('text-anchor', 'end');
         label(`shaded area ≈ ${d3.format('.1f')(area)}`)
           .attr('x', x(term / 2))
           .attr('y', y(0.72))
