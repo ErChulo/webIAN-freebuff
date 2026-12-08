@@ -25,7 +25,7 @@ rendering fixes, the entry points, reflected properties and spacing macros of
   its own box now; below 34rem the number drops under the equation, as the paper sets it. The same
   browser check found the specimen spread 367 px wide at 320 px, from a 343 px comparison table, and
   419 px while a Mermaid diagram's source was wider than its box. The table and the diagrams scroll
-  inside the text column now, and `tools/pdf-deltas/mobile-width.mjs` measures all three samples at 280,
+  inside the text column now, and `tools/pdf-deltas/mobile-width.mjs` measures all five samples at 280,
   320 and 360 px in Chromium, Firefox and WebKit on every push, refusing a page that answers 404 or draws
   no component.
 

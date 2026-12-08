@@ -115,7 +115,9 @@
          phone widths the display maths is wider than the page, so an absolute
          label ends up underneath the equation or off the screen. The maths
          column scrolls inside the page instead, and below 34rem the number
-         drops under the equation, the way the paper sets it. */
+         drops under the equation, the way the paper sets it. Each `.eq` holds
+         one rendered equation: a second would make another grid row, with the
+         number beside the first. */
       .eq {
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto;

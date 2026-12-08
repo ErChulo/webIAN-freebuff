@@ -14,7 +14,8 @@
 //     npm run build && python3 -m http.server 5599 --bind 127.0.0.1 &
 //     PLAYWRIGHT_MODULE=/path/to/playwright/index.mjs node tools/pdf-deltas/mobile-width.mjs
 //
-// PLAYWRIGHT_BROWSER=firefox|webkit runs the same measurement in another engine.
+// PLAYWRIGHT_BROWSER=firefox|webkit runs the same measurement in another engine;
+// MOBILE_URL reuses a server that is already running.
 import process from 'node:process';
 import { loadPlaywright } from './load-playwright.mjs';
 
@@ -24,7 +25,13 @@ const engine = playwright[engineName];
 if (!engine) throw new Error(`unknown PLAYWRIGHT_BROWSER: ${engineName}`);
 
 const BASE = process.env.MOBILE_URL || 'http://127.0.0.1:5599';
-const PAGES = ['showcase.html', 'actuarial-paper.html', 'katex-mathjax.html'];
+const PAGES = [
+  'showcase.html',
+  'actuarial-paper.html',
+  'katex-mathjax.html',
+  'report.html',
+  'kitchen-sink.html',
+];
 // 280 px is the narrowest screen a phone ships (the Fold's cover display);
 // 240 px is below anything current and inline maths cannot wrap there.
 const WIDTHS = [280, 320, 360];

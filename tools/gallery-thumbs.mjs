@@ -38,7 +38,6 @@ import { SAMPLES } from '../demo/lib/samples.js';
 import { loadPlaywright } from './pdf-deltas/load-playwright.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
-const SAMPLES_FILE = join(ROOT, 'demo/lib/samples.js');
 const PUBLIC = join(ROOT, 'demo/public');
 const BUNDLE = 'dist/actuarial-symbols.esm.js';
 
@@ -84,7 +83,7 @@ const check = process.argv.includes('--check');
 function samples() {
   return SAMPLES.map(({ id, shot, href }) => {
     if (!existsSync(join(ROOT, href))) {
-      fail(`${relative(ROOT, SAMPLES_FILE)}: card "${id}" points at ${href}, which does not exist`);
+      fail(`demo/lib/samples.js: card "${id}" points at ${href}, which does not exist`);
     }
     return { id, page: href, file: join(PUBLIC, shot) };
   });
