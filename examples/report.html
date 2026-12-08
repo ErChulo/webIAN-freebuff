@@ -81,12 +81,18 @@
     }
     p { margin: 0 0 1.05rem; }
     act-math { white-space: nowrap; }
+    /* The table's min-content width can pass a 280 px screen's column; the
+       wrapper scrolls it instead of widening the page. */
+    .scroller {
+      overflow-x: auto;
+      margin: 1.2rem 0 1.6rem;
+    }
     table {
       width: 100%;
       border-collapse: collapse;
       font-family: var(--sans);
       font-size: 0.86rem;
-      margin: 1.2rem 0 1.6rem;
+      margin: 0;
     }
     caption {
       caption-side: top;
@@ -248,19 +254,21 @@
   <act-math>\aringx{x}</act-math> did not.
 </p>
 
-<table>
-  <caption>Table 1 — Central death rates and survivors, ages 55–59 (invented).</caption>
-  <thead>
-    <tr><th>Age</th><th><act-math>\qx{x}</act-math></th><th><act-math>\px{x}</act-math></th><th><act-math>\dx{x}</act-math></th><th><act-math>\lx{x}</act-math></th></tr>
-  </thead>
-  <tbody>
-    <tr><td>55</td><td>0.0061</td><td>0.9939</td><td>1 826</td><td>299 412</td></tr>
-    <tr><td>56</td><td>0.0067</td><td>0.9933</td><td>1 994</td><td>297 586</td></tr>
-    <tr><td>57</td><td>0.0074</td><td>0.9926</td><td>2 187</td><td>295 592</td></tr>
-    <tr><td>58</td><td>0.0081</td><td>0.9919</td><td>2 377</td><td>293 405</td></tr>
-    <tr><td>59</td><td>0.0089</td><td>0.9911</td><td>2 586</td><td>291 028</td></tr>
-  </tbody>
-</table>
+<div class="scroller">
+  <table>
+    <caption>Table 1 — Central death rates and survivors, ages 55–59 (invented).</caption>
+    <thead>
+      <tr><th>Age</th><th><act-math>\qx{x}</act-math></th><th><act-math>\px{x}</act-math></th><th><act-math>\dx{x}</act-math></th><th><act-math>\lx{x}</act-math></th></tr>
+    </thead>
+    <tbody>
+      <tr><td>55</td><td>0.0061</td><td>0.9939</td><td>1 826</td><td>299 412</td></tr>
+      <tr><td>56</td><td>0.0067</td><td>0.9933</td><td>1 994</td><td>297 586</td></tr>
+      <tr><td>57</td><td>0.0074</td><td>0.9926</td><td>2 187</td><td>295 592</td></tr>
+      <tr><td>58</td><td>0.0081</td><td>0.9919</td><td>2 377</td><td>293 405</td></tr>
+      <tr><td>59</td><td>0.0089</td><td>0.9911</td><td>2 586</td><td>291 028</td></tr>
+    </tbody>
+  </table>
+</div>
 
 <h3>Life-table and commutation forms</h3>
 <div class="grid">
