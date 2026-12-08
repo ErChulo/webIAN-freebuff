@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Net premiums, reserves and the actuarial angle — a layout sample</title>
+    <!-- Served from a bare folder, this page has no icon to offer; say so once
+         instead of letting every browser 404 on /favicon.ico. -->
+    <link rel="icon" href="data:," />
+
+    <!-- The library under test: draws every act-math element on the page. -->
+    <script type="module" src="../dist/actuarial-symbols.esm.js"></script>
+
+    <!-- KaTeX 0.16.25: typesets the \( \) and \[ \] math, with its own fonts. -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/katex@0.16.25/dist/katex.min.css"
+      crossorigin="anonymous"
+    />
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.25/dist/katex.min.js" crossorigin="anonymous"></script>
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/katex@0.16.25/dist/contrib/auto-render.min.js"
+      crossorigin="anonymous"
+    ></script>
+
+    <style>
+      /* A page laid out like a paper: one measure, serif text, numbered
+         sections, numbered equations. Paper stays paper whatever the reader's
+         colour scheme is doing. */
+      :root {
+        color-scheme: light;
+        --ink: #16181c;
+        --muted: #5d6673;
+        --rule: #d9dde3;
+        --wash: #f7f8fa;
+        --accent: #7a1f2b;
+        --serif: Charter, 'Bitstream Charter', 'Sitka Text', Cambria, 'Iowan Old Style', Georgia, serif;
+        --sans: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+        --mono: ui-monospace, SFMono-Regular, Menlo, 'DejaVu Sans Mono', monospace;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        background: #eef0f3;
+      }
+      body {
+        margin: 0;
+        padding: 2.5rem 1rem 4rem;
+        color: var(--ink);
+        font: 1.0625rem/1.62 var(--serif);
+        font-kerning: normal;
+        text-rendering: optimizeLegibility;
+      }
+      .paper {
+        max-width: 41rem;
+        margin: 0 auto;
+        padding: 3rem 3.25rem 3.5rem;
+        background: #fff;
+        border: 1px solid var(--rule);
+        border-radius: 2px;
+        box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 12px 40px rgba(16, 24, 40, 0.08);
+      }
+
+      /* ------------------------------------------------------------ head */
+      .kicker {
+        margin: 0 0 1.2rem;
+        color: var(--muted);
+        font: 600 0.68rem/1.4 var(--sans);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+      h1 {
+        margin: 0 0 0.6rem;
+        font: 600 1.85rem/1.2 var(--serif);
+        letter-spacing: -0.01em;
+      }
+      .byline {
+        margin: 0 0 1.8rem;
+        padding-bottom: 1.4rem;
+        border-bottom: 1px solid var(--rule);
+        color: var(--muted);
+        font: 0.86rem/1.5 var(--sans);
+      }
+      .abstract {
+        margin: 0 0 2.4rem;
+        padding-left: 1rem;
+        border-left: 2px solid var(--accent);
+        color: #2a2f36;
+        font-size: 0.95rem;
+      }
+      .abstract b {
+        font-variant: small-caps;
+        letter-spacing: 0.04em;
+      }
+
+      /* -------------------------------------------------------- sections */
+      h2 {
+        display: flex;
+        align-items: baseline;
+        gap: 0.55rem;
+        margin: 2.4rem 0 0.75rem;
+        font: 600 1.08rem/1.3 var(--serif);
+      }
+      h2 .num {
+        color: var(--accent);
+        font: 600 0.82rem/1 var(--sans);
+        font-variant-numeric: tabular-nums;
+      }
+      p {
+        margin: 0 0 0.95rem;
+        text-align: justify;
+        hyphens: auto;
+      }
+      .note {
+        margin: 1.2rem 0;
+        padding: 0.75rem 0.95rem;
+        border: 1px solid var(--rule);
+        border-radius: 3px;
+        background: var(--wash);
+        color: var(--muted);
+        font-size: 0.88rem;
+      }
+      .note p:last-child {
+        margin-bottom: 0;
+      }
+
+      /* -------------------------------------------------------- equations */
+      .eq {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 3.2rem;
+        align-items: center;
+        margin: 1rem 0 1.25rem;
+      }
+      .eq-body {
+        min-width: 0;
+        overflow-x: auto;
+      }
+      .eq .katex-display {
+        margin: 0.2rem 0;
+      }
+      .eq-num {
+        justify-self: end;
+        color: var(--muted);
+        font: 0.86rem/1 var(--sans);
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* ------------------------------------------------------------ table */
+      table {
+        width: 100%;
+        margin: 1rem 0 1.4rem;
+        border-collapse: collapse;
+        font-size: 0.94rem;
+      }
+      caption {
+        caption-side: top;
+        margin-bottom: 0.5rem;
+        color: var(--muted);
+        font: 0.8rem/1.4 var(--sans);
+        text-align: left;
+      }
+      th,
+      td {
+        padding: 0.5rem 0.6rem;
+        border-bottom: 1px solid var(--rule);
+        text-align: left;
+        vertical-align: middle;
+      }
+      thead th {
+        border-bottom: 1.5px solid #b9c0c9;
+        font: 600 0.78rem/1.3 var(--sans);
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      tbody td:first-child {
+        color: #2a2f36;
+      }
+      .cell-symbols {
+        font-size: 1.15rem;
+      }
+
+      /* A run of symbols set as the page's text, not as math. */
+      .symbol-run {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0.4rem 1.6rem;
+        margin: 1rem 0 1.3rem;
+        padding: 0.9rem 1.1rem;
+        border: 1px solid var(--rule);
+        border-radius: 3px;
+        background: var(--wash);
+        font-size: 1.35rem;
+      }
+
+      code {
+        font-family: var(--mono);
+        font-size: 0.86em;
+        background: var(--wash);
+        border-radius: 0.2rem;
+        padding: 0.06em 0.3em;
+      }
+      .foot {
+        margin-top: 2.6rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--rule);
+        color: var(--muted);
+        font: 0.8rem/1.5 var(--sans);
+      }
+
+      @media (max-width: 34rem) {
+        body {
+          padding: 0.75rem 0.5rem 2rem;
+        }
+        .paper {
+          padding: 1.6rem 1.15rem 2rem;
+        }
+        h1 {
+          font-size: 1.5rem;
+        }
+        .eq {
+          grid-template-columns: minmax(0, 1fr);
+          row-gap: 0.2rem;
+        }
+        .eq-num {
+          justify-self: end;
+        }
+      }
+
+      @media print {
+        html {
+          background: #fff;
+        }
+        body {
+          padding: 0;
+        }
+        .paper {
+          max-width: none;
+          padding: 0;
+          border: 0;
+          box-shadow: none;
+        }
+        .eq,
+        table,
+        .symbol-run {
+          break-inside: avoid;
+        }
+        a[href^='http']::after {
+          content: ' (' attr(href) ')';
+          color: var(--muted);
+          font-size: 0.8em;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <article class="paper">
+      <header>
+        <p class="kicker">Layout sample · illustrative only, not checked</p>
+        <h1>Net premiums, reserves and the actuarial angle</h1>
+        <p class="byline">
+          web IAN sample composition · KaTeX 0.16.25 beside <code>act-math</code> · the notation is the
+          page's text, the mathematics is KaTeX's
+        </p>
+        <p class="abstract">
+          <b>Abstract.</b> Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod
+          tempor incididunt ut labore et dolore magna aliqua. The net single premium of a term
+          insurance is written \(A^{1}_{x:\overline{n}|}\), while the page's own notation sets
+          <act-math>\Ax{\termxn}</act-math> and <act-math>\Ax{\endowxn}</act-math> in the reader's font;
+          the angle in <act-math>\ax**{x:\angln}</act-math> is drawn from one declared length. Ut enim
+          ad minim veniam, quis nostrud exercitation ullamco laboris.
+        </p>
+      </header>
+
+      <section>
+        <h2><span class="num">1</span> Introduction and scope</h2>
+        <p>
+          Lorem ipsum dolor sit amet, consectetur adipiscing elit. The survival probability at duration
+          <em>t</em> is \({}_t p_x = \ell_{x+t}/\ell_x\), so the force of mortality is
+          \(\mu_{x+t} = -\dfrac{1}{{}_t p_x}\dfrac{d}{dt}{}_t p_x\), and a payment of one unit at that
+          duration is discounted by \(v^t\). In the notation this page also carries, the same survival
+          is <act-math>\px{x}</act-math> and the death probability is <act-math>\qx{x}</act-math>, which
+          we quote below without asking KaTeX to draw them.
+        </p>
+        <p>
+          Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua, ut enim ad minim veniam.
+          Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla
+          pariatur, excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt
+          mollit anim id est laborum.
+        </p>
+      </section>
+
+      <section>
+        <h2><span class="num">2</span> Notation and conventions</h2>
+        <p>
+          Table 1 is the point of this sample: the same four quantities twice, once as KaTeX
+          mathematics and once as the page's own text. Nothing about the two columns is aligned to a
+          common grid — they are different renderers with different fonts — which is exactly the
+          typographic question a paper has to answer.
+        </p>
+
+        <table>
+          <caption>Table 1. The same quantities in both renderers.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Quantity</th>
+              <th scope="col">KaTeX</th>
+              <th scope="col">web IAN</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Term insurance</td>
+              <td>\(A^{1}_{x:\overline{n}|}\)</td>
+              <td class="cell-symbols"><act-math>\Ax{\termxn}</act-math></td>
+            </tr>
+            <tr>
+              <td>Endowment</td>
+              <td>\(A_{x:\overline{n}|}\)</td>
+              <td class="cell-symbols"><act-math>\Ax{\endowxn}</act-math></td>
+            </tr>
+            <tr>
+              <td>Pure endowment</td>
+              <td>\({}_n E_x\)</td>
+              <td class="cell-symbols"><act-math>\Ax{\pureendowxn}</act-math></td>
+            </tr>
+            <tr>
+              <td>Life-table script ℓ</td>
+              <td>\(\ell_x\)</td>
+              <td class="cell-symbols"><act-math>\lx{x}</act-math></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p>
+          Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit
+          anim id est laborum. The angle is the one place the two notations meet uneasily:
+          <act-math>\ax**{x:\angln}</act-math> is a drawn bracket inside the text, where KaTeX would set
+          \(\ddot{a}_{x:\overline{n}|}\) with its own rule and its own metrics.
+        </p>
+      </section>
+
+      <section>
+        <h2><span class="num">3</span> Equations of value</h2>
+        <p>
+          The net single premium is the expected present value of the benefit, integral over the
+          density of the time of death:
+        </p>
+        <div class="eq">
+          <div class="eq-body">
+            \[ \bar{A}^{1}_{x:\overline{n}|} \;=\; \int_0^n v^t \, {}_t p_x \, \mu_{x+t} \, dt \]
+          </div>
+          <span class="eq-num">(1)</span>
+        </div>
+        <p>
+          Splitting the contract into a term part and a survival part gives the equivalence that names
+          the sample, with the endowment discount \({}_{n} E_x = v^n {}_n p_x\):
+        </p>
+        <div class="eq">
+          <div class="eq-body">
+            \[ A_{x:\overline{n}|} \;=\; \bar{A}^{1}_{x:\overline{n}|} \;+\; {}_n E_x \]
+          </div>
+          <span class="eq-num">(2)</span>
+        </div>
+        <p>
+          Equivalence in the net premium sense sets the level premium so that the value of the premiums
+          equals the value of the benefits at issue, \(P \cdot \ddot{a}_{x:\overline{n}|} =
+          A_{x:\overline{n}|}\), hence
+        </p>
+        <div class="eq">
+          <div class="eq-body">
+            \[ P_{x:\overline{n}|} \;=\; \frac{A_{x:\overline{n}|}}{\ddot{a}_{x:\overline{n}|}} \]
+          </div>
+          <span class="eq-num">(3)</span>
+        </div>
+      </section>
+
+      <section>
+        <h2><span class="num">4</span> A derivation, set as an array</h2>
+        <p>
+          Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea
+          commodo consequat. The annuity-due can be written three ways, and the array below is here to
+          show how three numbered-looking lines behave when they share one number:
+        </p>
+        <div class="eq">
+          <div class="eq-body">
+            \[
+            \begin{aligned}
+            \ddot{a}_{x:\overline{n}|}
+              &= \sum_{k=0}^{n-1} v^{k} \, {}_k p_x \\[2pt]
+              &= 1 + v\,p_x\,\ddot{a}_{x+1:\overline{n-1}|} \\[2pt]
+              &= \frac{1 - A_{x:\overline{n}|}}{d} \, .
+            \end{aligned}
+            \]
+          </div>
+          <span class="eq-num">(4)</span>
+        </div>
+        <p>
+          Duis aute irure dolor in reprehenderit in voluptate velit esse cillum. Reading the middle line
+          backwards gives the recursion a reserve calculation uses, which in the page's notation is
+          written <act-math>\reserve*[t]{\ax**{x}}</act-math> beside the premium
+          <act-math>\premium[t]{\Ax{\endowxn}}</act-math>:
+        </p>
+        <div class="eq">
+          <div class="eq-body">
+            \[
+            {}_{t}V_{x:\overline{n}|} \;=\; A_{x+t:\overline{n-t}|}
+              \;-\; P_{x:\overline{n}|}\,\ddot{a}_{x+t:\overline{n-t}|}
+            \]
+          </div>
+          <span class="eq-num">(5)</span>
+        </div>
+      </section>
+
+      <section>
+        <h2><span class="num">5</span> Discussion</h2>
+        <p>
+          Sunt in culpa qui officia deserunt mollit anim id est laborum. A sentence that has to carry
+          both renderers at once is the real test of a layout: the reserve
+          <act-math>\reserve*[t]{\ax**{x}}</act-math> and its KaTeX twin \({}_{t}V_{x}\) should sit on
+          the same baseline, at the same size, in a line that keeps its rhythm even though one of them
+          is a shadow root of spans and the other is a tree of KaTeX boxes. Nothing here is set to match:
+          the component inherits the paragraph's font and size, and KaTeX keeps its own.
+        </p>
+
+        <div class="symbol-run">
+          <act-math>\Ax{\termxn}</act-math>
+          <act-math>\Ax{\endowxn}</act-math>
+          <act-math>\Ax{\pureendowxn}</act-math>
+          <act-math>\premium[t]{\Ax{\endowxn}}</act-math>
+          <act-math>\reserve*[t]{\ax**{x}}</act-math>
+          <act-math>\paidup[k]{\Ax*{x}}</act-math>
+          <act-math>\lx{x}</act-math>
+        </div>
+
+        <div class="note">
+          <p>
+            <b>Reading this sample.</b> Every number and every result is illustrative; the derivation is
+            a shape, not a proof. What is being looked at is the page: a justified serif measure,
+            numbered equations, an aligned array, a table that sets the same quantity in two renderers,
+            and inline symbols that have to sit in running text without asking KaTeX for anything.
+          </p>
+        </div>
+
+        <p>
+          Nam libero tempore, cum soluta nobis est eligendi optio cumque nihil impedit quo minus id quod
+          maxime placeat facere possimus. The premium <act-math>\premium[t]{\Ax{\endowxn}}</act-math> is
+          a prefix stack, the paid-up value <act-math>\paidup[k]{\Ax*{x}}</act-math> hangs a star, and
+          both are drawn from the text of the element, not from a math tree. Quis autem vel eum iure
+          reprehenderit qui in ea voluptate velit esse quam nihil molestiae consequatur.
+        </p>
+      </section>
+
+      <p class="foot">
+        Sample composition for layout review. Notation follows the
+        <a href="https://ctan.org/pkg/actuarialsymbol" rel="noreferrer">actuarialsymbol</a> and
+        <a href="https://ctan.org/pkg/actuarialangle" rel="noreferrer">actuarialangle</a> packages;
+        mathematics set with KaTeX 0.16.25.
+      </p>
+    </article>
+
+    <script type="module">
+      // One pass over the page: the component has already rendered its own
+      // elements into shadow roots, where this never looks.
+      const waitFor = async (read, label) => {
+        for (let i = 0; i < 240; i += 1) {
+          const value = read();
+          if (value) return value;
+          await new Promise((resolve) => setTimeout(resolve, 50));
+        }
+        throw new Error(`${label} did not load (offline, or blocked by the browser?)`);
+      };
+
+      addEventListener('load', async () => {
+        try {
+          const renderMath = await waitFor(
+            () => (typeof window.renderMathInElement === 'function' ? window.renderMathInElement : null),
+            'KaTeX auto-render'
+          );
+          renderMath(document.querySelector('.paper'), {
+            throwOnError: false,
+            delimiters: [
+              { left: '\\(', right: '\\)', display: false },
+              { left: '\\[', right: '\\]', display: true },
+            ],
+          });
+        } catch (error) {
+          console.error(error);
+        }
+      });
+    </script>
+  </body>
+</html>

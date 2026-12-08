@@ -91,6 +91,7 @@ Both forms compile to the same four-corner grid. Use the macro form for notation
 │  └─ components/              cheat-sheet dialog
 ├─ examples/kitchen-sink.html  every macro family on one page
 ├─ examples/katex-mathjax.html  the notation beside KaTeX and MathJax, with equations
+├─ examples/actuarial-paper.html  a paper layout: KaTeX equations and inline symbols
 ├─ test/                       node:test suite for the parser
 ├─ build.mjs                   esbuild bundling for the library
 ├─ index.d.ts                  TypeScript declarations
