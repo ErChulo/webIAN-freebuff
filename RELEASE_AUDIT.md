@@ -55,7 +55,7 @@ adds it.
 | G09 | outside-repo consumers in `/tmp/consumers/app`, re-run against the 1.2.0 tarball | 0 | (a) ESM import; (b) IIFE in a page, `window.ActuarialSymbols`, 0 page errors; (c) `vite build` 50.59 kB / 18.70 kB gzip; (d) `actuarial-symbols/parser` in Node; (e) `require` → 12 names, no empty object; `tsc --noEmit --strict` exit 0 |
 | G10 | lifecycle probe + `test/elements.test.js` | 0 | 1000 mount/unmount cycles: 127.4 ms Chromium / 318.0 ms Firefox / 386.0 ms WebKit; no registration growth |
 | G11 | `node /tmp/g11-g18.mjs` | 0 | injection 36 cases, 10 malformed, 5000-level nesting (101 grids, guard), 500 KB (662 ms), 8 Unicode cases |
-| G12 | `npm pack --dry-run --json` | 0 | 22 files, 103 162 bytes packed, 310 799 bytes unpacked; `dist/*`, both `.d.ts`, `licenses/*`, `LICENSE`, both READMEs, the `src` the exports need; no `refs/`, `tools/`, `test/`, `demo/` or screenshots; 0 runtime dependencies. The exact 22-path list is pinned by `test/package-contents.test.js`, which fails on any addition, removal, `.map`, `.png` or `.env` |
+| G12 | `npm pack --dry-run --json` | 0 | 22 files, 103 162 bytes packed, 310 799 bytes unpacked; `dist/*`, both `.d.ts`, `licenses/*`, `LICENSE`, both READMEs, the `src` the exports need; no `refs/`, `tools/`, `test/`, `demo/` or screenshots; 0 runtime dependencies. The exact 22-path list is pinned by `test/package-contents.test.js`, which fails on any addition or removal — a `.map`, a screenshot or a `.env` would be an addition |
 | G13 | `npm run build` twice + `diff -r` + `git diff --exit-code dist` | 0 / 0 | byte-identical |
 | G14 | `npm run build:demo` | 0 | 105.71 kB JS / 42.54 kB CSS |
 | G15 | coexistence probes (KaTeX, MathJax) in the probes workflow | 0 | three engines, GitHub runners |

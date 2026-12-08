@@ -13,9 +13,17 @@ only to re-export, 41 bytes across three bundles — and it adds the CI
 longer matches the sizes in `RELEASE_AUDIT.md`. Nothing was published: this tag
 exercises the release workflow, and the npm step leaves npm alone.
 
+## 1.2.0-rc.3 — 2026-12-08
+
+A candidate whose value is in the pipeline rather than the page. A tag now runs
+the Node 18/20/22/24 import and require checks through the reusable CI workflow
+and dry-runs `npm publish`, and a test pins the tarball's exact 22 paths, so a
+stray screenshot, source map or `.env` fails the suite instead of riding along.
+`dist/` is byte-identical to `1.2.0-rc.2`: no rendering, API or packaging change.
+
 ## 1.2.0 — 2026-12-08
 
-The stable cut of `1.2.0-rc.2`, the audited tree. No candidate exposed a
+The stable cut of `1.2.0-rc.3`, the audited tree. No candidate exposed a
 rendering defect after the `1.1.2` fixes, so this entry repeats the candidate's
 list rather than adding to it.
 

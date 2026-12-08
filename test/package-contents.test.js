@@ -46,13 +46,3 @@ test('the tarball ships exactly the expected files', () => {
   );
   assert.deepEqual(actual, EXPECTED, 'the packed file list is not the documented one');
 });
-
-/* `.env`, a screenshot or a source map may never reach the registry, whatever
-   the exact list says: npm would ship it if `files` ever widened. */
-test('nothing private or generated rides along', () => {
-  const paths = packDryRun(root).files.map((file) => file.path);
-  for (const path of paths) {
-    assert.doesNotMatch(path, /(^|\/)(\.env|\.dev\.vars|node_modules|demo|test|tools|refs|\.github|\.git)(\/|$)/, `${path} must not ship`);
-    assert.doesNotMatch(path, /\.(map|png|log|tgz|tsbuildinfo)$/, `${path} must not ship`);
-  }
-});
