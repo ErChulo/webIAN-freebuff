@@ -43,8 +43,11 @@ one fixed pipeline — Chromium at a 1000×625 viewport, two device pixels per C
 the last ones were captured. The script reads the cards in `demo/views/gallery.js`, serves the
 repository itself, and refuses to capture a page that does not answer 200 or whose components did
 not render. The check catches a page that moved — a reflow, a swapped image, a one-pixel shift — not
-one glyph edited in place. Neither command runs in `npm test` or in CI: the pixels depend on the
-fonts installed, so a check on another machine would compare font stacks, not pages.
+one glyph edited in place, and it only sees the top 625 px of each page, because that is all a
+thumbnail is. The pixel check runs in neither `npm test` nor CI: the pixels depend on the fonts
+installed, so a comparison on another machine would be of font stacks. `test/gallery-thumbs.test.js`
+does run in `npm test`: it checks the files themselves — 640×400, not a blank render, and named by a
+card — without a browser.
 
 `.github/workflows/pages.yml` runs `npm run build:demo`, then publishes the demo with `dist/` and
 `examples/` copied beside it, so the samples import the bundle from the same commit. `vercel.json` is kept

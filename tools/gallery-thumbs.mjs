@@ -40,6 +40,7 @@ import { loadPlaywright } from './pdf-deltas/load-playwright.mjs';
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const CARDS = join(ROOT, 'demo/views/gallery.js');
 const SHOTS = join(ROOT, 'demo/public/gallery');
+const BUNDLE = 'dist/actuarial-symbols.esm.js';
 
 const VIEWPORT = { width: 1000, height: 625 };
 const SCALE = 2;
@@ -180,8 +181,8 @@ async function drawAndMeasure({ source, stored, width, height, quality }) {
 }
 
 const gallery = samples();
-if (!existsSync(join(ROOT, 'dist/actuarial-symbols.esm.js'))) {
-  fail('dist/actuarial-symbols.esm.js is missing — run npm run build, or every page renders without the notation');
+if (!existsSync(join(ROOT, BUNDLE))) {
+  fail(`${BUNDLE} is missing — run npm run build, or every page renders without the notation`);
 }
 const playwright = await loadPlaywright({ harness: false, engines: false });
 const { server, origin } = process.env.THUMBS_URL
@@ -198,77 +199,91 @@ console.log(
 try {
   for (const sample of gallery) {
     const path = relative(ROOT, sample.file);
-    const pagePath = relative(ROOT, join(ROOT, sample.page));
-    const response = await page.goto(`${origin}/${sample.page}`, { waitUntil: 'load' });
-    if (!response || !response.ok()) {
-      // A missing page would otherwise screenshot a blank 404 body and report
-      // that image as the page's thumbnail.
-      problems.push(path);
-      console.log(`FAIL  ${path}: ${sample.page} answered ${response ? response.status() : 'nothing'} — nothing captured`);
-      continue;
-    }
-    await page.evaluate(() => document.fonts.ready);
-    await page.waitForTimeout(SETTLE);
-    // Without the bundle the pages still answer 200: they are just prose with
-    // unrendered elements. A thumbnail of that is worse than none, because the
-    // next --check would bless it.
-    const ready = await page.evaluate(() => {
-      const atoms = [...document.querySelectorAll('act-math')];
-      const drawn = atoms.filter((element) => element.shadowRoot && element.shadowRoot.childElementCount > 0).length;
-      return { defined: Boolean(customElements.get('act-math')), atoms: atoms.length, drawn };
-    });
-    if (!ready.defined || ready.atoms === 0 || ready.drawn === 0) {
-      problems.push(path);
-      console.log(
-        `FAIL  ${path}: the notation did not render (${ready.drawn} of ${ready.atoms} components, act-math ${ready.defined ? 'defined' : 'undefined'}) — run npm run build`,
-      );
-      continue;
-    }
-    if (ready.drawn < ready.atoms) console.log(`note  ${path}: ${ready.drawn} of ${ready.atoms} components drew`);
-    const capture = await page.screenshot({ type: 'png' });
+    // One unreadable file must not abandon the other four: a corrupt JPEG
+    // rejects inside page.evaluate and would otherwise end the whole run.
+    try {
+      const pagePath = relative(ROOT, join(ROOT, sample.page));
+      const response = await page.goto(`${origin}/${sample.page}`, { waitUntil: 'load' });
+      if (!response || !response.ok()) {
+        // A missing page would otherwise screenshot a blank 404 body and report
+        // that image as the page's thumbnail.
+        problems.push(path);
+        console.log(`FAIL  ${path}: ${sample.page} answered ${response ? response.status() : 'nothing'} — nothing captured`);
+        continue;
+      }
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(SETTLE);
+      // Without the bundle the pages still answer 200: they are just prose with
+      // unrendered elements. A thumbnail of that is worse than none, because the
+      // next --check would bless it.
+      const ready = await page.evaluate(() => {
+        const atoms = [...document.querySelectorAll('act-math')];
+        // childNodes, not childElementCount: three components in report.html
+        // draw as a bare text node and are rendered all the same.
+        const drawn = atoms.filter(
+          (element) => element.shadowRoot && element.shadowRoot.childNodes.length > 0,
+        ).length;
+        return { defined: Boolean(customElements.get('act-math')), atoms: atoms.length, drawn };
+      });
+      if (!ready.defined || ready.atoms === 0 || ready.drawn === 0) {
+        problems.push(path);
+        console.log(
+          `FAIL  ${path}: the notation did not render (${ready.drawn} of ${ready.atoms} components, act-math ${ready.defined ? 'defined' : 'undefined'}) — run npm run build`,
+        );
+        continue;
+      }
+      if (ready.drawn < ready.atoms) console.log(`note  ${path}: ${ready.drawn} of ${ready.atoms} components drew`);
+      const capture = await page.screenshot({ type: 'png' });
 
-    if (!check) {
-      const { jpeg } = await page.evaluate(drawAndMeasure, {
+      if (!check) {
+        const { jpeg } = await page.evaluate(drawAndMeasure, {
+          source: `data:image/png;base64,${capture.toString('base64')}`,
+          width: SIZE.width,
+          height: SIZE.height,
+          quality: QUALITY,
+        });
+        const existed = existsSync(sample.file);
+        const bytes = Buffer.from(jpeg, 'base64');
+        writeFileSync(sample.file, bytes);
+        console.log(`PASS  ${path}: ${existed ? 'rewritten' : 'written'}, ${bytes.length} bytes`);
+        continue;
+      }
+
+      if (!existsSync(sample.file)) {
+        problems.push(path);
+        console.log(`FAIL  ${path}: no thumbnail yet — run npm run thumbs`);
+        continue;
+      }
+
+      const difference = await page.evaluate(drawAndMeasure, {
         source: `data:image/png;base64,${capture.toString('base64')}`,
+        stored: `data:image/jpeg;base64,${readFileSync(sample.file).toString('base64')}`,
         width: SIZE.width,
         height: SIZE.height,
-        quality: QUALITY,
       });
-      const existed = existsSync(sample.file);
-      const bytes = Buffer.from(jpeg, 'base64');
-      writeFileSync(sample.file, bytes);
-      console.log(`PASS  ${path}: ${existed ? 'rewritten' : 'written'}, ${bytes.length} bytes`);
-      continue;
-    }
-
-    if (!existsSync(sample.file)) {
-      problems.push(path);
-      console.log(`FAIL  ${path}: no thumbnail yet — run npm run thumbs`);
-      continue;
-    }
-
-    const difference = await page.evaluate(drawAndMeasure, {
-      source: `data:image/png;base64,${capture.toString('base64')}`,
-      stored: `data:image/jpeg;base64,${readFileSync(sample.file).toString('base64')}`,
-      width: SIZE.width,
-      height: SIZE.height,
-    });
-    if (difference.stored[0] !== SIZE.width || difference.stored[1] !== SIZE.height) {
-      // The pixel comparison would fail too, but not say why: a 2x capture or a
-      // thumbnail cut to another shape is a wrong file, not a moved page.
-      problems.push(path);
+      if (difference.stored[0] !== SIZE.width || difference.stored[1] !== SIZE.height) {
+        // The pixel comparison would fail too, but not say why: a 2x capture or
+        // a thumbnail cut to another shape is a wrong file, not a moved page.
+        problems.push(path);
+        console.log(
+          `FAIL  ${path}: the file is ${difference.stored[0]}×${difference.stored[1]}, not ${SIZE.width}×${SIZE.height} — run npm run thumbs`,
+        );
+        continue;
+      }
+      const matches = difference.mean <= MATCH.mean && difference.strong <= MATCH.strong;
+      if (!matches) problems.push(path);
       console.log(
-        `FAIL  ${path}: the file is ${difference.stored[0]}×${difference.stored[1]}, not ${SIZE.width}×${SIZE.height} — run npm run thumbs`,
+        `${matches ? 'PASS' : 'FAIL'}  ${path}: ${matches ? 'matches' : 'differs from'} ${pagePath}` +
+          ` (mean ${difference.mean.toFixed(2)} of 255, ${difference.strong.toFixed(2)}% of pixels over 24)` +
+          (matches ? '' : ' — run npm run thumbs'),
       );
-      continue;
+    } catch (error) {
+      problems.push(path);
+      const reason = String(error?.message ?? error).split('\n')[0];
+      console.log(
+        `FAIL  ${path}: could not ${check ? 'compare against the stored image' : 'capture the page'} (${reason})`,
+      );
     }
-    const matches = difference.mean <= MATCH.mean && difference.strong <= MATCH.strong;
-    if (!matches) problems.push(path);
-    console.log(
-      `${matches ? 'PASS' : 'FAIL'}  ${path}: ${matches ? 'matches' : 'differs from'} ${pagePath}` +
-        ` (mean ${difference.mean.toFixed(2)} of 255, ${difference.strong.toFixed(2)}% of pixels over 24)` +
-        (matches ? '' : ' — run npm run thumbs'),
-    );
   }
 } finally {
   await page.close();
