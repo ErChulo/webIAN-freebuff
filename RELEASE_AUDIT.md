@@ -13,7 +13,7 @@ is not a pass.
 | Version commit (`main` when 1.2.0 was set) | `70d3b5128280fb1a4a8f4c93bfb46ec05f206b69` |
 | Its tree | `1fac525fb68827f1668dcbacd9ea0bb2318ef66c` |
 | Commits after it | `ecac761` (the `node-lines` job; the leftover `barClass` re-export removed), `2a3ef0f` (audit corrections), then the visual-gate correction, the `audit-numbers` test and the candidate notes. Every size below is measured on `2a3ef0f`'s `dist/`, which `test/audit-numbers.test.js` enforces has not moved |
-| Last tag | `v1.2.0-rc.1` (on `d0206fe`), pre-release — it predates both commits |
+| Last tag | `v1.2.0-rc.2` (on `d7d3802`), pre-release with 8 assets; `v1.2.0-rc.1` stays on `d0206fe` |
 | npm | `npm view actuarial-symbols version` → `E404`, the name is still free |
 | Node / npm used locally | `v22.23.4` / `9.2.0` (npm 9 only runs build/test; the release job installs its own) |
 
@@ -32,7 +32,7 @@ adds it.
 | D4 reconnection | fixed | `src/actuarial-symbols.js`, `test/elements.test.js`, `tools/pdf-deltas/lifecycle-reconnect.mjs` | reattach+edit renders; 1000 cycles add no registration; probe passes in three engines |
 | D5 spacing macros | fixed | `src/parser.js`, `src/styles.js`, `test/spacing.test.js` | `\,` `\:` `\;` `\!` `\quad` `\qquad` draw widths, `\\` dropped, other escapes marked |
 | D6 licence field | fixed | `package.json`, `test/licenses.test.js`, `test/version.test.js`, `README.md` | field `MIT AND LPPL-1.3c`, both texts ship, `licenses/LIFE-SCRIPT-SUBSET.md` quoted |
-| D7 release workflow | fixed | `.github/workflows/release.yml`, `.github/workflows/browser-probes.yml` | Node 24, npm ≥ 11.5.1 check, no token conditions, `needs: [verify, browsers]`; the `v1.2.0-rc.1` run created the pre-release and skipped npm |
+| D7 release workflow | fixed | `.github/workflows/release.yml`, `.github/workflows/browser-probes.yml` | Node 24, npm ≥ 11.5.1 check, no token conditions, `needs: [verify, browsers]`; a candidate tag (`v1.2.0-rc.2`) may name the version it is a candidate of, and the publish step skips npm for it by name rather than by the package's absence |
 | H1 escaping | fixed | `src/parser.js`, `test/parser.test.js`, `test/spacing.test.js` | quotes escaped; 6 payloads × 6 positions leave no live markup |
 | H2 ink cache | fixed | `src/ink-cache.js`, `src/actuarial-symbols.js`, `test/ink-cache.test.js` | 64-entry LRU, eviction and recency tested |
 | H3 define entry | added | `src/actuarial-symbols.js` → `dist/define.esm.js`, `index.d.ts`, `test/elements.test.js` | prefix define returns 16 tags, default names untouched |
@@ -86,6 +86,15 @@ the suite until the audit is updated.
   `a2b5abe` (<https://github.com/ErChulo/webIAN-freebuff/actions/runs/47998784385>),
   had CI, Browser probes, Life script subset and Pages green. G06's probes and
   the visual captures therefore cover the tree the sizes above describe.
+- `v1.2.0-rc.2` at `d7d3802`: Build & Publish Release
+  <https://github.com/ErChulo/webIAN-freebuff/actions/runs/48002969059> — verify
+  (127 tests, tag named as a candidate of 1.2.0), browsers (nine probes × three
+  engines) and release all succeeded. GitHub pre-release with 8 assets; the
+  publish step logged `candidate tag v1.2.0-rc.2 skipped`, and
+  `npm view actuarial-symbols` is still `E404`. The first attempt at this tag
+  failed inside the new audit check because npm 12 prints `pack --json` as an
+  object keyed by package name where npm 9 and 10 print an array; the test now
+  accepts both, and the tag was moved to that fix.
 - `v1.2.0-rc.1` at `d0206fe`: Build & Publish Release
   <https://github.com/ErChulo/webIAN-freebuff/actions/runs/47993328472> — success,
   GitHub pre-release `v1.2.0-rc.1` with 8 assets, npm step skipped because the
