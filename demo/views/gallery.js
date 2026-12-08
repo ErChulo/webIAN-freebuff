@@ -32,9 +32,10 @@ export function mountGallery(root) {
         <p class="gal-kicker">Sample compositions</p>
         <h1>Gallery</h1>
         <p class="gal-lead">
-          Five pages built from the library, published with this site. Each one is a single HTML file
-          in <code>examples/</code> that imports the bundle from <code>dist/</code>, so what opens is
-          exactly what the repository holds — no build step of its own.
+          Five pages built from the library, published with this site. Each one is an HTML file in
+          <code>examples/</code> that imports the bundle from <code>dist/</code> and the shared
+          <code>scroll-focus.js</code>, so what opens is exactly what the repository holds — no build
+          step of its own.
         </p>
       </header>
 

@@ -20,9 +20,10 @@ rendering fixes, the entry points, reflected properties and spacing macros of
   mathematics, with the boundary stated; `test/examples-math.test.js` fails if an actuarial token returns
   to a maths delimiter or a component appears inside MathML outside `<mtext>`.
 - **The samples' sideways blocks could not be reached with the keyboard.** A block wider than the text
-  column scrolled by drag or trackpad only. Every block that overflows now takes a tab stop, the arrow
-  keys scroll it, and the samples show a focus ring; `tools/pdf-deltas/scroll-focus.mjs` walks the tab
-  order in Chromium, Firefox and WebKit on every push and scrolls each block to its far end.
+  column scrolled by drag or trackpad only. Every block that overflows now takes a tab stop, announces
+  itself as a named group (the table's caption, the equation's number, or what kind of block it is),
+  scrolls with the arrow keys, and lights a focus ring; `tools/pdf-deltas/scroll-focus.mjs` walks the
+  tab order in Chromium, Firefox and WebKit on every push and scrolls each block to its far end.
 - **Numbered equations on the coexistence page ran off a phone screen.** At 320-390 px the page was
   406 px wide, because the display maths in `examples/katex-mathjax.html` was wider than its box and
   painted under the "(n)" label and past the edge. The number is a grid column and the maths scrolls in

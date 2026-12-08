@@ -57,12 +57,14 @@ const mark = () => {
     if (el.scrollWidth <= el.clientWidth + 1) continue;
     const index = boxes.length;
     el.dataset.scrollProbe = String(index);
+    const name = (el.getAttribute('aria-label') || '').trim();
+    const role = el.getAttribute('role') || '';
     boxes.push({
       index,
       block: `${el.tagName.toLowerCase()}${el.className ? '.' + String(el.className).split(' ')[0] : ''}`,
       tabbable: el.tabIndex >= 0,
-      scroll: el.scrollWidth,
-      client: el.clientWidth,
+      named: name.length > 0 && (role === 'group' || role === 'region'),
+      name,
     });
   }
   return boxes;
@@ -129,13 +131,34 @@ for (const file of PAGES) {
       }
     }
 
-    // The helper marks after the engines and the diagrams have drawn.
-    await page.waitForTimeout(800);
-    const boxes = await page.evaluate(mark);
+    // Nothing drawn means nothing measured: with the bundle missing the raw
+    // macros can still scroll and tab, so the probe would bless a broken page.
+    const drawn = await page.evaluate(
+      () =>
+        [...document.querySelectorAll('act-math')].filter(
+          (el) => el.shadowRoot && el.shadowRoot.childNodes.length > 0
+        ).length
+    );
+    if (drawn === 0) problems.push('the notation did not render (0 components)');
+
+    // The helper marks after the engines and the diagrams have drawn; wait for
+    // the number of boxes to hold still instead of one fixed delay.
+    let boxes = [];
+    let previous = -1;
+    for (let attempt = 0; attempt < 16; attempt += 1) {
+      boxes = await page.evaluate(mark);
+      if (boxes.length === previous) break;
+      previous = boxes.length;
+      await page.waitForTimeout(250);
+    }
 
     const unreachable = boxes.filter((box) => !box.tabbable);
     if (unreachable.length) {
-      problems.push(`not in the tab order: ${unreachable.map((box) => box.block).join(', ')}`);
+      problems.push(`missing tabindex: ${unreachable.map((box) => box.block).join(', ')}`);
+    }
+    const unnamed = boxes.filter((box) => !box.named);
+    if (unnamed.length) {
+      problems.push(`no group or label: ${unnamed.map((box) => box.block).join(', ')}`);
     }
 
     // Walk the tab order and scroll every box it reaches.
@@ -147,11 +170,21 @@ for (const file of PAGES) {
       const seen = reached.get(state.index) ?? { focusVisible: false, outline: 0, from: state.scrollLeft, to: state.scrollLeft, max: state.max };
       seen.focusVisible ||= state.focusVisible;
       seen.outline = Math.max(seen.outline, state.outline);
+      // A browser can drop the first arrow key after a new element takes focus
+      // (WebKit does); give the focus a beat and allow one stalled press.
+      if (!reached.has(state.index)) await page.waitForTimeout(120);
       let current = state.scrollLeft;
+      let stalls = 0;
       for (let attempt = 0; attempt < ARROW_LIMIT && current < seen.max; attempt += 1) {
         await page.keyboard.press('ArrowRight');
         const next = await settle(page);
-        if (next === current) break;
+        if (next === current) {
+          stalls += 1;
+          if (stalls >= 2) break;
+          await page.waitForTimeout(200);
+          continue;
+        }
+        stalls = 0;
         current = next;
       }
       seen.to = Math.max(seen.to, current);
@@ -159,10 +192,25 @@ for (const file of PAGES) {
       if (!reached.has(state.index)) reached.set(state.index, seen);
     }
 
+    // A box that stopped overflowing after the snapshot is not a failure: Tab
+    // cannot reach it because there is nothing to reach.
     const missed = boxes.filter((box) => !reached.has(box.index));
-    if (missed.length) {
-      problems.push(`Tab never reached: ${missed.map((box) => box.block).join(', ')}`);
+    const stillScroll = missed.length
+      ? await page.evaluate(
+          (indexes) =>
+            indexes.map((index) => {
+              const el = document.querySelector(`[data-scroll-probe="${index}"]`);
+              return el ? el.scrollWidth > el.clientWidth + 1 : false;
+            }),
+          missed.map((box) => box.index)
+        )
+      : [];
+    const gone = missed.filter((box, position) => !stillScroll[position]);
+    const unreached = missed.filter((box, position) => stillScroll[position]);
+    if (unreached.length) {
+      problems.push(`Tab never reached: ${unreached.map((box) => box.block).join(', ')}`);
     }
+    if (gone.length > 0) console.log(`      ${gone.length} box(es) stopped overflowing while the page settled`);
     const stuck = [...reached.entries()].filter(([, seen]) => seen.to < seen.max - 1);
     if (stuck.length) {
       problems.push(
@@ -192,5 +240,5 @@ for (const file of PAGES) {
 await browser.close();
 
 for (const error of errors) console.error(`page error: ${error}`);
-console.error(`scroll-focus ${engineName}: ${PAGES.length * WIDTHS.length} pages, ${failures.length} failed`);
+console.error(`scroll-focus ${engineName}: ${PAGES.length * WIDTHS.length} page-width cases, ${failures.length} failed`);
 if (failures.length || errors.length) process.exitCode = 1;
