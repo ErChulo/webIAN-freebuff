@@ -168,9 +168,15 @@
       }
 
       /* ------------------------------------------------------------ table */
+      /* A table's min-content width can be wider than a phone's column; the
+         wrapper scrolls it instead of widening the page. */
+      .scroller {
+        overflow-x: auto;
+        margin: 1rem 0 1.4rem;
+      }
       table {
         width: 100%;
-        margin: 1rem 0 1.4rem;
+        margin: 0;
         border-collapse: collapse;
         font-size: 0.94rem;
       }
@@ -359,33 +365,35 @@
           rule and another face's metrics, so an approximation has no place on the page at all.
         </p>
 
-        <table>
-          <caption>Table 1. The manual's symbols, drawn by the component.</caption>
-          <thead>
-            <tr>
-              <th scope="col">Quantity</th>
-              <th scope="col">web IAN</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Term insurance</td>
-              <td class="cell-symbols"><act-math>\Ax{\termxn}</act-math> <code>\Ax{\termxn}</code></td>
-            </tr>
-            <tr>
-              <td>Endowment</td>
-              <td class="cell-symbols"><act-math>\Ax{\endowxn}</act-math> <code>\Ax{\endowxn}</code></td>
-            </tr>
-            <tr>
-              <td>Pure endowment</td>
-              <td class="cell-symbols"><act-math>\Ex[n]{x}</act-math> <code>\Ex[n]{x}</code></td>
-            </tr>
-            <tr>
-              <td>Life-table script ℓ</td>
-              <td class="cell-symbols"><act-math>\lx{x}</act-math> <code>\lx{x}</code></td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="scroller">
+          <table>
+            <caption>Table 1. The manual's symbols, drawn by the component.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Quantity</th>
+                <th scope="col">web IAN</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Term insurance</td>
+                <td class="cell-symbols"><act-math>\Ax{\termxn}</act-math> <code>\Ax{\termxn}</code></td>
+              </tr>
+              <tr>
+                <td>Endowment</td>
+                <td class="cell-symbols"><act-math>\Ax{\endowxn}</act-math> <code>\Ax{\endowxn}</code></td>
+              </tr>
+              <tr>
+                <td>Pure endowment</td>
+                <td class="cell-symbols"><act-math>\Ex[n]{x}</act-math> <code>\Ex[n]{x}</code></td>
+              </tr>
+              <tr>
+                <td>Life-table script ℓ</td>
+                <td class="cell-symbols"><act-math>\lx{x}</act-math> <code>\lx{x}</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
         <p>
           Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit
@@ -552,49 +560,51 @@
           marks never drift apart.
         </p>
 
-        <table>
-          <caption>Table 2. The awkward cases, in the manual's notation.</caption>
-          <thead>
-            <tr>
-              <th scope="col">Case</th>
-              <th scope="col">web IAN</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Joint status, roof</td>
-              <td class="cell-symbols"><act-math>\ax**{\group{xy}:\angln}</act-math></td>
-            </tr>
-            <tr>
-              <td>Joint status, bar rule</td>
-              <td class="cell-symbols"><act-math>\Ax*{\joint{xy}z}</act-math></td>
-            </tr>
-            <tr>
-              <td>Precedence above and below</td>
-              <td class="cell-symbols"><act-math>\actsymb[t][m]{q}{\firsttop{x}\secondbottom{y}}</act-math></td>
-            </tr>
-            <tr>
-              <td>Two-letter, bar on the first</td>
-              <td class="cell-symbols"><act-math>\IbA{x:\angln}</act-math></td>
-            </tr>
-            <tr>
-              <td>Two-letter, (m) on the first</td>
-              <td class="cell-symbols"><act-math>\ImA{x:\angln}</act-math></td>
-            </tr>
-            <tr>
-              <td>Multiple decrement</td>
-              <td class="cell-symbols"><act-math>\actsymb[t][(d)]{q}{x}[(τ)]</act-math></td>
-            </tr>
-            <tr>
-              <td>m-thly annuity due</td>
-              <td class="cell-symbols"><act-math>\ax**{x:\angln}[(12)]</act-math></td>
-            </tr>
-            <tr>
-              <td>Premium on a joint benefit</td>
-              <td class="cell-symbols"><act-math>\premium[t]{\Ax*{\group{xy}}}</act-math></td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="scroller">
+          <table>
+            <caption>Table 2. The awkward cases, in the manual's notation.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Case</th>
+                <th scope="col">web IAN</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Joint status, roof</td>
+                <td class="cell-symbols"><act-math>\ax**{\group{xy}:\angln}</act-math></td>
+              </tr>
+              <tr>
+                <td>Joint status, bar rule</td>
+                <td class="cell-symbols"><act-math>\Ax*{\joint{xy}z}</act-math></td>
+              </tr>
+              <tr>
+                <td>Precedence above and below</td>
+                <td class="cell-symbols"><act-math>\actsymb[t][m]{q}{\firsttop{x}\secondbottom{y}}</act-math></td>
+              </tr>
+              <tr>
+                <td>Two-letter, bar on the first</td>
+                <td class="cell-symbols"><act-math>\IbA{x:\angln}</act-math></td>
+              </tr>
+              <tr>
+                <td>Two-letter, (m) on the first</td>
+                <td class="cell-symbols"><act-math>\ImA{x:\angln}</act-math></td>
+              </tr>
+              <tr>
+                <td>Multiple decrement</td>
+                <td class="cell-symbols"><act-math>\actsymb[t][(d)]{q}{x}[(τ)]</act-math></td>
+              </tr>
+              <tr>
+                <td>m-thly annuity due</td>
+                <td class="cell-symbols"><act-math>\ax**{x:\angln}[(12)]</act-math></td>
+              </tr>
+              <tr>
+                <td>Premium on a joint benefit</td>
+                <td class="cell-symbols"><act-math>\premium[t]{\Ax*{\group{xy}}}</act-math></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
         <p>
           The same constructs, set as running text instead of table cells, are what breaks a paragraph

@@ -79,7 +79,7 @@
     }
     math[display='block'] { margin: 0.35rem 0; font-size: 1.05em; }
 
-    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0.9rem; margin: 1.4rem 0 0.6rem; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: 0.9rem; margin: 1.4rem 0 0.6rem; }
     .card {
       border: 1px solid var(--rule); border-radius: 8px; background: #fff;
       padding: 1.1rem 1rem 0.9rem; display: flex; flex-direction: column; gap: 0.5rem;
@@ -103,9 +103,12 @@
       display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--rule); background: #fff;
     }
     figcaption { font-family: var(--sans); font-size: 0.78rem; color: var(--muted); margin-top: 0.55rem; line-height: 1.5; }
-    .figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; }
+    .figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: 1rem; }
 
     .display { margin: 1.2rem 0 1.4rem; padding: 0.9rem 0.6rem; overflow-x: auto; background: #fff; border: 1px solid var(--rule); border-radius: 8px; }
+    /* The identity in this paragraph is wider than a 240 px column on a 280 px
+       screen; its own line scrolls there instead of widening the page. */
+    .mathline { overflow-x: auto; }
     .display math[display='block'] { margin: 0; }
 
     .mermaid { background: #fff; border: 1px solid var(--rule); border-radius: 8px; padding: 0.9rem; margin: 1.1rem 0; text-align: center; overflow-x: auto; }
@@ -195,7 +198,7 @@
 
   <h2>General mathematics, in native MathML</h2>
 
-  <p>
+  <p class="mathline">
     The notation is not a maths typesetter, so the algebra around it is MathML on the same
     baseline: the survivorship function is
     <math><mi>ℓ</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><mn>100000</mn><mrow><mo>(</mo><mn>1</mn><mo>−</mo><msup><mrow><mo>(</mo><mi>x</mi><mo>/</mo><mn>105</mn><mo>)</mo></mrow><mn>1.6</mn></msup><mo>)</mo></mrow></math>,
@@ -278,44 +281,43 @@
   <h2>What each engine may draw</h2>
 
   <div class="scroller">
-  <table class="pair">
-    <thead><tr><th>Construct</th><th>Native MathML</th><th>Drawn by</th></tr></thead>
-    <tbody>
-      <tr>
-        <td class="n">A fraction</td>
-        <td><math><mfrac><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mn>2</mn></mfrac></math></td>
-        <td>MathML's own <code>&lt;mfrac&gt;</code></td>
-      </tr>
-      <tr>
-        <td class="n">A sum with limits</td>
-        <td><math><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><mi>n</mi></munderover><msup><mi>v</mi><mi>k</mi></msup></math></td>
-        <td>MathML's own <code>&lt;munderover&gt;</code></td>
-      </tr>
-      <tr>
-        <td class="n">An integral</td>
-        <td><math><msubsup><mo>∫</mo><mn>0</mn><mi>n</mi></msubsup><mi>f</mi><mo>(</mo><mi>t</mi><mo>)</mo><mi>d</mi><mi>t</mi></math></td>
-        <td>MathML's own <code>&lt;msubsup&gt;</code></td>
-      </tr>
-      <tr>
-        <td class="n">A piecewise definition</td>
-        <td>
-          <math><mrow><mo stretchy="true" symmetric="true">{</mo><mtable columnalign="left left" columnspacing="0.6em">
-            <mtr><mtd><mn>0</mn><mo>,</mo></mtd><mtd><mi>t</mi><mo>&lt;</mo><mn>0</mn></mtd></mtr>
-            <mtr><mtd><mi>B</mi><msup><mi>v</mi><mi>t</mi></msup><mo>,</mo></mtd><mtd><mi>t</mi><mo>≥</mo><mn>0</mn></mtd></mtr>
-          </mtable></mrow></math>
-        </td>
-        <td>MathML's own <code>&lt;mtable&gt;</code></td>
-      </tr>
-      <tr>
-        <td class="n">An actuarial symbol</td>
-        <td>
-          <math><mrow><mtext><act-math>\ax**{x:\angln}</act-math></mtext><mo>=</mo><mfrac><mtext><act-math>\Ax{x:\angln}</act-math></mtext><mtext><act-math>\ax**{x:\angln}</act-math></mtext></mfrac></mrow></math>
-        </td>
-        <td>The component, as one atom in <code>&lt;mtext&gt;</code></td>
-      </tr>
-    </tbody>
-  </table>
-  </div>
+    <table class="pair">
+      <thead><tr><th>Construct</th><th>Native MathML</th><th>Drawn by</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="n">A fraction</td>
+          <td><math><mfrac><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mn>2</mn></mfrac></math></td>
+          <td>MathML's own <code>&lt;mfrac&gt;</code></td>
+        </tr>
+        <tr>
+          <td class="n">A sum with limits</td>
+          <td><math><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><mi>n</mi></munderover><msup><mi>v</mi><mi>k</mi></msup></math></td>
+          <td>MathML's own <code>&lt;munderover&gt;</code></td>
+        </tr>
+        <tr>
+          <td class="n">An integral</td>
+          <td><math><msubsup><mo>∫</mo><mn>0</mn><mi>n</mi></msubsup><mi>f</mi><mo>(</mo><mi>t</mi><mo>)</mo><mi>d</mi><mi>t</mi></math></td>
+          <td>MathML's own <code>&lt;msubsup&gt;</code></td>
+        </tr>
+        <tr>
+          <td class="n">A piecewise definition</td>
+          <td>
+            <math><mrow><mo stretchy="true" symmetric="true">{</mo><mtable columnalign="left left" columnspacing="0.6em">
+              <mtr><mtd><mn>0</mn><mo>,</mo></mtd><mtd><mi>t</mi><mo>&lt;</mo><mn>0</mn></mtd></mtr>
+              <mtr><mtd><mi>B</mi><msup><mi>v</mi><mi>t</mi></msup><mo>,</mo></mtd><mtd><mi>t</mi><mo>≥</mo><mn>0</mn></mtd></mtr>
+            </mtable></mrow></math>
+          </td>
+          <td>MathML's own <code>&lt;mtable&gt;</code></td>
+        </tr>
+        <tr>
+          <td class="n">An actuarial symbol</td>
+          <td>
+            <math><mrow><mtext><act-math>\ax**{x:\angln}</act-math></mtext><mo>=</mo><mfrac><mtext><act-math>\Ax{x:\angln}</act-math></mtext><mtext><act-math>\ax**{x:\angln}</act-math></mtext></mfrac></mrow></math>
+          </td>
+          <td>The component, as one atom in <code>&lt;mtext&gt;</code></td>
+        </tr>
+      </tbody>
+    </table>  </div>
 
   <p class="note">
     There is no KaTeX or MathJax column because neither can host the component: KaTeX has no way to
