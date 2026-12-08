@@ -1,3 +1,4 @@
+import { openInfo } from './components/info.js';
 import { initTheme } from './lib/theme.js';
 import { startRouter } from './lib/router.js';
 import { mountPlayground } from './views/playground.js';
@@ -9,6 +10,8 @@ const TITLES = {
 };
 
 initTheme();
+
+document.getElementById('info-button')?.addEventListener('click', openInfo);
 
 // The sticky header gains a row when the nav wraps, and both the sticky table of
 // contents and the sections' scroll margin are measured from it. Keep the

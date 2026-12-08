@@ -1094,3 +1094,90 @@ html[data-theme='dark'] .icon-moon {
     break-inside: avoid;
   }
 }
+
+/* ------------------------------------------------------------------- about */
+
+.info-sheet {
+  width: min(100% - 2rem, 42rem);
+}
+
+.info-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0;
+  border: 0;
+}
+
+.info-head h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.info-lead {
+  margin-top: 0.6rem;
+  font-size: 0.9rem;
+}
+
+.info-sheet dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.4rem 1rem;
+  margin: 0.9rem 0 0;
+  font-size: 0.88rem;
+}
+
+.info-sheet dt {
+  color: var(--s-muted);
+  font-weight: 600;
+}
+
+.info-sheet dd {
+  margin: 0;
+}
+
+.info-sheet h3 {
+  margin: 1.4rem 0 0.4rem;
+  font-size: 0.95rem;
+}
+
+.info-table {
+  font-size: 0.85rem;
+}
+
+.info-table th,
+.info-table td {
+  padding: 0.4rem 0.6rem;
+}
+
+.info-table tbody th {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.info-note {
+  margin: 0.4rem 0 0;
+  color: var(--s-muted);
+  font-size: 0.82rem;
+}
+
+.info-links {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1.1rem;
+  padding: 0;
+  border: 0;
+  font-size: 0.88rem;
+}
+
+@media (max-width: 560px) {
+  .info-sheet dl {
+    grid-template-columns: 1fr;
+    gap: 0.1rem;
+  }
+
+  .info-sheet dd {
+    margin-bottom: 0.5rem;
+  }
+}
