@@ -22,7 +22,11 @@ rendering fixes, the entry points, reflected properties and spacing macros of
 - **Numbered equations on the coexistence page ran off a phone screen.** At 320-390 px the page was
   406 px wide, because the display maths in `examples/katex-mathjax.html` was wider than its box and
   painted under the "(n)" label and past the edge. The number is a grid column and the maths scrolls in
-  its own box now; below 34rem the number drops under the equation, as the paper sets it.
+  its own box now; below 34rem the number drops under the equation, as the paper sets it. The same
+  browser check found the specimen spread 367 px wide at 320 px, from a 343 px comparison table, and
+  419 px while a Mermaid diagram's source was wider than its box. The table and the diagrams scroll
+  inside the text column now, and `tools/pdf-deltas/mobile-width.mjs` measures all three samples at 320
+  and 360 px in Chromium, Firefox and WebKit on every push.
 
 ### Documentation
 

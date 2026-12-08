@@ -57,6 +57,7 @@ test('there is at least one probe and the suite sees all of them', () => {
     'life-script-subset.mjs',
     'lifecycle-reconnect.mjs',
     'mathjax-coexistence.mjs',
+    'mobile-width.mjs',
     'no-has-fallback.mjs',
     'override-angle-tail.mjs',
     'override-lower-tuck.mjs',

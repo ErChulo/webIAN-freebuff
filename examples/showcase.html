@@ -92,7 +92,8 @@
     .card .mark.mono { font-family: var(--mono); font-size: 1.28rem; }
     .card .gloss { font-size: 0.84rem; color: var(--muted); line-height: 1.5; margin: 0; }
 
-    .pair { width: 100%; border-collapse: collapse; margin: 1.2rem 0 0.4rem; font-size: 0.92rem; }
+    .scroller { overflow-x: auto; margin: 1.2rem 0 0.4rem; }
+    .pair { width: 100%; border-collapse: collapse; margin: 0; font-size: 0.92rem; }
     .pair th, .pair td { text-align: left; padding: 0.55rem 0.7rem; border-bottom: 1px solid var(--rule); vertical-align: middle; }
     .pair th { font-family: var(--sans); font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
     .pair td.n { color: var(--muted); width: 34%; }
@@ -107,7 +108,7 @@
     .display { margin: 1.2rem 0 1.4rem; padding: 0.9rem 0.6rem; overflow-x: auto; background: #fff; border: 1px solid var(--rule); border-radius: 8px; }
     .display math[display='block'] { margin: 0; }
 
-    .mermaid { background: #fff; border: 1px solid var(--rule); border-radius: 8px; padding: 0.9rem; margin: 1.1rem 0; text-align: center; }
+    .mermaid { background: #fff; border: 1px solid var(--rule); border-radius: 8px; padding: 0.9rem; margin: 1.1rem 0; text-align: center; overflow-x: auto; }
     .mermaid svg { max-width: 100%; height: auto; }
 
     footer { margin-top: 3.4rem; padding-top: 1.2rem; border-top: 1px solid var(--rule); font-family: var(--sans); font-size: 0.78rem; color: var(--muted); }
@@ -276,6 +277,7 @@
 
   <h2>What each engine may draw</h2>
 
+  <div class="scroller">
   <table class="pair">
     <thead><tr><th>Construct</th><th>Native MathML</th><th>Drawn by</th></tr></thead>
     <tbody>
@@ -313,6 +315,7 @@
       </tr>
     </tbody>
   </table>
+  </div>
 
   <p class="note">
     There is no KaTeX or MathJax column because neither can host the component: KaTeX has no way to

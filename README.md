@@ -40,8 +40,8 @@ playground's **Gallery** tab lists the same set.
 The thumbnails above are rebuilt by `npm run thumbs` and checked by `npm run thumbs:check`. Both use
 one fixed pipeline — Chromium at a 1000×625 viewport, two device pixels per CSS pixel, downscaled to
 640×400 and encoded at JPEG quality 0.82 — so the images are reproducible instead of guesses at how
-the last ones were captured. The script reads the cards in `demo/lib/samples.js`, the module the gallery view and the test import
-too, serves the
+the last ones were captured. The script reads the cards in `demo/lib/samples.js` — the module the
+gallery view and the test import too — serves the
 repository itself, and refuses to capture a page that does not answer 200 or whose components did
 not render. The check catches a page that moved — a reflow, a swapped image, a one-pixel shift — not
 one glyph edited in place, and it only sees the top 625 px of each page, because that is all a

@@ -3,7 +3,7 @@ name: Browser probes
 # Opt-in: this is its own workflow, not a job in CI, so it can be disabled or
 # deleted from the Actions tab without touching the test job, and it can also
 # be run by hand. It exists because claims about the page cannot be checked
-# without a browser. Ten probes run here, each once per engine, thirty
+# without a browser. Eleven probes run here, each once per engine, thirty-three
 # measurements against the dist the demo and the package ship:
 #
 #   override-angle-tail.mjs   the tail's one declaration moves the stroke and
@@ -23,6 +23,8 @@ name: Browser probes
 #                             it was detached, and observes again
 #   csp.mjs                   the notation draws under a strict CSP header with
 #                             no violation (font-src data:, no style attributes)
+#   mobile-width.mjs          no sample page is wider than a 320 or 360 px
+#                             screen: a block wider than the column scrolls
 #   prefix-height.mjs         \premium, \reserve and \paidup keep the flat
 #                             form's box height and leave every glyph in place
 #
@@ -282,6 +284,23 @@ jobs:
 
       - name: Measure the prefix height (WebKit)
         run: node tools/pdf-deltas/prefix-height.mjs
+        env:
+          PLAYWRIGHT_BROWSER: webkit
+
+      # C5, C6: a numbered equation and the specimen spread's comparison table
+      # were each wider than a phone screen, which widened the whole page.
+      - name: Measure the phone width (Chromium)
+        run: node tools/pdf-deltas/mobile-width.mjs
+        env:
+          PLAYWRIGHT_BROWSER: chromium
+
+      - name: Measure the phone width (Firefox)
+        run: node tools/pdf-deltas/mobile-width.mjs
+        env:
+          PLAYWRIGHT_BROWSER: firefox
+
+      - name: Measure the phone width (WebKit)
+        run: node tools/pdf-deltas/mobile-width.mjs
         env:
           PLAYWRIGHT_BROWSER: webkit
 
