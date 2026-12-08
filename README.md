@@ -74,8 +74,9 @@ import { renderTex } from 'actuarial-symbols/parser';              // the render
 ```
 
 The package is **ESM only**: `import` the entry, or a subpath. `require('actuarial-symbols')` does not
-return an empty object any more — on Node 22.12 and later it loads the ESM entry and gives you its
-namespace, below that it throws `ERR_REQUIRE_ESM`. In Node, take the parser subpath:
+return an empty object any more — on Node 22.12 and later, and on 20.19 and later, it loads the ESM
+entry and gives you its namespace; older lines throw `ERR_REQUIRE_ESM`. The CI `node-lines` job runs
+this on 18, 20, 22 and 24. In Node, take the parser subpath:
 
 ```javascript
 import { renderTex } from 'actuarial-symbols/parser'; // no document, no custom elements

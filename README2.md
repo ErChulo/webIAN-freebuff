@@ -65,8 +65,9 @@ import 'actuarial-symbols';
 ```
 
 The package is ESM only. The root entry is `dist/actuarial-symbols.esm.js`, so `import 'actuarial-symbols'` loads the
-ESM bundle: `require()` can no longer resolve the IIFE and return an empty object (Node 22.12 and later load
-the ESM entry, older lines throw `ERR_REQUIRE_ESM`). The IIFE is the `actuarial-symbols/cdn` subpath.
+ESM bundle: `require()` can no longer resolve the IIFE and return an empty object (Node 22.12 and later,
+and 20.19 and later, load the ESM entry; older lines throw `ERR_REQUIRE_ESM`). The IIFE is the
+`actuarial-symbols/cdn` subpath.
 
 | Entry | What it gives you |
 | :-- | :-- |
