@@ -47,15 +47,23 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # A candidate tag names the version it is a candidate of (v1.2.0-rc.2 for
+      # package.json 1.2.0), so the tag has to equal the version or carry a
+      # pre-release suffix on it. A stable tag has to match exactly.
       - name: Verify the tag matches package.json
         run: |
           tag="${GITHUB_REF_NAME#v}"
           version="$(node -p "JSON.parse(require('node:fs').readFileSync('package.json', 'utf8')).version")"
-          if [ "$tag" != "$version" ]; then
-            echo "::error::tag ${GITHUB_REF_NAME} does not match package.json version ${version}"
+          base="${tag%%-*}"
+          if [ "$tag" != "$version" ] && [ "$base" != "$version" ]; then
+            echo "::error::tag ${GITHUB_REF_NAME} names neither ${version} nor a candidate of it"
             exit 1
           fi
-          echo "tag ${GITHUB_REF_NAME} matches package.json ${version}"
+          if [ "$tag" != "$version" ]; then
+            echo "tag ${GITHUB_REF_NAME} is a candidate of package.json ${version}"
+          else
+            echo "tag ${GITHUB_REF_NAME} matches package.json ${version}"
+          fi
 
       - name: Run the tests
         run: npm test
@@ -116,6 +124,12 @@ jobs:
       - name: Publish to npm
         run: |
           version="$(node -p "JSON.parse(require('node:fs').readFileSync('package.json', 'utf8')).version")"
+          # A candidate tag never publishes: the package version it names is the
+          # stable one, and only the stable tag may put that on npm.
+          if [ "${GITHUB_REF_NAME#v}" != "${version}" ]; then
+            echo "::notice::candidate tag ${GITHUB_REF_NAME} skipped: npm is untouched, the stable tag publishes ${version}"
+            exit 0
+          fi
           if npm view "actuarial-symbols@${version}" version >/dev/null 2>&1; then
             echo "::notice::actuarial-symbols@${version} is already on npm; skipping the publish"
             exit 0

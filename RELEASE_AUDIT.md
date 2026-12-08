@@ -12,7 +12,7 @@ is not a pass.
 | `package.json`, `package-lock.json`, `src/version.js`, CHANGELOG | all `1.2.0` (`test/version.test.js`) |
 | Version commit (`main` when 1.2.0 was set) | `70d3b5128280fb1a4a8f4c93bfb46ec05f206b69` |
 | Its tree | `1fac525fb68827f1668dcbacd9ea0bb2318ef66c` |
-| Commits after it | `ecac761` (the `node-lines` job; the leftover `barClass` re-export removed), `2a3ef0f` (audit corrections). Every size below is measured on `2a3ef0f`'s `dist/` |
+| Commits after it | `ecac761` (the `node-lines` job; the leftover `barClass` re-export removed), `2a3ef0f` (audit corrections), then the visual-gate correction, the `audit-numbers` test and the candidate notes. Every size below is measured on `2a3ef0f`'s `dist/`, which `test/audit-numbers.test.js` enforces has not moved |
 | Last tag | `v1.2.0-rc.1` (on `d0206fe`), pre-release — it predates both commits |
 | npm | `npm view actuarial-symbols version` → `E404`, the name is still free |
 | Node / npm used locally | `v22.23.4` / `9.2.0` (npm 9 only runs build/test; the release job installs its own) |

@@ -2,10 +2,21 @@
 
 All notable changes to `actuarial-symbols`. Versions follow [SemVer](https://semver.org/).
 
+## 1.2.0-rc.2 — 2026-12-08
+
+A candidate cut from the audited `main`, with no rendering or packaging change
+for a page. Against the `v1.2.0-rc.1` tag it removes one export the renderer
+unification left behind — `barClass`, which `src/actuarial-symbols.js` imported
+only to re-export, 41 bytes across three bundles — and it adds the CI
+`node-lines` job that executes `import` and `require()` on Node 18, 20, 22 and
+24, plus the audit check that fails the suite when `dist/` or the tarball no
+longer matches the sizes in `RELEASE_AUDIT.md`. Nothing was published: this tag
+exercises the release workflow, and the npm step leaves npm alone.
+
 ## 1.2.0 — 2026-12-08
 
-The stable cut of `1.2.0-rc.1`: same tree, version apart. The release candidate
-exposed no further defect, so this entry deliberately repeats the candidate's
+The stable cut of `1.2.0-rc.2`, the audited tree. No candidate exposed a
+rendering defect after the `1.1.2` fixes, so this entry repeats the candidate's
 list rather than adding to it.
 
 ## 1.2.0-rc.1 — 2026-12-08
