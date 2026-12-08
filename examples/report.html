@@ -200,6 +200,12 @@
       z-index: 10;
     }
     #check[data-state="bad"] { border-color: #c9504a; color: #c9504a; }
+    /* A block that scrolls sideways shows where the keyboard is. */
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
   </style>
 </head>
 <body>
@@ -575,6 +581,8 @@
   requestAnimationFrame(() => requestAnimationFrame(count));
   window.reportCheck = count;
 </script>
+
+<script src="scroll-focus.js" defer></script>
 
 </body>
 </html>

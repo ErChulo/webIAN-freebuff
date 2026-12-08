@@ -315,6 +315,12 @@
           font-size: 0.8em;
         }
       }
+      /* A block that scrolls sideways shows where the keyboard is. */
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+      }
+
     </style>
   </head>
 
@@ -859,5 +865,7 @@
         svg.replaceWith(note);
       });
     </script>
+  <script src="scroll-focus.js" defer></script>
+
   </body>
 </html>

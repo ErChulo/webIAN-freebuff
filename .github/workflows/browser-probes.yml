@@ -3,7 +3,7 @@ name: Browser probes
 # Opt-in: this is its own workflow, not a job in CI, so it can be disabled or
 # deleted from the Actions tab without touching the test job, and it can also
 # be run by hand. It exists because claims about the page cannot be checked
-# without a browser. Eleven probes run here, each once per engine, thirty-three
+# without a browser. Twelve probes run here, each once per engine, thirty-six
 # measurements against the dist the demo and the package ship:
 #
 #   override-angle-tail.mjs   the tail's one declaration moves the stroke and
@@ -25,6 +25,8 @@ name: Browser probes
 #                             no violation (font-src data:, no style attributes)
 #   mobile-width.mjs          no sample page is wider than a 320 or 360 px
 #                             screen: a block wider than the column scrolls
+#   scroll-focus.mjs          every block that scrolls sideways is a tab stop,
+#                             and the arrow keys scroll it to its far end
 #   prefix-height.mjs         \premium, \reserve and \paidup keep the flat
 #                             form's box height and leave every glyph in place
 #
@@ -301,6 +303,22 @@ jobs:
 
       - name: Measure the phone width (WebKit)
         run: node tools/pdf-deltas/mobile-width.mjs
+        env:
+          PLAYWRIGHT_BROWSER: webkit
+
+      # C7: a block that scrolls sideways was reachable by pointer only.
+      - name: Measure the keyboard scroll (Chromium)
+        run: node tools/pdf-deltas/scroll-focus.mjs
+        env:
+          PLAYWRIGHT_BROWSER: chromium
+
+      - name: Measure the keyboard scroll (Firefox)
+        run: node tools/pdf-deltas/scroll-focus.mjs
+        env:
+          PLAYWRIGHT_BROWSER: firefox
+
+      - name: Measure the keyboard scroll (WebKit)
+        run: node tools/pdf-deltas/scroll-focus.mjs
         env:
           PLAYWRIGHT_BROWSER: webkit
 
