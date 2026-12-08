@@ -5,8 +5,9 @@ The scripts that produce `test/visual/screenshots/pdf-deltas.png` and every numb
 part of `npm test`: they need `mutool`, `pdftoppm`, Pillow, numpy and Playwright, none of which are
 dependencies here. Two of these scripts do run in CI, each in its own opt-in workflow, because the
 page-side checks they make need a browser and nothing else: `override-angle-tail.mjs`,
-`override-lower-tuck.mjs`, `no-has-fallback.mjs` and `katex-coexistence.mjs` in
-`.github/workflows/browser-probes.yml`, and `life-script-subset.mjs` in
+`override-lower-tuck.mjs`, `no-has-fallback.mjs`, `katex-coexistence.mjs` and
+`mathjax-coexistence.mjs` in `.github/workflows/browser-probes.yml`, and
+`life-script-subset.mjs` in
 `.github/workflows/life-script-subset.yml`. Those two workflows run every probe once per engine, and
 `test/probe-coverage.test.js` under `npm test` fails when one of them stops covering a probe, an
 engine or the package a probe loads, so the wiring cannot fall behind silently again.
@@ -317,6 +318,30 @@ stylesheet is a `<link>`, and `document.fonts.ready` does not wait for a link to
 first reading was of unstyled markup, 13.79 px wide); and KaTeX loads its faces lazily, so the probe
 now waits until three readings in a row agree. With those waits the invariance is exact in all three
 engines, which is what the claim says.
+
+## MathJax beside the component, measured
+
+KaTeX is not the only typesetter a report may already use, so `mathjax-coexistence.mjs` asks the same
+question of MathJax 3: it typesets `\ell_x` inline and an `aligned` array, reads the
+`mjx-container` boxes and the family of the `mjx-c` glyphs, then appends an `<act-math>` carrying ℓ
+and fails if MathJax moves or the two stop drawing from different faces. MathJax is loaded from the
+served tree (`npm install --no-save mathjax@3.2.2`, as the workflow does) rather than from a CDN, so
+the numbers describe a pinned copy; every reading is taken only once three in a row agree, because
+MathJax fetches its MJX faces lazily.
+
+Measured at a 24 px line, where the face puts ℓ at 0.417 em = 10.01 px and the symbol's own ℓ advanced
+10.00, 10.00 and 10.02 px in Chromium, Firefox and WebKit:
+
+| Engine | `\ell_x` container | aligned array | glyph family | moved when the symbol arrived |
+|---|---|---|---|---|
+| Chromium 159 | 20.47 × 27 | 72.86 × 57.31 | `MJXZERO, MJXTEX` | no |
+| Firefox 159 | 23.9 × 41 | 85.1 × 66.97 | `MJXZERO, MJXTEX` | no |
+| WebKit 27.2 | 23.89 × 40 | 85.06 × 66.94 | `MJXZERO, MJXTEX` | no |
+
+The containers differ per engine because that is MathJax's own layout, not the component's; what has
+to hold is that each engine's boxes are identical with and without the bundle's face on the page, and
+that the two keep different families. Both hold in all three engines, so the claim is checked on every
+push by the workflow rather than by opening the sample in one browser.
 
 ## The bundled script subset, measured
 

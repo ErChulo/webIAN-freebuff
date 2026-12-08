@@ -53,6 +53,7 @@ test('there is at least one probe and the suite sees all of them', () => {
   assert.deepEqual(probes, [
     'katex-coexistence.mjs',
     'life-script-subset.mjs',
+    'mathjax-coexistence.mjs',
     'no-has-fallback.mjs',
     'override-angle-tail.mjs',
     'override-lower-tuck.mjs',

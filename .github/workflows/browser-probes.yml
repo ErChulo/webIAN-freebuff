@@ -55,11 +55,12 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-1.65.2-${{ runner.os }}
 
-      # KaTeX is installed beside Playwright because the coexistence probe loads
-      # it from the served tree; neither is a dependency of the package.
-      - name: Install Playwright and KaTeX
+      # KaTeX and MathJax are installed beside Playwright because the coexistence
+      # probes load them from the served tree; none of the three is a dependency
+      # of the package.
+      - name: Install Playwright, KaTeX and MathJax
         run: |
-          npm install --no-save --no-package-lock playwright@1.65.2 katex@0.16.25
+          npm install --no-save --no-package-lock playwright@1.65.2 katex@0.16.25 mathjax@3.2.2
           # WebKit needs the GTK and GStreamer libraries `--with-deps` installs;
           # with them the step below is a gate like the other two.
           npx playwright install --with-deps chromium firefox webkit
@@ -127,6 +128,24 @@ jobs:
 
       - name: Measure the KaTeX coexistence (WebKit)
         run: node tools/pdf-deltas/katex-coexistence.mjs
+        env:
+          PLAYWRIGHT_BROWSER: webkit
+
+      # MathJax beside the component: the same question for the other typesetter
+      # a report is likely to use, measured in every engine rather than left to
+      # the one the sample page happened to be opened in.
+      - name: Measure the MathJax coexistence (Chromium)
+        run: node tools/pdf-deltas/mathjax-coexistence.mjs
+        env:
+          PLAYWRIGHT_BROWSER: chromium
+
+      - name: Measure the MathJax coexistence (Firefox)
+        run: node tools/pdf-deltas/mathjax-coexistence.mjs
+        env:
+          PLAYWRIGHT_BROWSER: firefox
+
+      - name: Measure the MathJax coexistence (WebKit)
+        run: node tools/pdf-deltas/mathjax-coexistence.mjs
         env:
           PLAYWRIGHT_BROWSER: webkit
 
