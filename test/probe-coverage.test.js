@@ -7,8 +7,10 @@
 //
 // The workflows are read as text: there is no YAML dependency in this package,
 // and the only shape the test needs is the step block (`      - name: …` up to
-// the next one). A probe is any tools/pdf-deltas/*.mjs that reads
-// PLAYWRIGHT_BROWSER, so a new one is covered the moment it is written.
+// the next one). A probe is any tools/pdf-deltas/*.mjs that reads its engine
+// from process.env.PLAYWRIGHT_BROWSER, so a new one is covered the moment it is
+// written. The shared loader mentions the variable in its failure message and is
+// deliberately not a probe: it measures nothing.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -25,7 +27,7 @@ const read = (...parts) => readFileSync(join(ROOT, ...parts), 'utf8');
 
 const probes = readdirSync(join(ROOT, PROBE_DIR))
   .filter((name) => name.endsWith('.mjs'))
-  .filter((name) => read(PROBE_DIR, name).includes('PLAYWRIGHT_BROWSER'))
+  .filter((name) => read(PROBE_DIR, name).includes('process.env.PLAYWRIGHT_BROWSER'))
   .sort();
 
 const workflows = readdirSync(join(ROOT, WORKFLOW_DIR))

@@ -24,8 +24,9 @@
 // PLAYWRIGHT_BROWSER=firefox|webkit runs the same measurement in another engine,
 // so the cascade is checked by more than the parser it was written in.
 import process from 'node:process';
+import { loadPlaywright } from './load-playwright.mjs';
 
-const playwright = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const playwright = await loadPlaywright();
 const engineName = process.env.PLAYWRIGHT_BROWSER || 'chromium';
 const engine = playwright[engineName];
 if (!engine) throw new Error(`unknown PLAYWRIGHT_BROWSER: ${engineName}`);

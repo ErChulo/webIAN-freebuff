@@ -23,8 +23,9 @@
 // DELTAS_URL moves the harness off 127.0.0.1:5599. PLAYWRIGHT_BROWSER=firefox or
 // webkit runs the same measurement in another engine.
 import process from 'node:process';
+import { loadPlaywright } from './load-playwright.mjs';
 
-const playwright = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const playwright = await loadPlaywright();
 const engineName = process.env.PLAYWRIGHT_BROWSER || 'chromium';
 const engine = playwright[engineName];
 if (!engine) throw new Error(`unknown PLAYWRIGHT_BROWSER: ${engineName}`);

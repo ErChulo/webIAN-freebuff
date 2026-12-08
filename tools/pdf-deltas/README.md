@@ -157,7 +157,9 @@ node tools/pdf-deltas/override-angle-tail.mjs   # DELTAS_URL moves the harness o
 
 `.github/workflows/browser-probes.yml` runs the three probes on every push to `main` and every pull
 request against it, against the freshly built `dist`, with Playwright pinned to 1.65.2 and kept out of
-`package.json`. Each of the four page probes that workflow runs does so once per engine — Chromium,
+`package.json`. Each probe loads Playwright through `load-playwright.mjs`, so a missing copy stops
+with a failure that names `PLAYWRIGHT_MODULE` and the command to run, instead of a bare
+module-not-found stack. Each of the four page probes that workflow runs does so once per engine — Chromium,
 Firefox and WebKit — because a movement or a cascade measured in one parser is a claim about one
 parser, and the life-script probe runs the same way in its own workflow. They
 share one workflow because they need the same served harness and the same Playwright install; it is a workflow of its own rather than a job in `ci.yml`, so disabling it in the
@@ -170,6 +172,14 @@ each, an inline `0.66em` by 54.39, and a `40px` tail by 4.64 — always the new 
 baseline, in px. It also reports the two limits the measurement found: a value on `:root` does not reach the angle, because a
 declaration on the symbol beats an inherited one, and a change applied after the symbol rendered
 moves the stroke at once but the tuck only on the next render, when the element measures again.
+
+The same routes run again at a 24 px em — a 16.32 px script em, a 4.24 px baseline tail — because
+that is the size most authors ship, and the tolerance scales with the em: 0.6 px at 200 px, 0.072 px
+at 24 px, so a stroke that never moved cannot pass on a pixel of slack where the route asks for
+3.26. At 24 px the three routes predict 3.26, 6.53 and 35.76 px, every engine lands within 0.01 px
+of each, and the stroke and the tuck stay within 0.02 px of each other. `:root` still reaches
+neither, and the change applied after render still moves the stroke to 19.36 px at once, with the
+tuck at `0.52 em` by default and `0.78 em` under the page rule.
 
 The tie is identical in all three engines: the same 0.26 em baseline (35.36 px), the same stroke
 heights (133.27, 160.45, 187.66 and 137.91 px) and the same movement — 27.2, 54.4 and 4.64 px — from

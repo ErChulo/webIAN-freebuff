@@ -28,8 +28,9 @@
 //
 // DELTAS_URL moves the page off 127.0.0.1:5599.
 import process from 'node:process';
+import { loadPlaywright } from './load-playwright.mjs';
 
-const playwright = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const playwright = await loadPlaywright();
 // PLAYWRIGHT_BROWSER=firefox|webkit runs the same check in another engine.
 const engineName = process.env.PLAYWRIGHT_BROWSER || 'chromium';
 const engine = playwright[engineName];
