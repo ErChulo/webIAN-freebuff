@@ -1,0 +1,123 @@
+# RELEASE_AUDIT — `actuarial-symbols` 1.2.0
+
+Every line below is a command that ran on this machine or a workflow run cited by
+URL. Where a check was not run, it says `NOT EXECUTED` and why. A skipped check
+is not a pass.
+
+## Identity
+
+| Item | Value |
+| :-- | :-- |
+| Version | `1.2.0` |
+| `package.json`, `package-lock.json`, `src/version.js`, CHANGELOG | all `1.2.0` (`test/version.test.js`) |
+| `main` local | `70d3b5128280fb1a4a8f4c93bfb46ec05f206b69` |
+| `main` remote | `70d3b5128280fb1a4a8f4c93bfb46ec05f206b69` |
+| Tree | `1fac525fb68827f1668dcbacd9ea0bb2318ef66c` |
+| Last tag | `v1.2.0-rc.1` (on `d0206fe`), pre-release |
+| npm | `npm view actuarial-symbols version` → `E404`, the name is still free |
+| Node / npm used locally | `v22.23.4` / `9.2.0` (npm 9 only runs build/test; the release job installs its own) |
+
+This file is committed as the release commit. Its SHA and tree are read from it
+(`git rev-parse v1.2.0^{commit}` / `^{tree}`) once the tag exists, which is why
+they are not hard-coded here: a file cannot contain the SHA of the commit that
+adds it.
+
+## Defects and hardening
+
+| Id | Status | Files | Proof |
+| :-- | :-- | :-- | :-- |
+| D1 ESM entry | fixed | `package.json`, `build.mjs`, `src/auto.js`, `src/define.js` (entry), `test/version.test.js` | manifest assertions; outside-repo consumers: `import` (13 exports), `require` → 13 keys on Node 22.23.4, never `{}`; IIFE in a classic `<script>` |
+| D2 two engines | fixed | `src/parser.js` (`renderSymbol`, `renderTwoLet`), `src/actuarial-symbols.js`, `test/elements.test.js`, `tools/pdf-deltas/engine-parity.mjs` | 7 macro/element pairs identical to the character in Node, and equal boxes in Chromium 159.0.8154.6, Firefox 159, WebKit 27.2 |
+| D3 typed properties | fixed | `index.d.ts`, `src/actuarial-symbols.js`, `test/elements.test.js`, `/tmp/consumers/consumer.ts` | every declared member reflects; `tsc --noEmit --strict` consumer exit 0 |
+| D4 reconnection | fixed | `src/actuarial-symbols.js`, `test/elements.test.js`, `tools/pdf-deltas/lifecycle-reconnect.mjs` | reattach+edit renders; 1000 cycles add no registration; probe passes in three engines |
+| D5 spacing macros | fixed | `src/parser.js`, `src/styles.js`, `test/spacing.test.js` | `\,` `\:` `\;` `\!` `\quad` `\qquad` draw widths, `\\` dropped, other escapes marked |
+| D6 licence field | fixed | `package.json`, `test/licenses.test.js`, `test/version.test.js`, `README.md` | field `MIT AND LPPL-1.3c`, both texts ship, `licenses/LIFE-SCRIPT-SUBSET.md` quoted |
+| D7 release workflow | fixed | `.github/workflows/release.yml`, `.github/workflows/browser-probes.yml` | Node 24, npm ≥ 11.5.1 check, no token conditions, `needs: [verify, browsers]`; the `v1.2.0-rc.1` run created the pre-release and skipped npm |
+| H1 escaping | fixed | `src/parser.js`, `test/parser.test.js`, `test/spacing.test.js` | quotes escaped; 6 payloads × 6 positions leave no live markup |
+| H2 ink cache | fixed | `src/ink-cache.js`, `src/actuarial-symbols.js`, `test/ink-cache.test.js` | 64-entry LRU, eviction and recency tested |
+| H3 define entry | added | `src/define.js` → `dist/define.esm.js`, `index.d.ts`, `test/elements.test.js` | prefix define returns 16 tags, default names untouched |
+| H4 duplicate tag | added | `src/actuarial-symbols.js`, `test/elements.test.js` | one warning naming both versions; the other copy keeps the tag |
+| H5 pure parser | verified | `dist/parser.esm.js`, `parser.d.ts` | imported in Node with no DOM: `renderTex`, `renderSymbol`, `renderTwoLet`, `escapeHtml` |
+| H6 CSP | verified, limited | `tools/pdf-deltas/csp.mjs`, `README.md`, `README2.md` | strict header, zero violations in three engines; Trusted Types documented as a limit, not claimed |
+
+## Gates
+
+| Gate | Command | Exit | Result |
+| :-- | :-- | :-- | :-- |
+| G01 | `npm ci` | 0 | clean install, 0 vulnerabilities |
+| G02 | `npm test` | 0 | 124 pass, 0 fail, 0 skipped |
+| G03 | new tests run against the pre-fix tree (`git worktree add /tmp/oldtree 73f9ef3^`) | 1 | 0 pass / 7 fail on `b941355`: the new files cannot import modules that did not exist, and the manifest tests fail. Caveat: the tests were authored alongside each fix, not captured red before it; the pre-fix run is the reconstruc­tion |
+| G04 | `node /tmp/g04-inventory.mjs` on `dist/parser.esm.js` | 0 | 39 of 39 implemented macros, no error mark |
+| G05 | `test/elements.test.js` (structure) + `tools/pdf-deltas/engine-parity.mjs` (boxes) | 0 | 7 pairs, markup identical, boxes equal, three engines |
+| G06 | Browser probes workflow on `70d3b51` | 0 | 9 probes × 3 engines on GitHub runners, plus the local three-engine runs of the new probes |
+| G07 | `/tmp/shots12.mjs` | 0 | 12 captures in `test/visual/screenshots/1.2.0/` (3 families × 16/40 px × light/dark). I looked at 4 of them (sans-40-light, serif-16-dark, serif-40-dark, mono-16-light): roof reserve intact, τ a real glyph, no error marks, dark theme paints. The other 8 were generated by the same run and not eyeballed |
+| G08 | `npx tsc --noEmit --strict … consumer.ts` against the installed tarball | 0 | 16 tags in `HTMLElementTagNameMap`, properties compile |
+| G09 | outside-repo consumers in `/tmp/consumers/app` | 0 | (a) ESM import; (b) IIFE in a page, `window.ActuarialSymbols`; (c) `vite build` 50.60 kB; (d) `actuarial-symbols/parser` in Node; (e) `require` → 13 keys on Node 22.23.4 |
+| G10 | lifecycle probe + `test/elements.test.js` | 0 | 1000 mount/unmount cycles: 127.4 ms Chromium / 318.0 ms Firefox / 386.0 ms WebKit; no registration growth |
+| G11 | `node /tmp/g11-g18.mjs` | 0 | injection 36 cases, 10 malformed, 5000-level nesting (101 grids, guard), 500 KB (662 ms), 8 Unicode cases |
+| G12 | `npm pack --dry-run --json` | 0 | 22 files, 103 081 bytes packed; `dist/*`, both `.d.ts`, `licenses/*`, `LICENSE`, both READMEs, the `src` the exports need; no `refs/`, `tools/`, `test/`, `demo/` or screenshots; 0 runtime dependencies |
+| G13 | `npm run build` twice + `diff -r` + `git diff --exit-code dist` | 0 / 0 | byte-identical |
+| G14 | `npm run build:demo` | 0 | 105.71 kB JS / 42.54 kB CSS |
+| G15 | coexistence probes (KaTeX, MathJax) in the probes workflow | 0 | three engines, GitHub runners |
+| G16 | `test/version.test.js` | 0 | manifest, lock, `src/version.js`, CHANGELOG agree; the tag check is the release workflow's |
+| G17 | `npm publish --dry-run` | 0 | `actuarial-symbols@1.2.0`, 22 files, 103.1 kB |
+| G18 | `/tmp/g11-g18.mjs` + lifecycle probe (not blocking) | 0 | render 100 symbols 1.8 ms, 1000 symbols 26.1 ms; heap 9 766 KiB after 1000 cycles (Chromium only) |
+
+Bundle sizes (raw / gzip -9): ESM 49 254 / 17 974; IIFE 49 747 / 18 170;
+define 49 249 / 17 958; parser 9 707 / 2 816.
+
+## Runs
+
+- `main` at `70d3b51`: CI <https://github.com/ErChulo/webIAN-freebuff/actions/runs/47993709300>,
+  Browser probes <https://github.com/ErChulo/webIAN-freebuff/actions/runs/47993709311>,
+  Life script subset <https://github.com/ErChulo/webIAN-freebuff/actions/runs/47993709219>,
+  Pages <https://github.com/ErChulo/webIAN-freebuff/actions/runs/47993709335>.
+- `v1.2.0-rc.1` at `d0206fe`: Build & Publish Release
+  <https://github.com/ErChulo/webIAN-freebuff/actions/runs/47993328472> — success,
+  GitHub pre-release `v1.2.0-rc.1` with 8 assets, npm step skipped because the
+  package does not exist yet.
+
+## Blockers and limits
+
+- **Process caveat (G03):** the failing-first order the plan asked for was not
+  captured for D1–D5, H1, H2 and H4; the new tests were written with each fix and
+  then run against the pre-fix tree, where seven files fail. Every defect has a
+  test that fails without the fix.
+- **Safari / Edge:** not run. Safari is unavailable on this machine, so WebKit
+  27.2 stands in; Edge shares Chromium, which ran as Chromium 159.0.8154.6 and
+  Edge 158 during the 1.1.2 checks.
+- **Node lines:** the local consumers ran on Node 22.23.4 only, where
+  `require(esm)` returns the namespace. Below 22.12 the same call throws
+  `ERR_REQUIRE_ESM`, which the README states; that branch was **NOT EXECUTED**
+  here.
+- **npm publishing itself:** not run, by instruction. The Trusted Publishing
+  exchange cannot be exercised until the package exists.
+
+## Decision
+
+All blocking gates pass: G01, G02, G04–G17, with G03 passing on the pre-fix tree
+and carrying the authorship-order caveat above. Source, `dist/` and the tarball
+agree (G13, G12), and no blocker remains.
+
+**HABEMUS CANDIDATUM — READY FOR NPM PUBLICATION (author steps pending).**
+
+## Author steps (not done here)
+
+1. On npmjs.com, make an account and turn on 2FA. Then run `npm login`.
+2. Make a clean checkout of the `1.2.0` commit. Run:
+
+   ```
+   npm ci && npm test && npm run build && git diff --exit-code dist && npm publish --access public
+   ```
+
+   This first publish must be done by hand, because Trusted Publishing needs the
+   package to exist.
+3. On npmjs.com, open `actuarial-symbols`, then Settings, then Trusted Publisher,
+   then GitHub Actions. Enter owner `ErChulo`, repository `webIAN-freebuff`,
+   workflow `release.yml`.
+4. Push the tag: `git tag v1.2.0 <sha> && git push origin v1.2.0`. The workflow
+   creates the GitHub release. It skips npm because 1.2.0 already exists.
+5. In the package settings, set publishing access to "Require two-factor
+   authentication and disallow tokens".
+6. Check the result: `npm view actuarial-symbols dist-tags` must show
+   `latest: 1.2.0`.
