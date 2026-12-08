@@ -31,7 +31,8 @@ say(esm.VERSION === pkg.version, 'the bundle reports the package version', esm.V
 
 const before = typeof document !== 'undefined';
 const parser = await import(`${name}/parser`);
-say(Object.keys(parser).length === 5, 'the parser subpath imports', `keys=${Object.keys(parser).length}`);
+// Four names, exactly the ones parser.d.ts declares: barClass stays module-local.
+say(Object.keys(parser).length === 4, 'the parser subpath imports', `keys=${Object.keys(parser).length}`);
 say(!before && typeof document === 'undefined' && typeof window === 'undefined', 'no DOM was needed or created');
 
 let reqKeys = null;
