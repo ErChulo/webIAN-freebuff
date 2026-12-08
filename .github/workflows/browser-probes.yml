@@ -2,14 +2,26 @@ name: Browser probes
 
 # Opt-in: this is its own workflow, not a job in CI, so it can be disabled or
 # deleted from the Actions tab without touching the test job, and it can also
-# be run by hand. It exists because the tie between the angle's drawn stroke
-# and the tuck under a lower index cannot be checked without a browser, and
-# neither can the cascade that lets an author's --act-lower-tuck stand, nor the
-# fallback a browser without :has() gets: the arithmetic and the source are
-# under `npm test` (test/lower-tuck.test.js), these three probes check the page,
-# against the dist the demo and the package ship. The fallback probe runs in
-# Chromium, Firefox and WebKit: a movement, a cascade or a selector split
-# measured in one parser is a claim about one parser.
+# be run by hand. It exists because claims about the page cannot be checked
+# without a browser. Five probes run here, each once per engine, fifteen
+# measurements against the dist the demo and the package ship:
+#
+#   override-angle-tail.mjs   the tail's one declaration moves the stroke and
+#                             the tuck together, at 200 px and at body text
+#   override-lower-tuck.mjs   an author's --act-lower-tuck reaches the number
+#                             and is not overwritten by the measurement
+#   katex-coexistence.mjs     KaTeX keeps its own faces and boxes with the
+#                             bundle's document-wide @font-face loaded
+#   mathjax-coexistence.mjs   the same for MathJax 3, aligned arrays included
+#   no-has-fallback.mjs       a plain run staggers by the measured tuck and the
+#                             starred form stays level where :has() is missing
+#
+# The arithmetic and the source are under `npm test` (test/lower-tuck.test.js);
+# these probes check what only a page can show. Every one of them runs in
+# Chromium, Firefox and WebKit, because a movement, a cascade, a font swap or a
+# selector split measured in one parser is a claim about one parser.
+# `test/probe-coverage.test.js` fails when a probe stops running in an engine or
+# the install step stops providing what it loads.
 
 on:
   push:
