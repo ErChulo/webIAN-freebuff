@@ -3,4 +3,4 @@
    file, so the duplicate-tag warning cannot claim a version the package is not.
    Kept out of actuarial-symbols.js so the parser entry stays DOM-free and pulls
    no element code in. */
-export const VERSION = '1.2.0-rc.1';
+export const VERSION = '1.2.0';
