@@ -281,8 +281,9 @@ the symbol that carries ℓ (372 px in its own crop). Host text never reaches th
 `unicode-range` limits it to the three codepoints. There is therefore nothing to scope to the shadow
 tree — which is just as well, since Chromium does not apply a shadow root's `@font-face`.
 
-The probe runs in the other engines as well, by naming one: `PLAYWRIGHT_BROWSER=firefox` or
-`webkit`. Measured at the page's 96 px em, subset / control (monospace):
+The probe takes `PLAYWRIGHT_BROWSER=firefox` or `webkit` like the other page probes, and
+`.github/workflows/life-script-subset.yml` runs it once per engine, each pass a gate. Measured at the
+page's 96 px em, subset / control (monospace):
 
 | engine | ℓ | ℒ | 𝒟 |
 | :-- | :-- | :-- | :-- |
@@ -292,7 +293,9 @@ The probe runs in the other engines as well, by naming one: `PLAYWRIGHT_BROWSER=
 
 All three draw the bundle and pass the probe. Firefox's monospace happens to give 𝒟 the same width
 as the subset, which is why the shape comparison includes the height; the advance fingerprint is the
-primary check either way. The page's `local()` declarations do not strip installed faces in any of the
+primary check either way. The glyphs' Range height is the line box, not the glyph: 96 px in Chromium
+and WebKit and 132 px in Firefox, constant within an engine, so only glyphs of the same engine are
+compared. The page's `local()` declarations do not strip installed faces in any of the
 three engines, which is what the fingerprint exists for.
 
 Hiding the math faces was the first design, and it does not work: an `@font-face` with an
@@ -305,7 +308,7 @@ property of the bundle and not of the machine. The control state is `monospace` 
 stack without the subset" for the same reason: on a machine with Latin Modern Math installed that
 fallback is the face the subset was cut from, and would measure identically.
 
-`.github/workflows/life-script-subset.yml` runs this probe on every push to `main` and every pull
-request against it, against the freshly built `dist`, with Playwright pinned to 1.65.2 and kept out
+`.github/workflows/life-script-subset.yml` runs this probe once per engine on every push to `main`
+and every pull request against it, against the freshly built `dist`, with Playwright pinned to 1.65.2 and kept out
 of `package.json`. Like the tie probe it is a workflow of its own, so disabling it in the Actions tab
 is all it takes to opt out; `workflow_dispatch` runs it by hand.

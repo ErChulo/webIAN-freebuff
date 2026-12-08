@@ -31,7 +31,8 @@ import process from 'node:process';
 
 const playwright = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 // PLAYWRIGHT_BROWSER=firefox|webkit runs the same check in another engine.
-const engine = playwright[process.env.PLAYWRIGHT_BROWSER || 'chromium'];
+const engineName = process.env.PLAYWRIGHT_BROWSER || 'chromium';
+const engine = playwright[engineName];
 if (!engine) throw new Error(`unknown PLAYWRIGHT_BROWSER: ${process.env.PLAYWRIGHT_BROWSER}`);
 
 const PAGE =
@@ -68,8 +69,10 @@ await page.evaluate(() => document.fonts.ready);
 const on = await page.evaluate(() => window.measureLifeScript());
 await page.click('#toggle');
 const off = await page.evaluate(() => window.measureLifeScript());
+const version = browser.version();
 await browser.close();
 
+console.log(`engine  ${engineName} ${version}`);
 console.log(`subset on  family: ${on.family.replace(/\s+/g, ' ')}`);
 console.log(`subset off family: ${off.family.replace(/\s+/g, ' ')}`);
 console.log(`font size: ${on.fontSize} / ${off.fontSize}`);

@@ -50,10 +50,14 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-1.65.2-${{ runner.os }}
 
+      # All three engines: whether the subset leads the stack is a question about
+      # the page in each of them, and the host monospace behind the control
+      # differs by engine, so one pass measured in one browser is one claim.
       - name: Install Playwright
         run: |
           npm install --no-save --no-package-lock playwright@1.65.2
-          npx playwright install --with-deps chromium
+          # WebKit needs the GTK and GStreamer libraries `--with-deps` installs.
+          npx playwright install --with-deps chromium firefox webkit
 
       - name: Serve the stripped-math-face page
         run: |
@@ -70,8 +74,20 @@ jobs:
           cat "$RUNNER_TEMP/harness.log"
           exit 1
 
-      - name: Measure the bundled script subset
+      - name: Measure the bundled script subset (Chromium)
         run: node tools/pdf-deltas/life-script-subset.mjs
+        env:
+          PLAYWRIGHT_BROWSER: chromium
+
+      - name: Measure the bundled script subset (Firefox)
+        run: node tools/pdf-deltas/life-script-subset.mjs
+        env:
+          PLAYWRIGHT_BROWSER: firefox
+
+      - name: Measure the bundled script subset (WebKit)
+        run: node tools/pdf-deltas/life-script-subset.mjs
+        env:
+          PLAYWRIGHT_BROWSER: webkit
 
       - name: Stop the server
         if: always()
