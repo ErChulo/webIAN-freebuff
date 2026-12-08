@@ -1,6 +1,6 @@
 {
   "name": "actuarial-symbols",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Complete zero-dependency Web Components implementation of actuarialsymbol.dtx and actuarialangle.sty for sans-serif and monospace web fonts.",
   "repository": {
     "type": "git",

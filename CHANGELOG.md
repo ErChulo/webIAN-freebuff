@@ -2,7 +2,7 @@
 
 All notable changes to `actuarial-symbols`. Versions follow [SemVer](https://semver.org/).
 
-## Unreleased
+## 1.1.2 — 2026-12-08
 
 ### Fixed
 
@@ -13,6 +13,16 @@ All notable changes to `actuarial-symbols`. Versions follow [SemVer](https://sem
   `.roof` now carries `--act-roof-reserve` as padding on both sides and insets the rule and the legs
   by it, so the drawn geometry is unchanged and the feet are inside the box. `\overline` has no
   legs and is untouched.
+
+### Added
+
+- `tools/pdf-deltas/roof-containment.mjs`: a page probe that measures every roof leg against
+  the roof's own box at body size and inside a status, at a 16px and a 200px em and at device
+  pixel ratio 1 and 2, in Chromium, Firefox and WebKit — the check that would have caught the
+  printed 3px. `test/probe-coverage.test.js` pins it, and `.github/workflows/browser-probes.yml`
+  runs it once per engine.
+- `--act-roof-reserve` is documented in `README2.md` and in the demo's controls table, where
+  the docs audit requires every custom property the stylesheet uses to appear.
 
 ## 1.1.1 — 2026-12-08
 

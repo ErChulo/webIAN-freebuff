@@ -46,7 +46,7 @@ works the same way (it builds the demo only).
 ### From jsDelivr (available today)
 
 `dist/` is committed, so the CDN serves the bundles from the repository and needs no registry publish. `@main`
-tracks every merged fix; swap it for a tag such as `@v1.1.1` to freeze a release:
+tracks every merged fix; swap it for a tag such as `@v1.1.2` to freeze a release:
 
 ```html
 <script type="module" src="https://cdn.jsdelivr.net/gh/ErChulo/webIAN-freebuff@main/dist/actuarial-symbols.esm.js"></script>

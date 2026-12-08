@@ -51,7 +51,7 @@ Designed for direct CDN delivery via ESM or `<script>` tags—no server calls, n
 ```
 
 Both URLs serve the `dist/` committed to `main`, so they pick up every merged fix as soon as it lands. To
-freeze a version, swap `@main` for a tag — `@v1.1.1`, for example. A tag only carries the fixes cut into
+freeze a version, swap `@main` for a tag — `@v1.1.2`, for example. A tag only carries the fixes cut into
 that release, so it can lag `main`.
 
 ### npm
