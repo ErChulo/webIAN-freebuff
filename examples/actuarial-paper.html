@@ -669,7 +669,9 @@
         const svg = document.getElementById('figure-1-svg');
         const width = 640;
         const height = 300;
-        const margin = { top: 16, right: 18, bottom: 38, left: 48 };
+        // The top margin clears a tick label: y(1) lands on it, and half a
+        // label above the box is clipped by the SVG viewport.
+        const margin = { top: 28, right: 18, bottom: 38, left: 48 };
         const innerW = width - margin.left - margin.right;
         const innerH = height - margin.top - margin.bottom;
 
