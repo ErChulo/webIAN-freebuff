@@ -21,7 +21,7 @@ rendering fixes, the entry points, reflected properties and spacing macros of
   to a maths delimiter or a component appears inside MathML outside `<mtext>`.
 - **The samples' sideways blocks could not be reached with the keyboard.** A block wider than the text
   column scrolled by drag or trackpad only. Every block that overflows now takes a tab stop, announces
-  itself as a named group (the table's caption, the equation's number, or what kind of block it is),
+  itself as a named group (the equation's number, "table, scrollable", or what kind of block it is),
   scrolls with the arrow keys, and lights a focus ring; `tools/pdf-deltas/scroll-focus.mjs` walks the
   tab order in Chromium, Firefox and WebKit on every push and scrolls each block to its far end.
 - **Numbered equations on the coexistence page ran off a phone screen.** At 320-390 px the page was

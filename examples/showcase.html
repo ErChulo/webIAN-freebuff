@@ -94,6 +94,9 @@
 
     .scroller { overflow-x: auto; margin: 1.2rem 0 0.4rem; }
     .pair { width: 100%; border-collapse: collapse; margin: 0; font-size: 0.92rem; }
+    /* The caption is the table's accessible name; the page already has a
+       heading above it, so the text stays out of the visual design. */
+    .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
     .pair th, .pair td { text-align: left; padding: 0.55rem 0.7rem; border-bottom: 1px solid var(--rule); vertical-align: middle; }
     .pair th { font-family: var(--sans); font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
     .pair td.n { color: var(--muted); width: 34%; }
@@ -288,6 +291,7 @@
 
   <div class="scroller">
     <table class="pair">
+      <caption class="visually-hidden">Which engine draws each construct</caption>
       <thead><tr><th>Construct</th><th>Native MathML</th><th>Drawn by</th></tr></thead>
       <tbody>
         <tr>

@@ -22,14 +22,15 @@
       ).trim();
       return number ? `Equation ${number}` : 'Equation';
     }
+    // The table's own caption follows right after the group, so the group's
+    // name says what the stop is, not which table it is: reading the caption
+    // twice helps nobody.
     if (el.matches('.scroller')) {
-      const caption = el.querySelector('caption');
-      const text = caption ? caption.textContent.trim().replace(/\s+/g, ' ') : '';
-      return text || 'Table';
+      return el.querySelector('table') ? 'Table, scrollable' : 'Scrollable block';
     }
     if (el.querySelector('caption')) {
       const text = el.querySelector('caption').textContent.trim().replace(/\s+/g, ' ');
-      return text || 'Table';
+      return text || 'Table, scrollable';
     }
     if (el.matches('.display')) return 'Displayed mathematics';
     if (el.matches('.mermaid')) return 'Diagram';
