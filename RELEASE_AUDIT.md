@@ -70,7 +70,7 @@ the 0.36 em script shift rather than hiding it.
 | Gate | Command | Exit | Result |
 | :-- | :-- | :-- | :-- |
 | G01 | `npm ci` | 0 | clean install, 0 vulnerabilities |
-| G02 | `npm test` | 0 | 136 pass, 0 fail, 0 skipped |
+| G02 | `npm test` | 0 | 138 pass, 0 fail, 0 skipped |
 | G03 | new tests run against the pre-fix tree (`git worktree add /tmp/oldtree 73f9ef3^`) | 1 | 0 pass / 7 fail on `b941355`: the new files cannot import modules that did not exist, and the manifest tests fail. Caveat: the tests were authored alongside each fix, not captured red before it; the pre-fix run is the reconstruc­tion |
 | G04 | `node /tmp/g04-inventory.mjs` on `dist/parser.esm.js` | 0 | 39 of 39 implemented macros, no error mark |
 | G05 | `test/elements.test.js` (structure) + `tools/pdf-deltas/engine-parity.mjs` (boxes) | 0 | 8 pairs, 0 failures in Chromium 159.0.8154.6, Firefox 159 and WebKit 27.2. The eighth is the `premium` pair: markup equal, boxes equal in height (44.16 / 43.52 / 44.50) and the width difference of 1.91 px reported rather than asserted |
