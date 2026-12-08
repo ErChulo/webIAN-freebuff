@@ -11,18 +11,9 @@
     <!-- The library under test: draws every act-math element on the page. -->
     <script type="module" src="../dist/actuarial-symbols.esm.js"></script>
 
-    <!-- KaTeX 0.16.25: typesets the \( \) and \[ \] math, with its own fonts. -->
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/katex@0.16.25/dist/katex.min.css"
-      crossorigin="anonymous"
-    />
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.25/dist/katex.min.js" crossorigin="anonymous"></script>
-    <script
-      defer
-      src="https://cdn.jsdelivr.net/npm/katex@0.16.25/dist/contrib/auto-render.min.js"
-      crossorigin="anonymous"
-    ></script>
+    <!-- The mathematics on this page is native MathML: no maths engine is loaded,
+         and no engine is asked to draw an actuarial symbol. An actuarial symbol
+         is the component, wrapped in <mtext> so MathML can place it as one atom. -->
 
     <style>
       /* A page laid out like a paper: one measure, serif text, numbered
@@ -137,8 +128,33 @@
         min-width: 0;
         overflow-x: auto;
       }
-      .eq .katex-display {
-        margin: 0.2rem 0;
+      /* Native MathML carries the mathematics; the notation keeps its own grid.
+         `font-family: inherit` is what keeps <mtext> on the page's serif face
+         instead of MathML's default `math` family. */
+      /* The layout constants — fraction gap, script sizes, operator spacing —
+         come from the math face, so the mathematics keeps MathML's own metrics.
+         The notation is the exception: an <mtext> atom takes the page's face, so
+         the symbol is drawn in the reader's font and not in a math face. */
+      math {
+        font-family: math;
+        font-style: normal;
+      }
+      mtext {
+        font-family: Charter, 'Bitstream Charter', 'Sitka Text', Cambria, 'Iowan Old Style', Georgia, serif;
+      }
+      /* MathML keeps a fixed gap between a fraction rule and each token, and the
+         component carries its subscript inside its own box; the padding keeps
+         the rule clear of the subscript without moving the token off its place. */
+      mfrac > mtext:first-child,
+      mfrac > mrow > mtext {
+        padding-bottom: 0.15em;
+      }
+      mfrac > mtext:last-child {
+        padding-top: 0.15em;
+      }
+      .eq-body math[display='block'] {
+        margin: 0.3rem 0;
+        font-size: 1.05em;
       }
       .eq-num {
         justify-self: end;
@@ -265,12 +281,8 @@
         html {
           background: #fff;
         }
-        /* KaTeX keeps a hidden MathML twin of every expression for screen readers,
-           clipped to a pixel. Firefox does not clip it while paginating, so a
-           wide display expression would push the printed page sideways. The
-           twin is not printed anyway: drop it from the page box. */
-        .katex-mathml {
-          display: none !important;
+        math {
+          break-inside: avoid;
         }
         body {
           padding: 0;
@@ -302,14 +314,14 @@
         <p class="kicker">Layout sample · illustrative only, not checked</p>
         <h1>Net premiums, reserves and the actuarial angle</h1>
         <p class="byline">
-          web IAN sample composition · KaTeX 0.16.25 beside <code>act-math</code> · the notation is the
-          page's text, the mathematics is KaTeX's
+          web IAN sample composition · native MathML for the mathematics,
+          <code>act-math</code> for the notation · the notation is never an engine's approximation
         </p>
         <p class="abstract">
           <b>Abstract.</b> Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod
           tempor incididunt ut labore et dolore magna aliqua. The net single premium of a term
-          insurance is written \(A^{1}_{x:\overline{n}|}\), while the page's own notation sets
-          <act-math>\Ax{\termxn}</act-math> and <act-math>\Ax{\endowxn}</act-math> in the reader's font;
+          insurance is set <act-math>\Ax{\termxn}</act-math> and the endowment
+          <act-math>\Ax{\endowxn}</act-math> in the reader's font, never in a maths engine's own;
           the angle in <act-math>\ax**{x:\angln}</act-math> is drawn from one declared length. Ut enim
           ad minim veniam, quis nostrud exercitation ullamco laboris.
         </p>
@@ -319,11 +331,12 @@
         <h2><span class="num">1</span> Introduction and scope</h2>
         <p>
           Lorem ipsum dolor sit amet, consectetur adipiscing elit. The survival probability at duration
-          <em>t</em> is \({}_t p_x = \ell_{x+t}/\ell_x\), so the force of mortality is
-          \(\mu_{x+t} = -\dfrac{1}{{}_t p_x}\dfrac{d}{dt}{}_t p_x\), and a payment of one unit at that
-          duration is discounted by \(v^t\). In the notation this page also carries, the same survival
-          is <act-math>\px{x}</act-math> and the death probability is <act-math>\qx{x}</act-math>, which
-          we quote below without asking KaTeX to draw them.
+          <em>t</em> is <act-math>\px[t]{x}</act-math>, its complement is
+          <act-math>\qx[t]{x}</act-math>, and the force of mortality is
+          <math><msub><mi>μ</mi><mrow><mi>x</mi><mo>+</mo><mi>t</mi></mrow></msub></math>. A payment of
+          one unit at that duration is discounted by
+          <math><msup><mi>v</mi><mi>t</mi></msup></math>. Every actuarial symbol in this paper is the
+          component; no maths engine is asked to draw one.
         </p>
         <p>
           Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua, ut enim ad minim veniam.
@@ -336,50 +349,46 @@
       <section>
         <h2><span class="num">2</span> Notation and conventions</h2>
         <p>
-          Table 1 is the point of this sample: the same four quantities twice, once as KaTeX
-          mathematics and once as the page's own text. Nothing about the two columns is aligned to a
-          common grid — they are different renderers with different fonts — which is exactly the
-          typographic question a paper has to answer.
+          Table 1 sets the four quantities in the manual's own notation, with the macro that draws
+          each. There is no second column, because a maths engine cannot draw these forms: an engine's
+          <code>\ddot{a}</code> and <code>\overline{n}|</code> are approximations with another face's
+          rule and another face's metrics, so an approximation has no place on the page at all.
         </p>
 
         <table>
-          <caption>Table 1. The same quantities in both renderers.</caption>
+          <caption>Table 1. The manual's symbols, drawn by the component.</caption>
           <thead>
             <tr>
               <th scope="col">Quantity</th>
-              <th scope="col">KaTeX</th>
               <th scope="col">web IAN</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td>Term insurance</td>
-              <td>\(A^{1}_{x:\overline{n}|}\)</td>
-              <td class="cell-symbols"><act-math>\Ax{\termxn}</act-math></td>
+              <td class="cell-symbols"><act-math>\Ax{\termxn}</act-math> <code>\Ax{\termxn}</code></td>
             </tr>
             <tr>
               <td>Endowment</td>
-              <td>\(A_{x:\overline{n}|}\)</td>
-              <td class="cell-symbols"><act-math>\Ax{\endowxn}</act-math></td>
+              <td class="cell-symbols"><act-math>\Ax{\endowxn}</act-math> <code>\Ax{\endowxn}</code></td>
             </tr>
             <tr>
               <td>Pure endowment</td>
-              <td>\({}_n E_x\)</td>
-              <td class="cell-symbols"><act-math>\Ax{\pureendowxn}</act-math></td>
+              <td class="cell-symbols"><act-math>\Ex[n]{x}</act-math> <code>\Ex[n]{x}</code></td>
             </tr>
             <tr>
               <td>Life-table script ℓ</td>
-              <td>\(\ell_x\)</td>
-              <td class="cell-symbols"><act-math>\lx{x}</act-math></td>
+              <td class="cell-symbols"><act-math>\lx{x}</act-math> <code>\lx{x}</code></td>
             </tr>
           </tbody>
         </table>
 
         <p>
           Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit
-          anim id est laborum. The angle is the one place the two notations meet uneasily:
-          <act-math>\ax**{x:\angln}</act-math> is a drawn bracket inside the text, where KaTeX would set
-          \(\ddot{a}_{x:\overline{n}|}\) with its own rule and its own metrics.
+          anim id est laborum. The angle is the form that shows the difference plainest:
+          <act-math>\ax**{x:\angln}</act-math> draws its bracket from the declared stroke and length,
+          inside the text and in the reader's font. There is no engine spelling for it, and this page
+          does not invent one.
         </p>
       </section>
 
@@ -391,28 +400,60 @@
         </p>
         <div class="eq">
           <div class="eq-body">
-            \[ \bar{A}^{1}_{x:\overline{n}|} \;=\; \int_0^n v^t \, {}_t p_x \, \mu_{x+t} \, dt \]
+            <math display="block">
+              <mrow>
+                <mtext><act-math>\Ax*{\termxn}</act-math></mtext>
+                <mo>=</mo>
+                <mrow>
+                  <msubsup><mo largeop="true">∫</mo><mn>0</mn><mi>n</mi></msubsup>
+                  <msup><mi>v</mi><mi>t</mi></msup>
+                  <mspace width="0.12em"></mspace>
+                  <mtext><act-math>\px[t]{x}</act-math></mtext>
+                  <mspace width="0.12em"></mspace>
+                  <msub><mi>μ</mi><mrow><mi>x</mi><mo>+</mo><mi>t</mi></mrow></msub>
+                  <mi>d</mi><mi>t</mi>
+                </mrow>
+              </mrow>
+            </math>
           </div>
           <span class="eq-num">(1)</span>
         </div>
         <p>
           Splitting the contract into a term part and a survival part gives the equivalence that names
-          the sample, with the endowment discount \({}_{n} E_x = v^n {}_n p_x\):
+          the sample, with the endowment discount <act-math>\Ex[n]{x}</act-math>:
         </p>
         <div class="eq">
           <div class="eq-body">
-            \[ A_{x:\overline{n}|} \;=\; \bar{A}^{1}_{x:\overline{n}|} \;+\; {}_n E_x \]
+            <math display="block">
+              <mrow>
+                <mtext><act-math>\Ax{\endowxn}</act-math></mtext>
+                <mo>=</mo>
+                <mtext><act-math>\Ax{\termxn}</act-math></mtext>
+                <mo>+</mo>
+                <mtext><act-math>\Ex[n]{x}</act-math></mtext>
+              </mrow>
+            </math>
           </div>
           <span class="eq-num">(2)</span>
         </div>
         <p>
           Equivalence in the net premium sense sets the level premium so that the value of the premiums
-          equals the value of the benefits at issue, \(P \cdot \ddot{a}_{x:\overline{n}|} =
-          A_{x:\overline{n}|}\), hence
+          equals the value of the benefits at issue,
+          <act-math>\Px{x:\angln}</act-math> times <act-math>\ax**{x:\angln}</act-math> equals
+          <act-math>\Ax{x:\angln}</act-math>, hence
         </p>
         <div class="eq">
           <div class="eq-body">
-            \[ P_{x:\overline{n}|} \;=\; \frac{A_{x:\overline{n}|}}{\ddot{a}_{x:\overline{n}|}} \]
+            <math display="block">
+              <mrow>
+                <mtext><act-math>\Px{x:\angln}</act-math></mtext>
+                <mo>=</mo>
+                <mfrac>
+                  <mtext><act-math>\Ax{x:\angln}</act-math></mtext>
+                  <mtext><act-math>\ax**{x:\angln}</act-math></mtext>
+                </mfrac>
+              </mrow>
+            </math>
           </div>
           <span class="eq-num">(3)</span>
         </div>
@@ -427,14 +468,45 @@
         </p>
         <div class="eq">
           <div class="eq-body">
-            \[
-            \begin{aligned}
-            \ddot{a}_{x:\overline{n}|}
-              &= \sum_{k=0}^{n-1} v^{k} \, {}_k p_x \\[2pt]
-              &= 1 + v\,p_x\,\ddot{a}_{x+1:\overline{n-1}|} \\[2pt]
-              &= \frac{1 - A_{x:\overline{n}|}}{d} \, .
-            \end{aligned}
-            \]
+            <math display="block">
+              <mtable columnalign="right center left" columnspacing="0.3em" rowspacing="0.5em">
+                <mtr>
+                  <mtd><mtext><act-math>\ax**{x:\angln}</act-math></mtext></mtd>
+                  <mtd><mo>=</mo></mtd>
+                  <mtd>
+                    <mrow>
+                      <msubsup><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msubsup>
+                      <msup><mi>v</mi><mi>k</mi></msup>
+                      <mspace width="0.2em"></mspace>
+                      <mtext><act-math>\px[k]{x}</act-math></mtext>
+                    </mrow>
+                  </mtd>
+                </mtr>
+                <mtr>
+                  <mtd></mtd>
+                  <mtd><mo>=</mo></mtd>
+                  <mtd>
+                    <mrow>
+                      <mn>1</mn><mo>+</mo><mi>v</mi>
+                      <mspace width="0.14em"></mspace>
+                      <mtext><act-math>\px{x}</act-math></mtext>
+                      <mspace width="0.18em"></mspace>
+                      <mtext><act-math>\ax**{x+1:\angl{n-1}}</act-math></mtext>
+                    </mrow>
+                  </mtd>
+                </mtr>
+                <mtr>
+                  <mtd></mtd>
+                  <mtd><mo>=</mo></mtd>
+                  <mtd>
+                    <mfrac>
+                      <mrow><mn>1</mn><mo>−</mo><mtext><act-math>\Ax{x:\angln}</act-math></mtext></mrow>
+                      <mi>d</mi>
+                    </mfrac>
+                  </mtd>
+                </mtr>
+              </mtable>
+            </math>
           </div>
           <span class="eq-num">(4)</span>
         </div>
@@ -446,10 +518,17 @@
         </p>
         <div class="eq">
           <div class="eq-body">
-            \[
-            {}_{t}V_{x:\overline{n}|} \;=\; A_{x+t:\overline{n-t}|}
-              \;-\; P_{x:\overline{n}|}\,\ddot{a}_{x+t:\overline{n-t}|}
-            \]
+            <math display="block">
+              <mrow>
+                <mtext><act-math>\Vx[t]{x:\angln}</act-math></mtext>
+                <mo>=</mo>
+                <mtext><act-math>\Ax{x+t:\angl{n-t}}</act-math></mtext>
+                <mo>−</mo>
+                <mtext><act-math>\Px{x:\angln}</act-math></mtext>
+                <mspace width="0.12em"></mspace>
+                <mtext><act-math>\ax**{x+t:\angl{n-t}}</act-math></mtext>
+              </mrow>
+            </math>
           </div>
           <span class="eq-num">(5)</span>
         </div>
@@ -470,55 +549,44 @@
         </p>
 
         <table>
-          <caption>Table 2. The awkward cases, each in both renderers.</caption>
+          <caption>Table 2. The awkward cases, in the manual's notation.</caption>
           <thead>
             <tr>
               <th scope="col">Case</th>
-              <th scope="col">KaTeX</th>
               <th scope="col">web IAN</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td>Joint status, roof</td>
-              <td>\(\ddot{a}_{\overline{xy}:\overline{n}|}\)</td>
               <td class="cell-symbols"><act-math>\ax**{\group{xy}:\angln}</act-math></td>
             </tr>
             <tr>
               <td>Joint status, bar rule</td>
-              <td>\(\bar{A}_{\overline{xy}z}\)</td>
               <td class="cell-symbols"><act-math>\Ax*{\joint{xy}z}</act-math></td>
             </tr>
             <tr>
               <td>Precedence above and below</td>
-              <td>\({}^{m}_{t}q_{{}^{1}x \atop {}_{2}y}\)</td>
-              <td class="cell-symbols">
-                <act-math>\actsymb[t][m]{q}{\firsttop{x}\secondbottom{y}}</act-math>
-              </td>
+              <td class="cell-symbols"><act-math>\actsymb[t][m]{q}{\firsttop{x}\secondbottom{y}}</act-math></td>
             </tr>
             <tr>
               <td>Two-letter, bar on the first</td>
-              <td>\((\bar{I}A)_{x:\overline{n}|}\)</td>
               <td class="cell-symbols"><act-math>\IbA{x:\angln}</act-math></td>
             </tr>
             <tr>
               <td>Two-letter, (m) on the first</td>
-              <td>\((I^{(m)}A)_{x:\overline{n}|}\)</td>
               <td class="cell-symbols"><act-math>\ImA{x:\angln}</act-math></td>
             </tr>
             <tr>
               <td>Multiple decrement</td>
-              <td>\({}^{(d)}_{t}q_{x}^{(\tau)}\)</td>
               <td class="cell-symbols"><act-math>\actsymb[t][(d)]{q}{x}[(τ)]</act-math></td>
             </tr>
             <tr>
               <td>m-thly annuity due</td>
-              <td>\(\ddot{a}^{(12)}_{x:\overline{n}|}\)</td>
               <td class="cell-symbols"><act-math>\ax**{x:\angln}[(12)]</act-math></td>
             </tr>
             <tr>
               <td>Premium on a joint benefit</td>
-              <td>\(P(\bar{A}_{\overline{xy}})\)</td>
               <td class="cell-symbols"><act-math>\premium[t]{\Ax*{\group{xy}}}</act-math></td>
             </tr>
           </tbody>
@@ -559,7 +627,8 @@
           A page of notation is not a page unless something is drawn. Figure 1 is a live chart: d3
           computes it at load from a Gompertz–Makeham force of mortality (A = 0.0007, B = 0.00005,
           c = 1.09) and a 3 % discount, so the curve is the discounted survival
-          \(v^t\,{}_t p_{45}\), and the shaded area under it from <em>t</em> = 0 to 30 is the
+          <math><msup><mi>v</mi><mi>t</mi></msup></math> · <act-math>\px[t]{45}</act-math>, and the
+          shaded area under it from <em>t</em> = 0 to 30 is the
           continuous temporary annuity — exactly what <act-math>\ax*{45:\angln}</act-math> means in
           the notation this page carries. The values are illustrative; the point is that a figure, its
           axes, its caption and a symbol of the component's share one measure without fighting.
@@ -575,7 +644,9 @@
             </svg>
           </div>
           <figcaption>
-            <b>Figure 1.</b> Discounted survival \(v^t\,{}_t p_{45}\) against duration, and the shaded
+            <b>Figure 1.</b> Discounted survival
+            <math><msup><mi>v</mi><mi>t</mi></msup></math> · <act-math>\px[t]{45}</act-math> against
+            duration, and the shaded
             area that equals the continuous temporary annuity
             <act-math>\ax*{45:\angln}</act-math>. Drawn with d3 from a Makeham force of mortality;
             illustrative values only.
@@ -587,17 +658,17 @@
         <h2><span class="num">7</span> Discussion</h2>
         <p>
           Sunt in culpa qui officia deserunt mollit anim id est laborum. A sentence that has to carry
-          both renderers at once is the real test of a layout: the reserve
-          <act-math>\reserve*[t]{\ax**{x}}</act-math> and its KaTeX twin \({}_{t}V_{x}\) should sit on
-          the same baseline, at the same size, in a line that keeps its rhythm even though one of them
-          is a shadow root of spans and the other is a tree of KaTeX boxes. Nothing here is set to match:
-          the component inherits the paragraph's font and size, and KaTeX keeps its own.
+          mathematics and notation at once is the real test of a layout: the reserve
+          <act-math>\reserve*[t]{\ax**{x}}</act-math> and the fraction
+          <math><mfrac><mi>π</mi><mn>4</mn></mfrac></math> sit on one baseline in this paragraph, at one
+          size, even though one of them is a shadow root of spans and the other is a MathML atom.
+          Nothing here is set to match: both inherit the paragraph's font, size and colour.
         </p>
 
         <div class="symbol-run">
           <act-math>\Ax{\termxn}</act-math>
           <act-math>\Ax{\endowxn}</act-math>
-          <act-math>\Ax{\pureendowxn}</act-math>
+          <act-math>\Ex[n]{x}</act-math>
           <act-math>\premium[t]{\Ax{\endowxn}}</act-math>
           <act-math>\reserve*[t]{\ax**{x}}</act-math>
           <act-math>\paidup[k]{\Ax*{x}}</act-math>
@@ -608,8 +679,8 @@
           <p>
             <b>Reading this sample.</b> Every number and every result is illustrative; the derivation is
             a shape, not a proof. What is being looked at is the page: a justified serif measure,
-            numbered equations, an aligned array, a table that sets the same quantity in two renderers,
-            and inline symbols that have to sit in running text without asking KaTeX for anything.
+            numbered equations, an aligned array, a table of the manual's symbols, and inline notation
+            that has to sit in running text without asking a maths engine for anything.
           </p>
         </div>
 
@@ -626,40 +697,10 @@
         Sample composition for layout review. Notation follows the
         <a href="https://ctan.org/pkg/actuarialsymbol" rel="noreferrer">actuarialsymbol</a> and
         <a href="https://ctan.org/pkg/actuarialangle" rel="noreferrer">actuarialangle</a> packages;
-        mathematics set with KaTeX 0.16.25.
+        mathematics set in native MathML.
       </p>
     </article>
 
-    <script type="module">
-      // One pass over the page: the component has already rendered its own
-      // elements into shadow roots, where this never looks.
-      const waitFor = async (read, label) => {
-        for (let i = 0; i < 240; i += 1) {
-          const value = read();
-          if (value) return value;
-          await new Promise((resolve) => setTimeout(resolve, 50));
-        }
-        throw new Error(`${label} did not load (offline, or blocked by the browser?)`);
-      };
-
-      addEventListener('load', async () => {
-        try {
-          const renderMath = await waitFor(
-            () => (typeof window.renderMathInElement === 'function' ? window.renderMathInElement : null),
-            'KaTeX auto-render'
-          );
-          renderMath(document.querySelector('.paper'), {
-            throwOnError: false,
-            delimiters: [
-              { left: '\\(', right: '\\)', display: false },
-              { left: '\\[', right: '\\]', display: true },
-            ],
-          });
-        } catch (error) {
-          console.error(error);
-        }
-      });
-    </script>
 
     <script type="module">
       // Figure 1, drawn with d3 on its own: if the CDN import fails the caption

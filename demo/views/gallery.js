@@ -13,9 +13,9 @@ const SAMPLES = [
     alt: 'The specimen spread: a title, a lede and a gallery of actuarial notation.',
     href: 'examples/showcase.html',
     path: 'examples/showcase.html',
-    tags: ['KaTeX', 'canvas', 'Mermaid', 'video'],
+    tags: ['MathML', 'canvas', 'Mermaid', 'video'],
     blurb:
-      'The harder notation in running prose, KaTeX display arrays beside it, a survivorship plot drawn on a canvas, generated figures, two Mermaid diagrams and a five-second clip.',
+      'The harder notation in running prose, MathML display arrays around it, a survivorship plot drawn on a canvas, generated figures, two Mermaid diagrams and a five-second clip.',
   },
   {
     id: 'paper',
@@ -24,20 +24,20 @@ const SAMPLES = [
     alt: 'A justified paper with numbered sections and equations in the page notation.',
     href: 'examples/actuarial-paper.html',
     path: 'examples/actuarial-paper.html',
-    tags: ['KaTeX', 'd3', 'print'],
+    tags: ['MathML', 'd3', 'print'],
     blurb:
-      'A justified measure, five numbered equations, an aligned derivation, and tables that set the same quantities in KaTeX and in the page’s own notation.',
+      'A justified measure, five numbered equations in native MathML, an aligned derivation, and tables of the manual’s own symbols, drawn by the component.',
   },
   {
     id: 'katex',
-    title: 'Three renderers, one page',
+    title: 'Two engines and the boundary',
     shot: 'gallery/katex.jpg',
-    alt: 'KaTeX, MathJax and the components set side by side on one page.',
+    alt: 'KaTeX and MathJax on general mathematics, with the notation in native MathML.',
     href: 'examples/katex-mathjax.html',
     path: 'examples/katex-mathjax.html',
-    tags: ['KaTeX', 'MathJax'],
+    tags: ['KaTeX', 'MathJax', 'MathML'],
     blurb:
-      'The same formulae drawn by KaTeX, by MathJax and by the components, so the boundary between a maths engine and the notation is visible.',
+      'General mathematics in KaTeX and in MathJax, and the notation in native MathML beside them, so the boundary between a maths engine and a symbol is visible.',
   },
   {
     id: 'report',

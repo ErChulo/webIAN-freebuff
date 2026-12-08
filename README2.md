@@ -91,9 +91,50 @@ The playground and the documentation are published straight from this repository
 
 `<act-math>` renders the `actuarialsymbol.dtx` and `actuarialangle.sty` macro set, plus `\infty` and the TeX
 spacing commands listed below (and `\\`, which is dropped). It is not a mathematics typesetter: `\sum`,
-`\frac`, `^`, `_`, `\delta`, `\tau` and the rest of general math do not render. For those, load KaTeX or MathJax from
-a CDN beside this library and split the equation at the boundary, as `examples/actuarial-paper.html` does. A
+`\frac`, `^`, `_`, `\delta`, `\tau` and the rest of general math do not render. For those, set the mathematics in native MathML and keep each symbol in its own
+`<mtext>` (see the next section), or load KaTeX or MathJax beside the page for general mathematics only; a
 custom element cannot sit inside a KaTeX fraction, sum or exponent.
+
+---
+
+## MathML, KaTeX and MathJax
+
+An actuarial symbol is an element, not a formula: the angle is drawn from one declared stroke and length,
+the joint roof splays its legs, the four-corner grid keeps every prescript in place. A maths engine's token
+nodes take text, so none of them can host that element and none should be asked to imitate it: KaTeX's
+`\ddot{a}` and `\overline{n}|` are approximations in another face, and MathJax 4 accepts HTML inside a token
+node only with `allowHtmlInTokenNodes` enabled, which is off by default.
+
+Native MathML can host it. `<mtext>` is a token element and its content model allows HTML phrasing content,
+so the component inside it is laid out as one atom, and it sits in a fraction, a sum or an integrand without
+being redrawn:
+
+```html
+<math display="block">
+  <mrow>
+    <mtext><act-math>\Vx[t]{x:\angln}</act-math></mtext>
+    <mo>=</mo>
+    <mtext><act-math>\Ax{x+t:\angl{n-t}}</act-math></mtext>
+    <mo>−</mo>
+    <mtext><act-math>\Px{x:\angln}</act-math></mtext>
+    <mspace width="0.12em"></mspace>
+    <mtext><act-math>\ax**{x+t:\angl{n-t}}</act-math></mtext>
+  </mrow>
+</math>
+```
+
+Two rules keep the drawn symbol intact:
+
+- `<mtext>` must keep the page's face (`mtext { font-family: … }`). Left alone, MathML sets token content in
+  its `math` family and the notation stops matching the text around it.
+- An `<act-math>` inside `<mtext>` is the atom; it must not be the base of `<msub>`/`<msup>`. Firefox does not
+  apply math-depth scaling to HTML children — measured 18 px against 12.78 px in Chromium and WebKit 27.2 —
+  so a script written that way grows instead of shrinking. Write the prescript with the macro
+  (`\px[t]{x}` for ₜp_x, `\Vx[t]{x:\angln}` for ₜV_x) and let the component place it.
+
+KaTeX and MathJax remain for general mathematics. `examples/katex-mathjax.html` puts them on fractions,
+sums, integrals and matrices and states the boundary; `examples/actuarial-paper.html` and
+`examples/showcase.html` set their mathematics in MathML and every actuarial symbol with the component.
 
 ---
 

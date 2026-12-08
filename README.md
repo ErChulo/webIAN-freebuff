@@ -31,9 +31,9 @@ playground's **Gallery** tab lists the same set.
 
 | Sample | What it shows |
 | :-- | :-- |
-| [<img src="demo/public/gallery/showcase.jpg" alt="The specimen spread: a title, a lede and a gallery of notation." width="260">](https://erchulo.github.io/webIAN-freebuff/examples/showcase.html) | **A specimen spread** — the harder notation in running prose, KaTeX display arrays beside it, a canvas survivorship plot, generated figures, two Mermaid diagrams and a short clip, to show how the engines sit together. |
-| [<img src="demo/public/gallery/paper.jpg" alt="A justified paper with numbered equations." width="260">](https://erchulo.github.io/webIAN-freebuff/examples/actuarial-paper.html) | **A paper layout** — a justified measure, five numbered equations, an aligned derivation, a gallery of joint statuses, precedence above and below, two-letter symbols, multiple decrement and m-thly, that set the same quantities in KaTeX and in the page's own notation, and a d3 figure whose shaded area is a continuous temporary annuity. |
-| [<img src="demo/public/gallery/katex.jpg" alt="KaTeX, MathJax and the components on one page." width="260">](https://erchulo.github.io/webIAN-freebuff/examples/katex-mathjax.html) | **Three renderers, one page** — KaTeX, MathJax and the notation, each engine drawing its own glyphs. |
+| [<img src="demo/public/gallery/showcase.jpg" alt="The specimen spread: a title, a lede and a gallery of notation." width="260">](https://erchulo.github.io/webIAN-freebuff/examples/showcase.html) | **A specimen spread** — the harder notation in running prose, MathML display arrays around it, a canvas survivorship plot, generated figures, two Mermaid diagrams and a short clip. |
+| [<img src="demo/public/gallery/paper.jpg" alt="A justified paper with numbered equations." width="260">](https://erchulo.github.io/webIAN-freebuff/examples/actuarial-paper.html) | **A paper layout** — a justified measure, five numbered equations in native MathML, an aligned derivation, a gallery of joint statuses, precedence above and below, two-letter symbols, multiple decrement and m-thly, each drawn by the component, and a d3 figure whose shaded area is a continuous temporary annuity. |
+| [<img src="demo/public/gallery/katex.jpg" alt="KaTeX, MathJax and the components on one page." width="260">](https://erchulo.github.io/webIAN-freebuff/examples/katex-mathjax.html) | **Two engines and the boundary** — KaTeX and MathJax on general mathematics, and the notation in native MathML beside them; neither engine is asked to draw a symbol. |
 | [<img src="demo/public/gallery/report.jpg" alt="A valuation report masthead with inline symbols in the summary." width="260">](https://erchulo.github.io/webIAN-freebuff/examples/report.html) | **A valuation report** — a fictional insurer's report, every construct set as prose, so each symbol has to survive a real sentence. |
 | [<img src="demo/public/gallery/kitchen.jpg" alt="One page listing a representative of every macro family." width="260">](https://erchulo.github.io/webIAN-freebuff/examples/kitchen-sink.html) | **The kitchen sink** — one short page with a representative of every macro family, including the monospace parity rows. |
 
@@ -131,8 +131,9 @@ When more than one accent attribute is present the last one in this order wins:
 `<act-math>` renders the `actuarialsymbol.dtx` and `actuarialangle.sty` macro set, plus `\infty` and the
 TeX spacing commands `\,` `\:` `\;` `\!` `\quad` `\qquad` (and `\\`, which is dropped). It is not a
 mathematics typesetter: `\sum`, `\frac`, `^`, `_`, `\delta`, `\tau` and the rest of general math do not render.
-For those, load KaTeX or MathJax from a CDN beside the library and split the equation at the boundary, as
-`examples/actuarial-paper.html` does. A custom element cannot sit inside a KaTeX fraction, sum or
+For those, set the mathematics in native MathML and keep each symbol in its own `<mtext>`, as
+`examples/actuarial-paper.html` does; a page that also loads KaTeX or MathJax for general mathematics keeps
+the symbol outside their delimiters, and a custom element cannot sit inside a KaTeX fraction, sum or
 exponent.
 
 ## Repository layout
@@ -152,8 +153,8 @@ exponent.
 │  ├─ views/                   playground (code + preview) and documentation
 │  └─ components/              cheat-sheet dialog
 ├─ examples/kitchen-sink.html  every macro family on one page
-├─ examples/katex-mathjax.html  the notation beside KaTeX and MathJax, with equations
-├─ examples/actuarial-paper.html  a paper layout: KaTeX equations and inline symbols
+├─ examples/katex-mathjax.html  KaTeX and MathJax on general mathematics, and the boundary
+├─ examples/actuarial-paper.html  a paper layout: MathML equations and inline symbols
 ├─ test/                       node:test suite for the parser
 ├─ build.mjs                   esbuild bundling for the library
 ├─ index.d.ts                  TypeScript declarations

@@ -9,6 +9,17 @@ rendering fixes, the entry points, reflected properties and spacing macros of
 `1.2.0-rc.1`, the release pipeline of `1.2.0-rc.3`, and the corrections in
 `1.2.0-rc.4`. No candidate exposed a defect after those fixes.
 
+### Fixed
+
+- **The sample pages drew actuarial notation with KaTeX.** The paper's equation (5),
+  `{}_{t}V_{x:\overline{n}|} = A_{x+t:\overline{n-t}|} - P_{x:\overline{n}|}\,\ddot{a}_{x+t:\overline{n-t}|}`,
+  was three approximations in a maths engine's face: `\ddot{a}` has no declared angle, `\overline{n-t}|`
+  is another face's rule, and `{}_{t}V` is not the V grid. Every sample now sets its mathematics in native
+  MathML and every actuarial symbol with the component inside `<mtext>`, so the angle, the roof and the
+  corners are the component's own. KaTeX remains only on `examples/katex-mathjax.html`, for general
+  mathematics, with the boundary stated; `test/examples-math.test.js` fails if an actuarial token returns
+  to a maths delimiter or a component appears inside MathML outside `<mtext>`.
+
 ### Documentation
 
 - The install section says which jsDelivr route works today (the repository
@@ -21,7 +32,7 @@ rendering fixes, the entry points, reflected properties and spacing macros of
   each, linking to the published pages. The README lists the same five with thumbnails instead of a
   bullet per sample, so the repository page shows them too.
 - `examples/showcase.html` is a specimen spread published with the samples: the harder notation
-  in running prose, KaTeX display arrays, a canvas survivorship plot, generated figures, two
+  in running prose, MathML display arrays, a canvas survivorship plot, generated figures, two
   Mermaid diagrams and a short H.264 clip, with its media in `examples/media/`.
 - `RELEASE_AUDIT.md` records `v1.2.0-rc.4`'s annotated tag object
   (`15d334d`) separately from the commit it points at (`aed10c3`).
