@@ -12,20 +12,18 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { galleryCards } from '../tools/gallery-cards.mjs';
+import { SAMPLES } from '../demo/lib/samples.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const CARDS = 'demo/views/gallery.js';
+const CARDS = 'demo/lib/samples.js';
 const SHOTS = 'demo/public/gallery';
 const SIZE = { width: 640, height: 400 };
 const FLOOR = 6000;
 
 const read = (...parts) => readFileSync(join(ROOT, ...parts), 'utf8');
-// The same parser the thumbnails script uses: a card the script cannot read
-// fails here too, instead of being checked against a second interpretation.
-const cards = galleryCards(read(CARDS));
-const named = cards.map((card) => card.shot).sort();
-const pages = cards.map((card) => card.page).sort();
+// The same data the view renders and the thumbnails script captures.
+const named = SAMPLES.map((sample) => sample.shot.replace(/^gallery\//, '')).sort();
+const pages = SAMPLES.map((sample) => sample.href).sort();
 const files = readdirSync(join(ROOT, SHOTS))
   .filter((name) => name.endsWith('.jpg'))
   .sort();

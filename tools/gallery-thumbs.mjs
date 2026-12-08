@@ -9,12 +9,12 @@
    as JPEG at quality 0.82. Every card goes through the same path, so a page
    that moved shows up as a changed file rather than a slightly different crop.
 
-   The sample list is read from demo/views/gallery.js through
-   tools/gallery-cards.mjs, the same parser the browser-free test uses: a card
-   added without a thumbnail fails here, and a shot that no card names is never
-   written. A page that does not answer 200, or whose components did not render
-   because dist/ is missing, is never captured — a thumbnail of the prose left
-   behind would be worse than none, because the next check would bless it.
+   The sample list is demo/lib/samples.js, the module the gallery view and the
+   browser-free test import too: a card added without a thumbnail fails here, and
+   a shot that no card names is never written. A page that does not answer 200,
+   or whose components did not render because dist/ is missing, is never
+   captured — a thumbnail of the prose left behind would be worse than none,
+   because the next check would bless it.
 
      node tools/gallery-thumbs.mjs            # write the thumbnails
      node tools/gallery-thumbs.mjs --check    # compare, write nothing
@@ -34,12 +34,12 @@ import { extname, join, relative } from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
-import { galleryCards } from './gallery-cards.mjs';
+import { SAMPLES } from '../demo/lib/samples.js';
 import { loadPlaywright } from './pdf-deltas/load-playwright.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
-const CARDS = join(ROOT, 'demo/views/gallery.js');
-const SHOTS = join(ROOT, 'demo/public/gallery');
+const SAMPLES_FILE = join(ROOT, 'demo/lib/samples.js');
+const PUBLIC = join(ROOT, 'demo/public');
 const BUNDLE = 'dist/actuarial-symbols.esm.js';
 
 const VIEWPORT = { width: 1000, height: 625 };
@@ -82,17 +82,11 @@ if (unknown.length) fail(`unknown argument ${unknown.map((argument) => JSON.stri
 const check = process.argv.includes('--check');
 
 function samples() {
-  let cards;
-  try {
-    cards = galleryCards(readFileSync(CARDS, 'utf8'));
-  } catch (error) {
-    fail(`${relative(ROOT, CARDS)}: ${error.message}`);
-  }
-  return cards.map(({ id, shot, page }) => {
-    if (!existsSync(join(ROOT, page))) {
-      fail(`${relative(ROOT, CARDS)}: card "${id}" points at ${page}, which does not exist`);
+  return SAMPLES.map(({ id, shot, href }) => {
+    if (!existsSync(join(ROOT, href))) {
+      fail(`${relative(ROOT, SAMPLES_FILE)}: card "${id}" points at ${href}, which does not exist`);
     }
-    return { id, page, file: join(SHOTS, shot) };
+    return { id, page: href, file: join(PUBLIC, shot) };
   });
 }
 
