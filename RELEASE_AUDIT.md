@@ -75,6 +75,11 @@ rebuild is byte-identical on a second run with a clean `git diff dist`.
   Browser probes <https://github.com/ErChulo/webIAN-freebuff/actions/runs/47993709311>,
   Life script subset <https://github.com/ErChulo/webIAN-freebuff/actions/runs/47993709219>,
   Pages <https://github.com/ErChulo/webIAN-freebuff/actions/runs/47993709335>.
+- The two later commits, `ecac761` (G19's matrix run is its CI,
+  <https://github.com/ErChulo/webIAN-freebuff/actions/runs/47997670519>) and
+  `a2b5abe` (<https://github.com/ErChulo/webIAN-freebuff/actions/runs/47998784385>),
+  had CI, Browser probes, Life script subset and Pages green. G06's probes and
+  the visual captures therefore cover the tree the sizes above describe.
 - `v1.2.0-rc.1` at `d0206fe`: Build & Publish Release
   <https://github.com/ErChulo/webIAN-freebuff/actions/runs/47993328472> — success,
   GitHub pre-release `v1.2.0-rc.1` with 8 assets, npm step skipped because the
