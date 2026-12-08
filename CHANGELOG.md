@@ -2,6 +2,67 @@
 
 All notable changes to `actuarial-symbols`. Versions follow [SemVer](https://semver.org/).
 
+## 1.1.1-rc.2 — 2026-12-08
+
+Second release candidate: everything cut for `1.1.1-rc.1` plus the browser probe suite, the bundled
+script-letter face and the rendering fixes that followed it. `1.1.1` final is this tree unchanged
+unless a probe finds something first.
+
+### Added
+
+- `tools/pdf-deltas/`: browser probes, run once per engine — Chromium, Firefox and WebKit — by
+  `.github/workflows/browser-probes.yml` and `.github/workflows/life-script-subset.yml`:
+  - the angle tail's tie: one `--act-angle-tail` moves the stroke and the tuck by the same number of
+    pixels, at a 200 px em and at 24 px, from a page rule, an inline value and an absolute length;
+  - the lower tuck's cascade: an authored `--act-lower-tuck` on the symbol or on `:root` reaches the
+    number and is not overwritten by the element's own measurement;
+  - the `:has()`-less fallback: with the run rule deleted from the stylesheet, a plain run staggers by
+    the measured tuck and the starred form stays level, at 200 px and 24 px, at DPR 1 and 2;
+  - the script subset: ℓ, ℒ and 𝒟 advance by the bundled face's own widths, and each is gone when the
+    subset is switched off;
+  - KaTeX coexistence: a KaTeX formula beside the component keeps its own families, widths and
+    positions with the bundle's document-wide `@font-face` loaded.
+- `test/probe-coverage.test.js` under `npm test`: every probe has a workflow, every workflow runs it
+  in all three engines, and each installs the engines and the packages the probe loads.
+- `tools/pdf-deltas/load-playwright.mjs`: a probe that cannot import Playwright stops with the
+  `PLAYWRIGHT_MODULE` command to run, instead of a module-not-found stack.
+- The three script letters bundled: `src/life-script-font.js` carries a renamed subset of Latin
+  Modern Math for ℓ, ℒ and 𝒟 and registers it with the document, so the life table needs no math face
+  on the host. `licenses/` carries the GUST Font License, LPPL 1.3c and the subset's change log.
+- `tools/pdf-deltas/run-deltas.py`, one ordered command for the PDF comparison; `regen-tables.py` and
+  `audit-table.py`, the writer and the checker for the tables in `refs/render-deltas.md`.
+
+### Changed
+
+- The angle's tail is one declaration, `--act-angle-tail` on the symbol, read by both the stroke and
+  the tuck, so a page that retunes it moves the two together.
+- The lower precedence index sits on a measured row, 0.15 em above its status, and a run of lower
+  indices aligns at the starred tuck. The starred tuck is no longer in a rule with `:has()`, so an
+  engine without `:has()` keeps the starred form level.
+- `--act-lower-tuck` set by the page wins over the element's measurement, which now takes its own
+  inline write back out before asking the cascade.
+
+### Fixed
+
+- Roof legs, overline and bar accents hang off their symbols, and a joint rule drops onto the grid.
+- Prefixed scripts are set outside the parentheses, and the PDF's accents are matched.
+- A two-letter `(m)` keeps its superscript baseline; `\ddot` and `\mathring` are recognised.
+- The angle clears an ascender, keeps an index off its new top rule and hangs off the x-height; the
+  roof is trimmed. The demo header and footer fit a 320 px column.
+
+### Documentation
+
+- `refs/render-deltas.md` regenerated from the pipeline: every row measured on its own baseline, the
+  over-0.05 rows recorded with cause and status, and the tables audited cell by cell.
+- The docs' controls table lists every custom property and is tested against the stylesheet, and the
+  no-`:has()` fallback is named where the level claim is made.
+- `tools/pdf-deltas/README.md` documents each probe and why `capture.mjs` captures in Chromium only,
+  with the three-engine measurements behind that choice.
+
+### Release workflow
+
+- The demo is deployed from its own job, so the Pages artifact lookup cannot race the upload.
+
 ## 1.1.1-rc.1 — 2026-12-06
 
 First release candidate. `v1.1.0` stays as it was; this tag adds the test suite,

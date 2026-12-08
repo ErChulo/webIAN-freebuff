@@ -1,5 +1,13 @@
 # actuarial-symbols
 
+[![CI](https://github.com/ErChulo/webIAN-freebuff/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ErChulo/webIAN-freebuff/actions/workflows/ci.yml)
+[![Pages](https://github.com/ErChulo/webIAN-freebuff/actions/workflows/pages.yml/badge.svg?branch=main)](https://erchulo.github.io/webIAN-freebuff/)
+[![Browser probes](https://github.com/ErChulo/webIAN-freebuff/actions/workflows/browser-probes.yml/badge.svg?branch=main)](https://github.com/ErChulo/webIAN-freebuff/actions/workflows/browser-probes.yml)
+[![Life-script subset](https://github.com/ErChulo/webIAN-freebuff/actions/workflows/life-script-subset.yml/badge.svg?branch=main)](https://github.com/ErChulo/webIAN-freebuff/actions/workflows/life-script-subset.yml)
+[![jsDelivr](https://data.jsdelivr.com/v1/package/gh/ErChulo/webIAN-freebuff/badge)](https://www.jsdelivr.com/package/gh/ErChulo/webIAN-freebuff)
+[![runtime dependencies](https://img.shields.io/badge/runtime%20dependencies-0-brightgreen)](package.json)
+[![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 Zero-dependency Web Components that render actuarial notation with the page's own font.
 
 Implements the complete **`actuarialsymbol.dtx`** and **`actuarialangle.sty`** macro set as custom elements. The notation inherits `font-family`, `font-size` and `color`, so the same symbols work in a sans-serif report, a monospaced model output and a dark interface — no MathJax, no KaTeX, no MathML pipeline, no runtime dependencies.
@@ -27,7 +35,7 @@ the same way.
 ### From jsDelivr (available today)
 
 `dist/` is committed, so the CDN serves the bundles from the repository and needs no registry publish. `@main`
-tracks every merged fix; swap it for a tag such as `@v1.1.1-rc.1` to freeze a release:
+tracks every merged fix; swap it for a tag such as `@v1.1.1-rc.2` to freeze a release:
 
 ```html
 <script type="module" src="https://cdn.jsdelivr.net/gh/ErChulo/webIAN-freebuff@main/dist/actuarial-symbols.esm.js"></script>
@@ -112,7 +120,7 @@ The demo imports the library straight from `src/`, so the site always exercises 
 
 Every push and pull request on `main` runs `.github/workflows/ci.yml`: tests, library build, a `dist/` freshness check and the demo build. A push to `main` also deploys the demo through `.github/workflows/pages.yml`.
 
-To release, push a `v*.*.*` tag. `.github/workflows/release.yml` installs with `npm ci`, fails if the tag and `package.json` disagree, runs the tests, builds both bundles and attaches them to a GitHub release. It publishes to npm only when an `NPM_TOKEN` secret is configured; a tag containing a hyphen (`v1.1.1-rc.1`) becomes a GitHub pre-release and goes to the npm `next` tag instead of `latest`.
+To release, push a `v*.*.*` tag. `.github/workflows/release.yml` installs with `npm ci`, fails if the tag and `package.json` disagree, runs the tests, builds both bundles and attaches them to a GitHub release. It publishes to npm only when an `NPM_TOKEN` secret is configured; a tag containing a hyphen (`v1.1.1-rc.2`) becomes a GitHub pre-release and goes to the npm `next` tag instead of `latest`.
 
 ## Credits
 

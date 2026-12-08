@@ -1,6 +1,11 @@
 // Playwright is deliberately not a dependency of this package: point
 // PLAYWRIGHT_MODULE at an installed copy, e.g.
 // PLAYWRIGHT_MODULE=/path/to/node_modules/playwright/index.mjs.
+//
+// Chromium is deliberate, not incidental: this capture is the browser half of
+// refs/render-deltas.md, and that table is one set of numbers measured against
+// one renderer. "Why the capture is Chromium-only" in this directory's README
+// has the three-engine measurements behind the choice.
 import fs from 'node:fs';
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');

@@ -121,6 +121,32 @@ and it carries a −0.01 em bottom offset of its own (Pazo against the manual's 
 manual's crops remain the independent comparison; `audit-table.py` excludes typeset-referenced rows
 from the tables it checks for exactly that reason.
 
+## Why the capture is Chromium-only
+
+`capture.mjs` launches Chromium and nothing else, while every probe below runs in all three engines.
+That is a decision about the table, not a limit of the pipeline: `refs/render-deltas.md` is one set of
+numbers measured once, and `audit-table.py` checks the committed cells against one `metrics.json`, so
+the browser side has to be the same renderer on every run or the table records whichever engine
+happened to be installed.
+
+The decision was measured, not assumed. A copy of `capture.mjs` that takes `PLAYWRIGHT_BROWSER` ran
+in Chromium, Firefox and WebKit over the same 52 constructs at the same 200 px em, and the shots were
+measured the way `analyze.py` measures them (`< 200` grey, banded to the baseline): the ink top,
+bottom and width agree to 0.005 em between Chromium and either engine, 48 of 52 constructs (Firefox)
+and 50 of 52 (WebKit) to 0.005 em on top and width at once, and the widest gaps are in the
+descending-script symbols `\px`, `\qx` and `\Dx`. The case boxes differ by at most 0.4 px in width
+and 0.5 px in height, the screenshots by a pixel in width, and the baseline by 1 px in Firefox and
+0.5 px in WebKit — so a capture in another engine would rewrite cells, not reproduce them. No font is
+substituted: all three resolve the same `system-ui` face, so the differences are layout and
+rasterisation, not a fallback face.
+
+Nothing in the component's gate depends on the choice: `capture.mjs` and the rest of the PDF pipeline
+run by hand, no workflow runs them, and the claims that are gated — the tail's tie, the tuck's
+cascade, the no-`:has()` fallback, the subset's glyphs, KaTeX coexistence — are measured in Chromium,
+Firefox and WebKit by the probes below. If the table ever needs to be published per engine, the copy
+that produced these numbers is the change: `capture.mjs` takes the engine from `PLAYWRIGHT_BROWSER`
+and each engine writes its own `web/` and its own regenerated table.
+
 ## The angle's tail where the manual has no crop
 
 `actuarialangle.sty` draws the angle's right stroke from a `\mathstrut`, so its depth does not
