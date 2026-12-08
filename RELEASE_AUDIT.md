@@ -124,6 +124,12 @@ that moves `dist/` fails the suite until the audit is updated.
 
 ## Runs
 
+- `main` at `3f51ff3` (C4): CI
+  <https://github.com/ErChulo/webIAN-freebuff/actions/runs/48130916346>, Pages
+  <https://github.com/ErChulo/webIAN-freebuff/actions/runs/48130916541>, Browser probes
+  <https://github.com/ErChulo/webIAN-freebuff/actions/runs/48130916834> and Life-script subset
+  <https://github.com/ErChulo/webIAN-freebuff/actions/runs/48130917322> — all four succeeded. The
+  published paper answers with 10 `<math>`, 17 `<mtext>` atoms and no `katex` string.
 - `v1.2.0-rc.4` at `aed10c3`: Build & Publish Release
   <https://github.com/ErChulo/webIAN-freebuff/actions/runs/48013411295> — every job
   succeeded: `verify` (tag named as a candidate of 1.2.0, `npm publish --dry-run`
@@ -200,7 +206,7 @@ that moves `dist/` fails the suite until the audit is updated.
 
 All blocking gates pass: G01, G02, G04–G18, G20–G23, with G03 passing on the
 pre-fix tree and carrying the authorship-order caveat above. Source, `dist/` and
-the tarball agree (G13, G12), the review round's C1, C2 and C3 are fixed with
+the tarball agree (G13, G12), the review round's C1, C2, C3 and C4 are fixed with
 measurements recorded, and no blocker remains. The one place this round
 disagrees with the review's wording — "do not change the position of any glyph"
 — is measured and argued in the C1 note above.
