@@ -128,19 +128,22 @@
         min-width: 0;
         overflow-x: auto;
       }
-      /* Native MathML carries the mathematics; the notation keeps its own grid.
-         `font-family: inherit` is what keeps <mtext> on the page's serif face
-         instead of MathML's default `math` family. */
-      /* The layout constants — fraction gap, script sizes, operator spacing —
-         come from the math face, so the mathematics keeps MathML's own metrics.
-         The notation is the exception: an <mtext> atom takes the page's face, so
-         the symbol is drawn in the reader's font and not in a math face. */
+      /* MathML carries the mathematics, so its layout constants — fraction gap,
+         script sizes, operator spacing — come from the math face. The notation
+         is the exception: an <mtext> atom takes the page's face, so the symbol
+         is drawn in the reader's font and not in a math face. A stretchy
+         operator stays on the math face too: a text face has no size variants,
+         and Chromium then leaves a brace at its single-glyph size — measured
+         16 px in a 104 px box, against 104 px on the math face. */
       math {
         font-family: math;
         font-style: normal;
       }
       mtext {
-        font-family: Charter, 'Bitstream Charter', 'Sitka Text', Cambria, 'Iowan Old Style', Georgia, serif;
+        font-family: var(--serif);
+      }
+      mo[stretchy] {
+        font-family: math;
       }
       /* MathML keeps a fixed gap between a fraction rule and each token, and the
          component carries its subscript inside its own box; the padding keeps

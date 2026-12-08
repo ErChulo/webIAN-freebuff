@@ -137,7 +137,9 @@
         background: var(--wash);
         font-size: 1.5rem;
       }
-      /* MathML is the container; its mtext atoms keep the page's face. */
+      /* This page is not one of the MathML composition samples: its mathematics
+         is general mathematics beside KaTeX, so it keeps its own metrics and
+         only the atoms take the page's face. */
       math {
         font-family: inherit;
         font-style: normal;

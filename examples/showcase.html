@@ -60,14 +60,23 @@
     /* Inline notation sits on the prose baseline; nothing special is needed. */
     act-math { font-size: 1.06em; }
 
-    /* MathML carries the mathematics; `font-family: inherit` keeps <mtext> on the
-       page's serif face instead of MathML's default `math` family. A stretchy
-       operator has to stay on the math face: Georgia has no size variants, and
-       Chromium 159 then refuses to stretch it (measured 16 px against a 104 px
-       table; on the math face the same brace measures 103 px against 102 px). */
-    math { font-family: inherit; font-style: normal; }
-    mtext { font-family: inherit; }
-    mo[stretchy] { font-family: math; }
+    /* MathML carries the mathematics, so its layout constants — fraction gap,
+       script sizes, operator spacing — come from the math face. The notation is
+       the exception: an <mtext> atom takes the page's face, so the symbol is
+       drawn in the reader's font and not in a math face. A stretchy operator
+       stays on the math face too: a text face has no size variants, and
+       Chromium then leaves a brace at its single-glyph size — measured 16 px in
+       a 104 px box, against 104 px on the math face. */
+    math {
+      font-family: math;
+      font-style: normal;
+    }
+    mtext {
+      font-family: var(--serif);
+    }
+    mo[stretchy] {
+      font-family: math;
+    }
     math[display='block'] { margin: 0.35rem 0; font-size: 1.05em; }
 
     .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0.9rem; margin: 1.4rem 0 0.6rem; }

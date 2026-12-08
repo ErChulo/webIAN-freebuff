@@ -125,8 +125,13 @@ being redrawn:
 
 Two rules keep the drawn symbol intact:
 
-- `<mtext>` must keep the page's face (`mtext { font-family: … }`). Left alone, MathML sets token content in
-  its `math` family and the notation stops matching the text around it.
+- `<mtext>` must keep the page's face (`mtext { font-family: var(--serif) }`) while `math` stays on the math face
+  (`math { font-family: math }`), so fraction gaps, script sizes and operator spacing keep MathML's own constants.
+  A stretchy operator stays on the math face too (`mo[stretchy] { font-family: math }`): a text face has no size
+  variants, and Chromium then leaves a brace at its single-glyph size — measured 16 px in a 104 px box, against
+  104 px on the math face. Left alone, MathML sets token content in its `math` family and the notation stops
+  matching the text around it. `examples/actuarial-paper.html` and `examples/showcase.html` set this one block, and
+  `test/examples-math.test.js` fails if the two ever differ.
 - An `<act-math>` inside `<mtext>` is the atom; it must not be the base of `<msub>`/`<msup>`. Firefox does not
   apply math-depth scaling to HTML children — measured 18 px against 12.78 px in Chromium and WebKit 27.2 —
   so a script written that way grows instead of shrinking. Write the prescript with the macro
