@@ -12,10 +12,10 @@ is not a pass.
 | `package.json`, `package-lock.json`, `src/version.js`, CHANGELOG | all `1.2.0` (`test/version.test.js`) |
 | Version commit (`main` when 1.2.0 was set) | `70d3b5128280fb1a4a8f4c93bfb46ec05f206b69` |
 | Its tree | `1fac525fb68827f1668dcbacd9ea0bb2318ef66c` |
-| Commits after it | `ecac761` (the `node-lines` job; the leftover `barClass` re-export removed), `2a3ef0f` (audit corrections), then the visual-gate correction, the `audit-numbers` test, the candidate notes, the `v1.2.0-rc.3` tag, and this round (C1, C2, N1–N4) at `4f8704f`, with `aed10c3` fixing the Node-lines check that still expected five parser exports. Every size below is measured on that `dist/`, whose digest `test/audit-numbers.test.js` pins |
+| Commits after it | `ecac761` (the `node-lines` job; the leftover `barClass` re-export removed), `2a3ef0f` (audit corrections), then the visual-gate correction, the `audit-numbers` test, the candidate notes, the `v1.2.0-rc.3` tag, and this round (C1, C2, N1–N4) at `4f8704f`, with `aed10c3` fixing the Node-lines check that still expected five parser exports, then the install docs for the published package at `6ab5f3c` and the consumer re-measure at `b4cd6e4`. Every size below is measured on that `dist/`, whose digest `test/audit-numbers.test.js` pins |
 | Last tag | `v1.2.0-rc.4`, annotated (`git cat-file -t` → `tag`): the tag object is `15d334df96e6ced730a7fd086654da1c9484fee7` (`git rev-parse v1.2.0-rc.4`) and the commit it points at is `aed10c3f65c252ffe22b7b809067c623860d8816` (`git rev-parse 'v1.2.0-rc.4^{commit}'`), not the same SHA. Pre-release with 8 assets; `v1.2.0-rc.3` stays on `6f763b7` and `v1.2.0-rc.2` on `d7d3802`, neither moved |
 | npm | `npm view actuarial-symbols version` → `E404`, the name is still free |
-| Node / npm used locally | `v22.23.4` / `9.2.0` (npm 9 only runs build/test; the release job installs its own) |
+| Node / npm used locally | `v22.23.4` / `10.9.9` (the release job installs its own npm) |
 
 This file is committed as the release commit. Its SHA and tree are read from it
 (`git rev-parse v1.2.0^{commit}` / `^{tree}`) once the tag exists, which is why
@@ -128,6 +128,13 @@ that moves `dist/` fails the suite until the audit is updated.
 
 ## Runs
 
+- `main` at `b4cd6e4` (the release docs and the consumer re-measure): CI
+  <https://github.com/ErChulo/webIAN-freebuff/actions/runs/48197728567>, Pages
+  <https://github.com/ErChulo/webIAN-freebuff/actions/runs/48197728551>, Browser probes
+  <https://github.com/ErChulo/webIAN-freebuff/actions/runs/48197728449> and Life-script subset
+  <https://github.com/ErChulo/webIAN-freebuff/actions/runs/48197728542> — all four succeeded.
+  `6ab5f3c` (the install docs) had the same four green: CI 48196756839, Pages 48196756969,
+  Browser probes 48196756846, Life script 48196756989.
 - `main` at `aea77bc` (the thumbnails pipeline): CI
   <https://github.com/ErChulo/webIAN-freebuff/actions/runs/48153342065>, Pages
   <https://github.com/ErChulo/webIAN-freebuff/actions/runs/48153341892>, Browser probes
