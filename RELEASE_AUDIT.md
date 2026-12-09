@@ -4,8 +4,8 @@ Every line below is a command that ran on this machine or a workflow run cited b
 URL. Where a check was not run, it says `NOT EXECUTED` and why. A skipped check
 is not a pass.
 
-Status: **FINAL** — `1.2.0` is published, the token is revoked, and the release
-is closed. No step remains.
+Status: **FINAL** — `1.2.0` is published, the user revoked the publish token, and
+the release is closed.
 
 ## Identity
 
@@ -15,15 +15,16 @@ is closed. No step remains.
 | `package.json`, `package-lock.json`, `src/version.js`, CHANGELOG | all `1.2.0` (`test/version.test.js`) |
 | Version commit (`main` when 1.2.0 was set) | `70d3b5128280fb1a4a8f4c93bfb46ec05f206b69` |
 | Its tree | `1fac525fb68827f1668dcbacd9ea0bb2318ef66c` |
-| Commits after it | `ecac761` (the `node-lines` job; the leftover `barClass` re-export removed), `2a3ef0f` (audit corrections), then the visual-gate correction, the `audit-numbers` test, the candidate notes, the `v1.2.0-rc.3` tag, and this round (C1, C2, N1–N4) at `4f8704f`, with `aed10c3` fixing the Node-lines check that still expected five parser exports, then the install docs for the published package at `6ab5f3c` and the consumer re-measure at `b4cd6e4`, and the publish dry-run skip at `a0fd929`. Every size below is measured on that `dist/`, whose digest `test/audit-numbers.test.js` pins |
+| Commits after it | `ecac761` (the `node-lines` job; the leftover `barClass` re-export removed), `2a3ef0f` (audit corrections), then the visual-gate correction, the `audit-numbers` test, the candidate notes, the `v1.2.0-rc.3` tag, and this round (C1, C2, N1–N4) at `4f8704f`, with `aed10c3` fixing the Node-lines check that still expected five parser exports, then the install docs for the published package at `6ab5f3c` and the consumer re-measure at `b4cd6e4`, the publish dry-run skip at `a0fd929`, and the close-out at `cc25d5e` (this file only). Every size below is measured on that `dist/`, whose digest `test/audit-numbers.test.js` pins |
 | Last tag | `v1.2.0`, annotated (`git cat-file -t` → `tag`): the tag object is `2bf979618cfbe49176195df6f68693f9b584f072` (`git rev-parse v1.2.0`) and the commit it points at is `a0fd92908b2e72589d8281a92b4a821cd0584c4d` (`git rev-parse 'v1.2.0^{commit}'`), tree `b0c8c91c0e3240a964c4643f99b299235b0adc7a`. Normal release with 8 assets. The tag was moved once: its first object `6d79b26` pointed at `0cd5a75` and its run failed in `verify` because `npm publish --dry-run` refuses an existing version; `a0fd929` changes only `.github/workflows/release.yml` (not in the tarball), so the published bytes are the same. `v1.2.0-rc.4` stays on `15d334d`/`aed10c3`, the earlier candidates unmoved |
 | npm | `npm view actuarial-symbols version` → `1.2.0`, `dist-tags.latest` → `1.2.0` (`npm view actuarial-symbols@1.2.0` was `E404` before the publish). The registry keeps a `0.0.0-stage` placeholder from the staged first publish; it is not `latest`. The published tarball is 83 650 bytes, `sha256 8c45ab118d7ec5a153c4a5cc742ac40fb5d8a6b7bfb007eaa928df217ab4b03b` — the same bytes measured below |
 | Node / npm used locally | `v22.23.4` / `10.9.9` (the release job installs its own npm) |
 
-This file is committed as the release commit. Its SHA and tree are read from it
-(`git rev-parse v1.2.0^{commit}` / `^{tree}`) once the tag exists, which is why
-they are not hard-coded here: a file cannot contain the SHA of the commit that
-adds it.
+This file was the release commit's text. The tag `v1.2.0` points at `a0fd929`,
+which added it; the close-out commit `cc25d5e` changes only this file, so the
+tagged tree, `dist/` and the published tarball are the same. A file cannot
+contain the SHA of the commit that adds it, so the `dist/` digest below is what
+pins the measured bytes.
 
 ## Defects and hardening
 
@@ -239,11 +240,11 @@ measurements recorded, and no blocker remains. The one place this round
 disagrees with the review's wording — "do not change the position of any glyph"
 — is measured and argued in the C1 note above.
 
-**FINAL — `actuarial-symbols@1.2.0` is on npm as `latest`, tagged `v1.2.0`, and the GitHub release has 8 assets (a normal release, not a draft or a pre-release). The publish token was revoked on npmjs.com, and the local copy was removed with `npm logout`. The release is closed; no step remains.**
+**FINAL — `actuarial-symbols@1.2.0` is on npm as `latest`, tagged `v1.2.0`, and the GitHub release has 8 assets (a normal release, not a draft or a pre-release). The user revoked the publish token on npmjs.com, and the local copy is gone (`npm logout`; `~/.npmrc` no longer exists). No step remains.**
 
 The next release starts with the Trusted Publisher setup in the steps below.
 
-## Release steps (done, closed)
+## Release steps (done)
 
 1. The npm account verified its email and enabled 2FA.
 2. The first granular token had **Read and write (stage only)**, so
@@ -260,6 +261,7 @@ The next release starts with the Trusted Publisher setup in the steps below.
    by default). Push that version's tag within 2 days so the configuration is
    validated, then set publishing access to "Require two-factor authentication and
    disallow tokens".
-6. The publish token was revoked on npmjs.com (Access Tokens), and the local copy was
-   removed from `~/.npmrc` with `npm logout` (`npm whoami` now fails with
-   `ENEEDAUTH`). The account has no token left to revoke.
+6. The user revoked the publish token on npmjs.com (Access Tokens). The local copy
+   is gone: `npm logout` removed it, `~/.npmrc` no longer exists, and `npm whoami`
+   fails with `ENEEDAUTH`. This revocation is the user's report; npmjs.com blocks
+   automated requests, so no command read the token list.
