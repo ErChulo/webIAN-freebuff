@@ -18,6 +18,7 @@
 // MOBILE_URL reuses a server that is already running.
 import process from 'node:process';
 import { loadPlaywright } from './load-playwright.mjs';
+import { awaitDrawn } from './ready.mjs';
 
 const playwright = await loadPlaywright({ harness: false });
 const engineName = process.env.PLAYWRIGHT_BROWSER || 'chromium';
@@ -36,16 +37,6 @@ const PAGES = [
 // 240 px is below anything current and inline maths cannot wrap there.
 const WIDTHS = [280, 320, 360];
 const SLACK = 1; // a whole-pixel rounding difference, not a layout
-
-// The coexistence page draws from a CDN, and raw TeX wraps instead of
-// overflowing: a page whose engines did not answer would pass this probe
-// without measuring the equations at all.
-const ENGINES = {
-  'katex-mathjax.html': [
-    { selector: '.katex-display', atLeast: 3, name: 'KaTeX' },
-    { selector: 'mjx-container', atLeast: 2, name: 'MathJax' },
-  ],
-};
 
 const browser = await engine.launch();
 const failures = [];
@@ -101,34 +92,9 @@ for (const file of PAGES) {
     }
     await page.evaluate(() => document.fonts.ready);
 
-    const problems = [];
-    for (const check of ENGINES[file] ?? []) {
-      const ok = await page
-        .waitForFunction(
-          ({ selector, atLeast }) => document.querySelectorAll(selector).length >= atLeast,
-          check,
-          { timeout: 20000 }
-        )
-        .then(() => true)
-        .catch(() => false);
-      if (!ok) {
-        const count = await page.evaluate(
-          ({ selector }) => document.querySelectorAll(selector).length,
-          check
-        );
-        problems.push(`${check.name} rendered ${count} of ${check.atLeast} equations`);
-      }
-    }
-
     // Nothing drawn means nothing measured: with the bundle missing or a
     // component not upgraded, the width belongs to the raw macros.
-    const drawn = await page.evaluate(
-      () =>
-        [...document.querySelectorAll('act-math')].filter(
-          (el) => el.shadowRoot && el.shadowRoot.childNodes.length > 0
-        ).length
-    );
-    if (drawn === 0) problems.push('the notation did not render (0 components)');
+    const problems = await awaitDrawn(page, file);
 
     // The diagrams size themselves after the page loads (Mermaid draws an SVG
     // and then fits it to the column), so measure once two samples 250 ms apart

@@ -15,6 +15,7 @@
 // MOBILE_URL reuses a server that is already running.
 import process from 'node:process';
 import { loadPlaywright } from './load-playwright.mjs';
+import { awaitDrawn } from './ready.mjs';
 
 const playwright = await loadPlaywright({ harness: false });
 const engineName = process.env.PLAYWRIGHT_BROWSER || 'chromium';
@@ -35,15 +36,6 @@ const WIDTHS = [240, 320];
 const TAB_LIMIT = 150;
 const ARROW_LIMIT = 160;
 
-// The coexistence page draws from a CDN; a page whose engines did not answer
-// has no scroll box to reach, and would pass this probe without measuring it.
-const ENGINES = {
-  'katex-mathjax.html': [
-    { selector: '.katex-display', atLeast: 3, name: 'KaTeX' },
-    { selector: 'mjx-container', atLeast: 2, name: 'MathJax' },
-  ],
-};
-
 const browser = await engine.launch();
 const failures = [];
 const errors = [];
@@ -61,10 +53,9 @@ const mark = () => {
     const role = el.getAttribute('role') || '';
     boxes.push({
       index,
-      block: `${el.tagName.toLowerCase()}${el.className ? '.' + String(el.className).split(' ')[0] : ''}`,
+      block: `${el.tagName.toLowerCase()}${el.className ? '.' + String(el.className).split(' ')[0] : ''}#${index}`,
       tabbable: el.tabIndex >= 0,
       named: name.length > 0 && (role === 'group' || role === 'region'),
-      name,
     });
   }
   return boxes;
@@ -112,34 +103,9 @@ for (const file of PAGES) {
     }
     await page.evaluate(() => document.fonts.ready);
 
-    const problems = [];
-    for (const check of ENGINES[file] ?? []) {
-      const ok = await page
-        .waitForFunction(
-          ({ selector, atLeast }) => document.querySelectorAll(selector).length >= atLeast,
-          check,
-          { timeout: 20000 }
-        )
-        .then(() => true)
-        .catch(() => false);
-      if (!ok) {
-        const count = await page.evaluate(
-          ({ selector }) => document.querySelectorAll(selector).length,
-          check
-        );
-        problems.push(`${check.name} rendered ${count} of ${check.atLeast} equations`);
-      }
-    }
-
     // Nothing drawn means nothing measured: with the bundle missing the raw
     // macros can still scroll and tab, so the probe would bless a broken page.
-    const drawn = await page.evaluate(
-      () =>
-        [...document.querySelectorAll('act-math')].filter(
-          (el) => el.shadowRoot && el.shadowRoot.childNodes.length > 0
-        ).length
-    );
-    if (drawn === 0) problems.push('the notation did not render (0 components)');
+    const problems = await awaitDrawn(page, file);
 
     // The helper marks after the engines and the diagrams have drawn; wait for
     // the number of boxes to hold still instead of one fixed delay.
