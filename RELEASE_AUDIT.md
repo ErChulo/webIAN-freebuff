@@ -12,9 +12,9 @@ is not a pass.
 | `package.json`, `package-lock.json`, `src/version.js`, CHANGELOG | all `1.2.0` (`test/version.test.js`) |
 | Version commit (`main` when 1.2.0 was set) | `70d3b5128280fb1a4a8f4c93bfb46ec05f206b69` |
 | Its tree | `1fac525fb68827f1668dcbacd9ea0bb2318ef66c` |
-| Commits after it | `ecac761` (the `node-lines` job; the leftover `barClass` re-export removed), `2a3ef0f` (audit corrections), then the visual-gate correction, the `audit-numbers` test, the candidate notes, the `v1.2.0-rc.3` tag, and this round (C1, C2, N1–N4) at `4f8704f`, with `aed10c3` fixing the Node-lines check that still expected five parser exports, then the install docs for the published package at `6ab5f3c` and the consumer re-measure at `b4cd6e4`. Every size below is measured on that `dist/`, whose digest `test/audit-numbers.test.js` pins |
-| Last tag | `v1.2.0-rc.4`, annotated (`git cat-file -t` → `tag`): the tag object is `15d334df96e6ced730a7fd086654da1c9484fee7` (`git rev-parse v1.2.0-rc.4`) and the commit it points at is `aed10c3f65c252ffe22b7b809067c623860d8816` (`git rev-parse 'v1.2.0-rc.4^{commit}'`), not the same SHA. Pre-release with 8 assets; `v1.2.0-rc.3` stays on `6f763b7` and `v1.2.0-rc.2` on `d7d3802`, neither moved |
-| npm | `npm view actuarial-symbols version` → `E404`, the name is still free |
+| Commits after it | `ecac761` (the `node-lines` job; the leftover `barClass` re-export removed), `2a3ef0f` (audit corrections), then the visual-gate correction, the `audit-numbers` test, the candidate notes, the `v1.2.0-rc.3` tag, and this round (C1, C2, N1–N4) at `4f8704f`, with `aed10c3` fixing the Node-lines check that still expected five parser exports, then the install docs for the published package at `6ab5f3c` and the consumer re-measure at `b4cd6e4`, and the publish dry-run skip at `a0fd929`. Every size below is measured on that `dist/`, whose digest `test/audit-numbers.test.js` pins |
+| Last tag | `v1.2.0`, annotated (`git cat-file -t` → `tag`): the tag object is `2bf979618cfbe49176195df6f68693f9b584f072` (`git rev-parse v1.2.0`) and the commit it points at is `a0fd92908b2e72589d8281a92b4a821cd0584c4d` (`git rev-parse 'v1.2.0^{commit}'`), tree `b0c8c91c0e3240a964c4643f99b299235b0adc7a`. Normal release with 8 assets. The tag was moved once: its first object `6d79b26` pointed at `0cd5a75` and its run failed in `verify` because `npm publish --dry-run` refuses an existing version; `a0fd929` changes only `.github/workflows/release.yml` (not in the tarball), so the published bytes are the same. `v1.2.0-rc.4` stays on `15d334d`/`aed10c3`, the earlier candidates unmoved |
+| npm | `npm view actuarial-symbols version` → `1.2.0`, `dist-tags.latest` → `1.2.0` (`npm view actuarial-symbols@1.2.0` was `E404` before the publish). The registry keeps a `0.0.0-stage` placeholder from the staged first publish; it is not `latest`. The published tarball is 83 650 bytes, `sha256 8c45ab118d7ec5a153c4a5cc742ac40fb5d8a6b7bfb007eaa928df217ab4b03b` — the same bytes measured below |
 | Node / npm used locally | `v22.23.4` / `10.9.9` (the release job installs its own npm) |
 
 This file is committed as the release commit. Its SHA and tree are read from it
@@ -103,7 +103,7 @@ taken.
 | G14 | `npm run build:demo` | 0 | 105.71 kB JS / 42.54 kB CSS |
 | G15 | coexistence probes (KaTeX, MathJax) in the probes workflow | 0 | three engines, GitHub runners |
 | G16 | `test/version.test.js` | 0 | manifest, lock, `src/version.js`, CHANGELOG agree; the tag check is the release workflow's |
-| G17 | `npm publish --dry-run` | 0 | `actuarial-symbols@1.2.0`, 13 files, 83.7 kB packed / 239.7 kB unpacked (`total files: 13`, `+ actuarial-symbols@1.2.0`, and only the login warning that a dry run always gives). The release `verify` job runs this on every tag |
+| G17 | `npm publish --dry-run` | 0 | `actuarial-symbols@1.2.0`, 13 files, 83.7 kB packed / 239.7 kB unpacked (`total files: 13`, `+ actuarial-symbols@1.2.0`, and only the login warning that a dry run always gives). The release `verify` job runs this on every tag; since `a0fd929` it skips with a notice when the version is already on the registry, because npm refuses a second publish of it, exactly as the release job skips the publish |
 | G18 | `/tmp/g11-g18.mjs` + lifecycle probe (not blocking) | 0 | render 100 symbols 1.8 ms, 1000 symbols 26.1 ms; heap 9 766 KiB after 1000 cycles (Chromium only) |
 | G20 | `npm test` → `test/audit-numbers.test.js` | 0 | re-measures the four bundles (raw and `gzip -9 -c`), `npm pack`'s file count, packed and unpacked bytes and the rounded kB the publish step prints, failing on any difference; it also recomputes the digest of the four bundles and compares it with the one the size paragraph quotes. The digest replaced the commit SHA the paragraph used to name, because a file cannot contain the hash of the commit that adds it; the digest pins the exact bytes and survives a rebase |
 | G19 | `node tools/node-lines.mjs` in CI, matrix 18/20/22/24 | 0 ×4 | Node 18.20.8: `import` and the parser subpath work, `require()` and `require()` of the subpath throw `ERR_REQUIRE_ESM`. Node 20.20.2, 22.23.5, 24.22.3: `import`, the subpath and `require()` all return the names, and `require()` never answers `{}` |
@@ -113,6 +113,7 @@ taken.
 | G24 | `test/docs.test.js` (repository-layout gate) | 0 | every `.github/workflows/*.yml` is named in the README layout tree and no name there lacks a file: 5 listed, 5 present. Red-checked by copying `ci.yml` to `zz-temp.yml` and running `node --test test/docs.test.js`, which failed with `the repository has …, zz-temp.yml` (5 pass / 1 fail); the copy was removed and the suite is back to 142 pass |
 | G26 | `npm run thumbs:check` + `test/gallery-thumbs.test.js` | 0, then 1, then 0 | 5 of 5 thumbnails match a fresh Chromium render (0.50-1.81 mean of 255, at most 0.13% of pixels over 24; a one-pixel shift measures 8.28 and fails, the one-glyph edit that moved 0.51% failed, a blank 2.2 kB render 13.64 and fails, a 1280×800 file is rejected by its frame size, and a page that does not answer 200 or whose components did not render is never captured). The browser-free test pins every shot in `demo/lib/samples.js` — the module the view, the script and the test import — to a 640×400 JPEG of at least 6 000 bytes; a blank thumbnail and an orphan `.jpg` each failed it under test. Red checks: removing `dist/actuarial-symbols.esm.js` made all five captures fail and touched no file; restoring it returned 5 of 5 |
 | G25 | `node --test test/examples-math.test.js` | 0, then 1, then 0 | 4 pass on the tree. Red check: the paper's equation (5) was re-inserted as `\( \ddot{a}_{x:\overline{n}|} \)`, the suite failed with `examples/actuarial-paper.html: \ddot{a} … is set by a maths engine, not by the component`, and the file was restored to 4 pass. The guard also requires every component inside MathML to be an atom in `<mtext>` and every sample to keep its components, so it cannot pass by deleting the notation. It also scans the demo sources for the same three rules, and compares the two composition samples' MathML font rules declaration by declaration, so the paper and the showcase cannot drift (red check: `mtext { font-family: inherit }` in the showcase failed with both rule sets printed, then passed again on restore) |
+| G27 | published package: `npm pack actuarial-symbols@1.2.0` → `/tmp/pack-published/actuarial-symbols-1.2.0.tgz`, 83 650 bytes, `sha256 8c45ab118d7ec5a153c4a5cc742ac40fb5d8a6b7bfb007eaa928df217ab4b03b`, installed into a fresh `/tmp/consumers/app-published` | 0 | (a) ESM `import` → 12 names, `VERSION` `1.2.0`, `renderTex` a function; (b) `require` → the same 12 names; (c) the parser with no `document` → four functions, the macro emits `.grid` with no `.err`; (d) the IIFE in a Chromium `file://` page → 12 keys, both elements `.grid`, 0 `.err`, 28.77 px, no page or console errors; (e) `tsc --strict` with `skipLibCheck: false` → exit 0 and the control fails `TS2339`; (f) `https://cdn.jsdelivr.net/npm/actuarial-symbols@1.2.0/dist/actuarial-symbols.min.js` → 200. The registry's `dist.integrity` (`sha512-Q9WjcUI8…`) equals the local tarball's sha512, so the published bytes are the tested bytes |
 
 Bundle sizes (raw / `gzip -9 -c`, GNU gzip 1.12), `dist/` digest `e02779196d7d`:
 ESM 50 408 / 18 447; IIFE 50 901 / 18 646; define 50 403 / 18 434; parser
@@ -128,6 +129,14 @@ that moves `dist/` fails the suite until the audit is updated.
 
 ## Runs
 
+- `v1.2.0` at `a0fd929`: Build & Publish Release
+  <https://github.com/ErChulo/webIAN-freebuff/actions/runs/48202161921> — every job
+  succeeded: `verify` (tag matches, tests, build, dist clean, dry run skipped with
+  "already on npm"), `ci / build` and the four Node lines, `browsers / tie`, and
+  `release` (8-asset normal release; the publish step logged "already on npm; skipping
+  the publish"). `main` at `a0fd929` is green too: CI 48202154029, Pages 48202154079,
+  Browser probes 48202154053, Life script 48202154033. The first tag run, 48201324547,
+  failed in `verify` on the dry run and made no release; the tag was moved to the fix.
 - `main` at `b4cd6e4` (the release docs and the consumer re-measure): CI
   <https://github.com/ErChulo/webIAN-freebuff/actions/runs/48197728567>, Pages
   <https://github.com/ErChulo/webIAN-freebuff/actions/runs/48197728551>, Browser probes
@@ -216,8 +225,7 @@ that moves `dist/` fails the suite until the audit is updated.
   20.20.2, 22.23.5 and 24.22.3, so both branches of the README's claim are
   measured: the namespace from 20.19 on, `ERR_REQUIRE_ESM` below it. Locally
   only 22.23.4 and 24.18.0 were installed.
-- **npm publishing itself:** not run, by instruction. The Trusted Publishing
-  exchange cannot be exercised until the package exists.
+- **npm publishing itself:** published `1.2.0` from the 83 650-byte tarball; the registry's integrity matches the local tarball (G27). The first publish went through staged publishing because the token had "Read and write (stage only)", and was approved with 2FA; the registry keeps the `0.0.0-stage` placeholder. Trusted Publishing is not configured yet; the release steps below record the next-release procedure.
 
 ## Decision
 
@@ -228,31 +236,24 @@ measurements recorded, and no blocker remains. The one place this round
 disagrees with the review's wording — "do not change the position of any glyph"
 — is measured and argued in the C1 note above.
 
-**HABEMUS CANDIDATUM — READY FOR NPM PUBLICATION (author steps pending).**
+**PUBLISHED — `actuarial-symbols@1.2.0` is on npm as `latest`, tagged `v1.2.0`, and the GitHub release has 8 assets.**
 
-## Author steps (not done here)
+## Release steps (done)
 
-1. On npmjs.com, verify the email and turn on 2FA. Then either run `npm login`
-   or create a granular access token with **Read and write (publish and stage)**
-   and **Bypass two-factor authentication**, and put it in `~/.npmrc`.
-2. From the clean `1.2.0` tree, run:
-
-   ```
-   npm ci && npm test && npm run build && git diff --exit-code dist && npm publish --access public
-   ```
-
-   This first publish must be done by hand, because Trusted Publishing needs the
-   package to exist.
-3. Remove the credential: revoke the token, or run `npm logout`.
-4. Push the tag: `git tag -a v1.2.0 -m "actuarial-symbols 1.2.0" && git push origin v1.2.0`.
-   The workflow creates the GitHub release. It skips npm because 1.2.0 already exists.
-5. Do not configure Trusted Publisher for this release: npm expires a new
-   configuration after 2 days unless a publish uses it, and this tag skips npm.
-   At the next release, open the package's Settings → Trusted Publisher →
-   GitHub Actions, enter owner `ErChulo`, repository `webIAN-freebuff`, workflow
-   `release.yml`, and tick **npm publish** under Allowed actions (a configuration
-   created after 2026-09-03 allows only `npm stage publish` by default). Push that
-   version's tag within 2 days so the configuration is validated, then set
-   publishing access to "Require two-factor authentication and disallow tokens".
-6. Check the result: `npm view actuarial-symbols dist-tags` must show
-   `latest: 1.2.0`.
+1. The npm account verified its email and enabled 2FA.
+2. The first granular token had **Read and write (stage only)**, so
+   `npm publish --access public` staged `1.2.0` and npm created the `0.0.0-stage`
+   placeholder. The staged version was approved with 2FA on npmjs.com; the registry
+   then served `1.2.0` as `latest`.
+3. The published tarball was downloaded and checked (G27), and the jsDelivr npm URL
+   answered 200.
+4. The tag `v1.2.0` was pushed; its run created the GitHub release and skipped npm.
+5. Not done, for the next release: Trusted Publisher. Open the package's Settings →
+   Trusted Publisher → GitHub Actions, enter owner `ErChulo`, repository
+   `webIAN-freebuff`, workflow `release.yml`, and tick **npm publish** under Allowed
+   actions (a configuration created after 2026-09-03 allows only `npm stage publish`
+   by default). Push that version's tag within 2 days so the configuration is
+   validated, then set publishing access to "Require two-factor authentication and
+   disallow tokens".
+6. The publish token is still in `~/.npmrc`: revoke it in Access Tokens and run
+   `npm config delete //registry.npmjs.org/:_authToken` (or `npm logout`).
