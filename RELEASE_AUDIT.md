@@ -88,7 +88,7 @@ taken.
 | Gate | Command | Exit | Result |
 | :-- | :-- | :-- | :-- |
 | G01 | `npm ci` | 0 | clean install, 0 vulnerabilities |
-| G02 | `npm test` | 0 | 142 pass, 0 fail, 0 skipped |
+| G02 | `npm test` | 0 | 150 pass, 0 fail, 0 skipped |
 | G03 | new tests run against the pre-fix tree (`git worktree add /tmp/oldtree 73f9ef3^`) | 1 | 0 pass / 7 fail on `b941355`: the new files cannot import modules that did not exist, and the manifest tests fail. Caveat: the tests were authored alongside each fix, not captured red before it; the pre-fix run is the reconstruc­tion |
 | G04 | `node /tmp/g04-inventory.mjs` on `dist/parser.esm.js` | 0 | 39 of 39 implemented macros, no error mark |
 | G05 | `test/elements.test.js` (structure) + `tools/pdf-deltas/engine-parity.mjs` (boxes) | 0 | 8 pairs, 0 failures in Chromium 159.0.8154.6, Firefox 159 and WebKit 27.2. The eighth is the `premium` pair: markup equal, boxes equal in height (44.16 / 43.52 / 44.50) and the width difference of 1.91 px reported rather than asserted |
@@ -110,7 +110,7 @@ taken.
 | G21 | `tools/pdf-deltas/prefix-height.mjs`, before and after the C1 rule, three engines | 0 | acceptance 1–3, numbers in the C1 row above: heights equal at 16 and 40 px, paragraph Δ equal, cells equal to the flat form in the text frame. The probe reports the box, the paragraph and every cell, so a future regression in any of the three fails the workflow |
 | G22 | `test/properties.test.js` (G22a) and `npm run test:types` (G22b) | 0 | every typed member of all 16 tags changes the rendering; a member without a probe value fails; the strict consumer compiles with its three `@ts-expect-error` lines |
 | G23 | `v1.2.0-rc.3` release run | 0 | every job green (run 48005176901): `verify`, `ci / build`, `ci / Node 18`, `20`, `22`, `24`, `browsers / tie`, `release`. `v1.2.0-rc.4` repeats it on the current workflow; its URL is under Runs |
-| G24 | `test/docs.test.js` (repository-layout gate) | 0 | every `.github/workflows/*.yml` is named in the README layout tree and no name there lacks a file: 5 listed, 5 present. Red-checked by copying `ci.yml` to `zz-temp.yml` and running `node --test test/docs.test.js`, which failed with `the repository has …, zz-temp.yml` (5 pass / 1 fail); the copy was removed and the suite is back to 142 pass |
+| G24 | `test/docs.test.js` (repository-layout gate) | 0 | every `.github/workflows/*.yml` is named in the README layout tree and no name there lacks a file: 5 listed, 5 present. Red-checked by copying `ci.yml` to `zz-temp.yml` and running `node --test test/docs.test.js`, which failed with `the repository has …, zz-temp.yml` (5 pass / 1 fail); the copy was removed and the suite was back to green |
 | G26 | `npm run thumbs:check` + `test/gallery-thumbs.test.js` | 0, then 1, then 0 | 5 of 5 thumbnails match a fresh Chromium render (0.50-1.81 mean of 255, at most 0.13% of pixels over 24; a one-pixel shift measures 8.28 and fails, the one-glyph edit that moved 0.51% failed, a blank 2.2 kB render 13.64 and fails, a 1280×800 file is rejected by its frame size, and a page that does not answer 200 or whose components did not render is never captured). The browser-free test pins every shot in `demo/lib/samples.js` — the module the view, the script and the test import — to a 640×400 JPEG of at least 6 000 bytes; a blank thumbnail and an orphan `.jpg` each failed it under test. Red checks: removing `dist/actuarial-symbols.esm.js` made all five captures fail and touched no file; restoring it returned 5 of 5 |
 | G25 | `node --test test/examples-math.test.js` | 0, then 1, then 0 | 4 pass on the tree. Red check: the paper's equation (5) was re-inserted as `\( \ddot{a}_{x:\overline{n}|} \)`, the suite failed with `examples/actuarial-paper.html: \ddot{a} … is set by a maths engine, not by the component`, and the file was restored to 4 pass. The guard also requires every component inside MathML to be an atom in `<mtext>` and every sample to keep its components, so it cannot pass by deleting the notation. It also scans the demo sources for the same three rules, and compares the two composition samples' MathML font rules declaration by declaration, so the paper and the showcase cannot drift (red check: `mtext { font-family: inherit }` in the showcase failed with both rule sets printed, then passed again on restore) |
 | G27 | published package: `npm pack actuarial-symbols@1.2.0` → `/tmp/pack-published/actuarial-symbols-1.2.0.tgz`, 83 650 bytes, `sha256 8c45ab118d7ec5a153c4a5cc742ac40fb5d8a6b7bfb007eaa928df217ab4b03b`, installed into a fresh `/tmp/consumers/app-published` | 0 | (a) ESM `import` → 12 names, `VERSION` `1.2.0`, `renderTex` a function; (b) `require` → the same 12 names; (c) the parser with no `document` → four functions, the macro emits `.grid` with no `.err`; (d) the IIFE in a Chromium `file://` page → 12 keys, both elements `.grid`, 0 `.err`, 28.77 px, no page or console errors; (e) `tsc --strict` with `skipLibCheck: false` → exit 0 and the control fails `TS2339`; (f) `https://cdn.jsdelivr.net/npm/actuarial-symbols@1.2.0/dist/actuarial-symbols.min.js` → 200. The registry's `dist.integrity` (`sha512-Q9WjcUI8…`) equals the local tarball's sha512, so the published bytes are the tested bytes |
@@ -229,7 +229,7 @@ that moves `dist/` fails the suite until the audit is updated.
 
 ## Decision
 
-All blocking gates pass: G01, G02, G04–G18, G20–G23, with G03 passing on the
+All blocking gates pass: G01, G02, G04–G18, G20–G23 and G27, with G03 passing on the
 pre-fix tree and carrying the authorship-order caveat above. Source, `dist/` and
 the tarball agree (G13, G12), the review round's C1, C2, C3 and C4 are fixed with
 measurements recorded, and no blocker remains. The one place this round
@@ -255,5 +255,6 @@ disagrees with the review's wording — "do not change the position of any glyph
    by default). Push that version's tag within 2 days so the configuration is
    validated, then set publishing access to "Require two-factor authentication and
    disallow tokens".
-6. The publish token is still in `~/.npmrc`: revoke it in Access Tokens and run
-   `npm config delete //registry.npmjs.org/:_authToken` (or `npm logout`).
+6. The publish token was removed from `~/.npmrc` with `npm logout` (`npm whoami` now
+   fails with `ENEEDAUTH`); if it is still listed in Access Tokens on npmjs.com, delete
+   it there.
