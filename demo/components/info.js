@@ -48,7 +48,7 @@ function build() {
         <dt>Licence</dt><dd>MIT; the bundled script-letter face under the GUST Font License and LPPL 1.3c</dd>
         <dt>Notation</dt><dd><code>actuarialsymbol</code> by Beauchemin and Goulet, <code>actuarialangle</code> by Goulet</dd>
         <dt>Measured in</dt><dd>Chromium, Firefox and WebKit on every push, by the probe workflows</dd>
-        <dt>Install</dt><dd>jsDelivr from this repository's tag; npm after the first publish</dd>
+        <dt>Install</dt><dd>jsDelivr from this repository's tag; npm from the registry</dd>
       </dl>
 
       <h3>Browser support</h3>
