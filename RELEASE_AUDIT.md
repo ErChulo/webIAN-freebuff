@@ -4,6 +4,9 @@ Every line below is a command that ran on this machine or a workflow run cited b
 URL. Where a check was not run, it says `NOT EXECUTED` and why. A skipped check
 is not a pass.
 
+Status: **FINAL** — `1.2.0` is published, the token is revoked, and the release
+is closed. No step remains.
+
 ## Identity
 
 | Item | Value |
@@ -236,9 +239,11 @@ measurements recorded, and no blocker remains. The one place this round
 disagrees with the review's wording — "do not change the position of any glyph"
 — is measured and argued in the C1 note above.
 
-**PUBLISHED — `actuarial-symbols@1.2.0` is on npm as `latest`, tagged `v1.2.0`, and the GitHub release has 8 assets.**
+**FINAL — `actuarial-symbols@1.2.0` is on npm as `latest`, tagged `v1.2.0`, and the GitHub release has 8 assets (a normal release, not a draft or a pre-release). The publish token was revoked on npmjs.com, and the local copy was removed with `npm logout`. The release is closed; no step remains.**
 
-## Release steps (done)
+The next release starts with the Trusted Publisher setup in the steps below.
+
+## Release steps (done, closed)
 
 1. The npm account verified its email and enabled 2FA.
 2. The first granular token had **Read and write (stage only)**, so
@@ -255,6 +260,6 @@ disagrees with the review's wording — "do not change the position of any glyph
    by default). Push that version's tag within 2 days so the configuration is
    validated, then set publishing access to "Require two-factor authentication and
    disallow tokens".
-6. The publish token was removed from `~/.npmrc` with `npm logout` (`npm whoami` now
-   fails with `ENEEDAUTH`); if it is still listed in Access Tokens on npmjs.com, delete
-   it there.
+6. The publish token was revoked on npmjs.com (Access Tokens), and the local copy was
+   removed from `~/.npmrc` with `npm logout` (`npm whoami` now fails with
+   `ENEEDAUTH`). The account has no token left to revoke.
