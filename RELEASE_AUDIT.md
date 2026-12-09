@@ -95,7 +95,7 @@ taken.
 | G06 | Browser probes workflow | 0 | 11 probes × 3 engines on GitHub runners, including `prefix-height.mjs`; the newest runs are cited under Runs |
 | G07 | `/tmp/shots12.mjs` | 0 | 12 captures in `test/visual/screenshots/1.2.0/` (3 families × 16/40 px × light/dark), and I looked at all twelve. In every one: the roof clears the primary, the upper and lower corners sit in their cells, the prefix carries its own corners, τ is a real glyph in the double decrement, ℓ and 𝒟 use the script face, no red error mark, and the dark captures paint a dark canvas with light ink. The monospace captures space parentheses and the prefix wider than the other two families — the face's cell advance, noted under the limits |
 | G08 | `npx tsc --noEmit --strict … consumer.ts` against the installed tarball, and `npm run test:types` in the repository | 0 | 16 tags in `HTMLElementTagNameMap`, properties compile; the repository consumer (`types/consumer.ts`) is the C2 gate and runs in CI and in the release `verify` job |
-| G09 | outside-repo consumers: `npm pack` from the clean tree → `/tmp/pack120/actuarial-symbols-1.2.0.tgz`, 81 657 bytes, `sha256 31ceb30a90ac6e6b0605fdceab5ac3d9d2e27c0767b0107b44720658cd58c538`, installed into a fresh `/tmp/consumers/app120` | 0 | (a) ESM `import * as pkg from 'actuarial-symbols'` → 12 names, `VERSION` `1.2.0`, `renderTex` a function, namespace not empty, on Node 22.23.4 and on 18.19.1; (b) `require('actuarial-symbols')` on Node 22.23.4 → the same 12 names, never `{}`, and on 18.19.1 `ERR_REQUIRE_ESM`, the branch the README documents; (c) `actuarial-symbols/parser` in Node with `typeof document === 'undefined'` → four functions, `\premium[t]{\Ax{x}}` and `\actsymb[t][][P]{A}{x}` both emit `.grid` with no `.err`, `escapeHtml` escapes the payload; (d) the IIFE in a Chromium `file://` page → `window.ActuarialSymbols` with 12 keys and `VERSION` `1.2.0`, `<act-math>` and `<act-annuity>` both upgraded to a `.grid`, no `.err`, 28.77 px tall, 0 page errors and 0 console errors; (e) `tsc --strict` with `skipLibCheck: false` → exit 0 against the installed `index.d.ts`, the three `@ts-expect-error` lines holding, and a control without the suppression failing `TS2339: Property 'principal' does not exist on type 'ActShorthand'`, so the suppressions are load-bearing. The earlier `vite build` figure (50.59 kB / 18.70 kB gzip) was not repeated in this run |
+| G09 | outside-repo consumers, re-run on the final 1.2.0 tarball after the install docs changed: `npm pack` from the clean tree → `/tmp/pack-final/actuarial-symbols-1.2.0.tgz`, 83 650 bytes, `sha256 8c45ab118d7ec5a153c4a5cc742ac40fb5d8a6b7bfb007eaa928df217ab4b03b`, installed into a fresh `/tmp/consumers/app-final` | 0 | (a) ESM `import * as pkg from 'actuarial-symbols'` → 12 names, `VERSION` `1.2.0`, `renderTex` a function, namespace not empty, on Node 22.23.4 and 24.18.0; (b) `require('actuarial-symbols')` → the same 12 names, never `{}`, on 22.23.4 and 24.18.0; the 18 line's `ERR_REQUIRE_ESM` is the CI `node-lines` job's (G19), and the earlier local run measured it on 18.19.1; (c) `actuarial-symbols/parser` in Node with `typeof document === 'undefined'` → four functions, `\premium[t]{\Ax{x}}` and `\actsymb[t][][P]{A}{x}` both emit `.grid` with no `.err`, `escapeHtml` escapes the payload; (d) the IIFE in a Chromium `file://` page → `window.ActuarialSymbols` with 12 keys and `VERSION` `1.2.0`, `<act-math>` and `<act-annuity>` both upgraded to a `.grid`, no `.err`, 28.77 px tall, 0 page errors and 0 console errors; (e) `tsc --strict` with `skipLibCheck: false` → exit 0 against the installed `index.d.ts`, the three `@ts-expect-error` lines holding, and a control without the suppression failing `TS2339: Property 'principal' does not exist on type 'ActShorthand'`, so the suppressions are load-bearing. The earlier `vite build` figure (50.59 kB / 18.70 kB gzip) was not repeated in this run |
 | G10 | lifecycle probe + `test/elements.test.js` | 0 | 1000 mount/unmount cycles: 127.4 ms Chromium / 318.0 ms Firefox / 386.0 ms WebKit; no registration growth |
 | G11 | `node /tmp/g11-g18.mjs` | 0 | injection 36 cases, 10 malformed, 5000-level nesting (101 grids, guard), 500 KB (662 ms), 8 Unicode cases |
 | G12 | `npm pack --dry-run --json` | 0 | 13 files, 83 650 bytes packed, 239 669 bytes unpacked; `dist/*`, both `.d.ts`, `licenses/*`, `LICENSE`, both READMEs; no `src/`, `refs/`, `tools/`, `test/`, `demo/` or screenshots; 0 runtime dependencies. The exact 13-path list is pinned by `test/package-contents.test.js`, which fails on any addition or removal — a `.map`, a screenshot or a `.env` would be an addition |
@@ -225,8 +225,10 @@ disagrees with the review's wording — "do not change the position of any glyph
 
 ## Author steps (not done here)
 
-1. On npmjs.com, make an account and turn on 2FA. Then run `npm login`.
-2. Make a clean checkout of the `1.2.0` commit. Run:
+1. On npmjs.com, verify the email and turn on 2FA. Then either run `npm login`
+   or create a granular access token with **Read and write (publish and stage)**
+   and **Bypass two-factor authentication**, and put it in `~/.npmrc`.
+2. From the clean `1.2.0` tree, run:
 
    ```
    npm ci && npm test && npm run build && git diff --exit-code dist && npm publish --access public
@@ -234,12 +236,16 @@ disagrees with the review's wording — "do not change the position of any glyph
 
    This first publish must be done by hand, because Trusted Publishing needs the
    package to exist.
-3. On npmjs.com, open `actuarial-symbols`, then Settings, then Trusted Publisher,
-   then GitHub Actions. Enter owner `ErChulo`, repository `webIAN-freebuff`,
-   workflow `release.yml`.
-4. Push the tag: `git tag v1.2.0 <sha> && git push origin v1.2.0`. The workflow
-   creates the GitHub release. It skips npm because 1.2.0 already exists.
-5. In the package settings, set publishing access to "Require two-factor
-   authentication and disallow tokens".
+3. Remove the credential: revoke the token, or run `npm logout`.
+4. Push the tag: `git tag -a v1.2.0 -m "actuarial-symbols 1.2.0" && git push origin v1.2.0`.
+   The workflow creates the GitHub release. It skips npm because 1.2.0 already exists.
+5. Do not configure Trusted Publisher for this release: npm expires a new
+   configuration after 2 days unless a publish uses it, and this tag skips npm.
+   At the next release, open the package's Settings → Trusted Publisher →
+   GitHub Actions, enter owner `ErChulo`, repository `webIAN-freebuff`, workflow
+   `release.yml`, and tick **npm publish** under Allowed actions (a configuration
+   created after 2026-09-03 allows only `npm stage publish` by default). Push that
+   version's tag within 2 days so the configuration is validated, then set
+   publishing access to "Require two-factor authentication and disallow tokens".
 6. Check the result: `npm view actuarial-symbols dist-tags` must show
    `latest: 1.2.0`.
