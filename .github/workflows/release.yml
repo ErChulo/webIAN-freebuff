@@ -82,8 +82,17 @@ jobs:
 
       # The publish path itself is exercised on the tag, not only by hand: this
       # packs, prints the size npm would publish and stops before the exchange.
+      # A version that is already on the registry cannot be published again and
+      # the dry run fails on that conflict, so it is skipped the same way the
+      # release job skips the publish.
       - name: Dry-run the publish
-        run: npm publish --dry-run
+        run: |
+          version="$(node -p "JSON.parse(require('node:fs').readFileSync('package.json', 'utf8')).version")"
+          if npm view "actuarial-symbols@${version}" version >/dev/null 2>&1; then
+            echo "::notice::actuarial-symbols@${version} is already on npm; skipping the publish dry run"
+            exit 0
+          fi
+          npm publish --dry-run
 
   # The publish job needs this one, so a tag whose commit fails the page probes
   # in Chromium, Firefox or WebKit is never published. The probes live in their
