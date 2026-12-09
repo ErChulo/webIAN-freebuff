@@ -37,9 +37,8 @@ rendering fixes, the entry points, reflected properties and spacing macros of
 ### Documentation
 
 - The install section says which jsDelivr route works today (the repository
-  `gh/` route, which needs no publish) and which one waits for the first
-  `npm publish`; before that, both `npm install` and the `cdn.jsdelivr.net/npm/`
-  URL answer 404.
+  `gh/` route, which needs no publish) and that `1.2.0` is on the npm registry,
+  so `npm install` and the `cdn.jsdelivr.net/npm/` URL serve the same files.
 - The repository layout lists all five workflows, and `test/docs.test.js` now
   fails when a workflow file and that list disagree.
 - The playground has a **Gallery** tab: the five sample compositions as cards with a thumbnail

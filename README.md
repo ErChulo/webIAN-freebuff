@@ -75,11 +75,10 @@ freeze a release once that tag has been pushed.
 <script src="https://cdn.jsdelivr.net/gh/ErChulo/webIAN-freebuff@main/dist/actuarial-symbols.min.js"></script>
 ```
 
-### From npm (needs the first publish)
+### From npm (registry)
 
-`npm install actuarial-symbols` and the jsDelivr npm URL shown below work once `1.2.0` is on the
-registry. Until that hand publish happens they answer 404, and the repository URLs above are the
-ones to use.
+`npm install actuarial-symbols` installs `1.2.0` from the registry, and the jsDelivr npm URL below
+serves the same files.
 
 ```bash
 npm install actuarial-symbols

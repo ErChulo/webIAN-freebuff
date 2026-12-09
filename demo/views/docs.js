@@ -127,8 +127,8 @@ function install() {
       ${codeBlock('npm install actuarial-symbols')}
       ${codeBlock("import 'actuarial-symbols';")}
       <p class="ds-muted">
-        Not on the registry yet: <code>npm install actuarial-symbols</code> works only after the
-        first npm publish from a release tag. Until then use one of the CDN bundles above.
+        <code>npm install actuarial-symbols</code> installs <code>1.2.0</code> from the registry, and
+        jsDelivr serves the same files at <code>cdn.jsdelivr.net/npm/actuarial-symbols@1.2.0/</code>.
       </p>
 
       <h3>This site</h3>
